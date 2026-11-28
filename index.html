@@ -362,6 +362,20 @@
   .ddi .st { float:right; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px; background:#EEE; color:#555; }
   .ddi .st.ok { background:#E9F5EC; color:#1B7A3D; } .ddi .st.out { background:#E8F0FB; color:#1D5FBF; } .ddi .st.dn { background:#FDECEC; color:#D2141B; }
   .ddi .meta { font-size:12px; color:var(--grey); }
+  .mci { display:flex; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .mci .mct { flex:1; } .mci .mct b { display:block; font-size:15px; } .mci .mct small { color:var(--grey); font-size:12px; }
+  .mci .mcb { display:flex; gap:6px; } .mci .mcb button { margin:0; padding:9px 10px; font-size:13px; min-width:64px; background:#fff; border:1px solid var(--line); color:#333; border-radius:8px; }
+  .mci .mcb button.on.ok { background:#1B7A3D; border-color:#1B7A3D; color:#fff; } .mci .mcb button.on.bad { background:#D2141B; border-color:#D2141B; color:#fff; }
+  .mci.bad .mct b { color:#D2141B; }
+  .scanbar .sb-col { flex:1; display:flex; flex-direction:column; gap:6px; } .scanbar .sb-col .sb-side { flex:1; }
+  .scanbar .sb-note, .notebtn { border-color:#8A6510 !important; color:#8A6510 !important; }
+  .ctd { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:6px 0; background:#fff; }
+  .ctd summary { cursor:pointer; font-size:14px; } .ctd .cr-ok { color:#1B7A3D; font-weight:700; } .ctd .cr-bad { color:#D2141B; font-weight:700; }
+  .admt { width:100%; border-collapse:collapse; font-size:13px; } .admt th, .admt td { padding:6px 4px; border-bottom:1px solid var(--line); text-align:center; }
+  .admt th:first-child, .admt td:first-child { text-align:left; } .admt th { font-size:11px; color:var(--grey); font-weight:600; }
+  .admt .warn { color:#D2141B; font-weight:700; }
+  .setrow { padding:10px 0; border-bottom:1px solid var(--line); } .setrow b { font-size:15px; } .setrow .ok { color:#1B7A3D; } .setrow .no { color:#D2141B; }
+  .setrow .fx { font-size:13px; color:#8A6510; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -429,7 +443,7 @@
     <h2 class="hubtitle">Guide <span class="bt" id="hubbrand-guide"></span></h2>
     <div class="scanbar">
       <button class="primary sb-main" onclick="go('lookup')">&#128269; Scan or find a bike</button>
-      <button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button>
+      <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <p class="note" id="progress3"></p>
     <div class="tiles" style="margin-top:10px">
@@ -442,7 +456,7 @@
         <div class="sub">Ready bikes by size at each site, pending checks, what&rsquo;s out</div>
       </button>
       <button class="tile" onclick="fl.fleet=brandFleet_();go('flist')" id="tile-gflist">
-        <div class="big">Faults &amp; heads-ups</div>
+        <div class="big">Faults &amp; bike notes</div>
         <div class="sub">Open faults and things to be aware of on the bikes &mdash; check before you ride</div>
       </button>
       <button class="tile" onclick="go('fc')" id="tile-fc">
@@ -465,7 +479,7 @@
     <h2 class="hubtitle">Rentals <span class="bt" id="hubbrand-rent"></span></h2>
     <div class="scanbar">
       <button class="primary sb-main" onclick="go('lookup')">&#128269; Scan or find a bike</button>
-      <button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button>
+      <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <div class="tiles" style="margin-top:10px">
       <button class="tile" onclick="openRent_()" id="sc-rent">
@@ -488,7 +502,7 @@
     <h2 class="hubtitle">Workshop <span class="bt" id="hubbrand-ws"></span></h2>
     <div class="scanbar">
       <button class="primary sb-main" onclick="go('lookup')">&#128269; Scan or find a bike</button>
-      <button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button>
+      <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <div class="tiles" style="margin-top:10px">
       <button class="tile" onclick="requireRole('workshop','wq')" id="tile-wq">
@@ -496,7 +510,7 @@
         <div class="sub">The work queue &mdash; what to pick up next</div>
       </button>
       <button class="tile" onclick="fl.fleet=brandFleet_();go('flist')" id="tile-wflist">
-        <div class="big">Faults &amp; heads-ups</div>
+        <div class="big">Faults &amp; bike notes</div>
         <div class="sub">Every open fault and heads-up &mdash; who logged it, when, photos</div>
       </button>
       <button class="tile" onclick="requireRole('workshop','workshop')" id="tile-workshop">
@@ -527,7 +541,7 @@
     <h2 class="hubtitle">Office / Admin <span class="bt" id="hubbrand-office"></span></h2>
     <div class="scanbar">
       <button class="primary sb-main" onclick="go('lookup')">&#128269; Scan or find a bike</button>
-      <button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button>
+      <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <div class="tiles" style="margin-top:10px">
       <button class="tile" onclick="openFleet_(brandFleet_())" id="tile-dash">
@@ -535,7 +549,7 @@
         <div class="sub">This brand only &mdash; % ready, by site, size and status</div>
       </button>
       <button class="tile" onclick="fl.fleet=brandFleet_();go('flist')" id="tile-flist">
-        <div class="big">Faults &amp; heads-ups</div>
+        <div class="big">Faults &amp; bike notes</div>
         <div class="sub">Every open fault and heads-up &mdash; who logged it, when, photos</div>
       </button>
       <button class="tile" onclick="go('rentals')" id="of-rentals">
@@ -561,6 +575,18 @@
       <button class="tile" onclick="requireRole('workshop','order')" id="of-order">
         <div class="big">Order parts <span class="lock">&#128274;</span></div>
         <div class="sub">Parts the workshop needs &mdash; emailed daily until received</div>
+      </button>
+      <button class="tile" onclick="requireRole('workshop','adm-checks')" id="of-checks">
+        <div class="big">Bike checks &amp; trace <span class="lock">&#128274;</span></div>
+        <div class="sub">M checks per guide and mechanic &mdash; rushed checks, faults traced back, bikes parked</div>
+      </button>
+      <button class="tile" onclick="requireRole('admin','adm-app')" id="of-app">
+        <div class="big">Today on the app <span class="lock">&#128274;</span></div>
+        <div class="sub">Who opened the app, first action, last activity</div>
+      </button>
+      <button class="tile" onclick="requireRole('admin','adm-setup')" id="of-setup">
+        <div class="big">Setup check <span class="lock">&#128274;</span></div>
+        <div class="sub">PINs, emails, schedules, Register columns, storage &mdash; what still needs doing</div>
       </button>
       <button class="tile" onclick="requireRole('admin','assign')" id="tile-assign">
         <div class="big">Assign barcodes <span class="lock">&#128274;</span></div>
@@ -751,6 +777,11 @@
     </details>
     <h2>Where does it stand now?</h2>
     <div class="chips" id="j-outcome"></div>
+    <div id="j-park-wrap" style="display:none">
+      <h2>Why can&rsquo;t it be fixed?</h2>
+      <input type="text" id="j-park" placeholder="e.g. frame cracked, motor dead &mdash; required" autocomplete="off">
+      <p class="note">The bike is parked as Long-term down and flagged to management.</p>
+    </div>
     <div id="j-partneed-wrap" style="display:none">
       <h2>What part is needed?</h2>
       <input type="text" id="j-partneed" placeholder="e.g. Bosch controller, 29&quot; rim — required" autocomplete="off">
@@ -887,7 +918,7 @@
   <!-- REPORT A BIKE PROBLEM (B45) -->
   <section id="view-rp" class="hidden">
     <button class="back" onclick="rpExit_()">&#8249; Back</button>
-    <h2>Report a bike problem</h2>
+    <h2 id="rp-title">Report a bike problem</h2>
     <div id="rp-find">
       <div class="manual" style="margin-top:6px">
         <input type="text" id="rp-q" autocomplete="off" placeholder="Bike name or barcode &mdash; e.g. E-Bike 26" oninput="rpSearch_()">
@@ -906,8 +937,11 @@
     <input type="file" id="rp-photo" accept="image/*" multiple class="hidden" onchange="photoPicked_('rp', this)">
     <button class="quiet" style="width:100%;margin-top:10px" onclick="document.getElementById('rp-photo').click()">&#128247; Add photos (optional, up to 4)</button>
     <p class="note" id="rp-photo-note"></p>
+      <div id="rp-ridewrap">
       <h2>Can the bike be ridden?</h2>
       <div class="chips" id="rp-ride"></div>
+      <p class="note" style="margin:6px 0 0">Rides fine? <a href="#" onclick="rpSwitchNote_();return false">Make it a &#128221; bike note instead</a></p>
+      </div>
       <p class="note" id="rp-lock" style="display:none;color:var(--red);margin:6px 0 0">Brakes or steering &mdash; it can&rsquo;t go out until the workshop has checked it.</p>
       <p class="note" id="rp-what" style="margin-top:8px"></p>
       <div class="bar">
@@ -923,6 +957,7 @@
     <button class="back" onclick="go('home')">&#8249; Back</button>
     <h2 id="st-title">End-of-day count</h2>
     <p class="note" id="st-intro">Count what&rsquo;s physically at your site right now. Bikes by number &mdash; <b>don&rsquo;t count guide bikes</b>. Bikes still out on tour are taken care of. Tick <b>Need more</b> for anything running low &mdash; the order is emailed straight away.</p>
+    <div id="st-today"></div>
     <div class="chips" id="st-sites"></div>
     <p class="note" id="st-last" style="margin-top:8px"></p>
     <h3 class="sth">Bikes</h3>
@@ -967,10 +1002,55 @@
     </div>
   </section>
 
+  <!-- M CHECK (v2.0) -->
+  <section id="view-mchk" class="hidden">
+    <button class="back" onclick="mcCancel_()">&#8249; Back</button>
+    <h2 id="mc-title">M check</h2>
+    <div class="card"><div class="num" id="mc-num"></div><div class="meta" id="mc-meta"></div></div>
+    <div id="mc-heads"></div>
+    <p class="note" id="mc-intro"></p>
+    <div id="mc-list"></div>
+    <div id="mc-prob" style="display:none">
+      <h2>What&rsquo;s wrong?</h2>
+      <input type="text" id="mc-note" placeholder="Optional &mdash; e.g. rear pads nearly finished" autocomplete="off">
+      <div id="mc-lvlwrap"><h2>Can it still be ridden?</h2><div class="chips" id="mc-lvl"></div><p class="note" id="mc-lvlnote"></p></div>
+      <p class="note" id="mc-wsnote" style="color:var(--red)"></p>
+    </div>
+    <div id="mc-photo-wrap" style="display:none">
+      <h2>&#128247; Photo spot-check</h2>
+      <p class="note">This bike was picked at random &mdash; take a photo of the chain and brakes.</p>
+      <input type="file" id="mc-photo" accept="image/*" capture="environment" class="hidden" onchange="photoPicked_('mc', this)">
+      <button class="quiet" style="width:100%" onclick="document.getElementById('mc-photo').click()">Take the photo</button>
+      <p class="note" id="mc-photo-note"></p>
+    </div>
+    <div class="bar">
+      <button class="quiet" onclick="mcCancel_()">Cancel</button>
+      <button class="primary" id="mc-go" onclick="mcDone_()" disabled>Bike checked</button>
+    </div>
+  </section>
+
+  <!-- SCAN-IN QUESTION (v2.0) -->
+  <section id="view-retq" class="hidden">
+    <h2 id="rq-title"></h2>
+    <p class="note">How was the bike on the ride?</p>
+    <button class="primary" style="width:100%;margin-top:8px" onclick="rqAns_('OK')">&#10003; All good</button>
+    <button class="quiet" style="width:100%;margin-top:10px;border-color:var(--red);color:var(--red)" onclick="rqAns_('Problem')">&#9888; Report a problem</button>
+    <button class="quiet notebtn" style="width:100%;margin-top:10px" onclick="rqAns_('Note')">&#128221; Bike note &mdash; know before you ride</button>
+    <p class="note" style="margin-top:12px">&ldquo;All good&rdquo; puts your name on the bike &mdash; if the next guide finds a fault, it comes back to this answer.</p>
+  </section>
+
+  <!-- OFFICE / ADMIN SCREENS (v2.0) -->
+  <section id="view-adm" class="hidden">
+    <button class="back" onclick="go('home')">&#8249; Back</button>
+    <h2 id="adm-title"></h2>
+    <div class="chips" id="adm-chips"></div>
+    <div id="adm-box"></div>
+  </section>
+
   <!-- FAULTS & HEADS-UPS QUICK VIEW (B49) -->
   <section id="view-flist" class="hidden">
     <button class="back" onclick="go('home')">&#8249; Back</button>
-    <h2>Faults &amp; heads-ups</h2>
+    <h2>Faults &amp; bike notes</h2>
     <div class="chips" id="fl-fleet"></div>
     <div class="chips" id="fl-kind" style="margin-top:6px"></div>
     <div class="chips" id="fl-who" style="margin-top:6px"></div>
@@ -1077,7 +1157,8 @@
     <div id="b-setupbox"></div>
     <div id="b-heads"></div>
     <div id="b-faults"></div>
-    <button class="quiet" style="width:100%;margin-top:14px;border-color:var(--red);color:var(--red);font-weight:600" onclick="rpOpenFor_()">&#9888; Report a problem with this bike</button>
+    <button class="quiet" style="width:100%;margin-top:14px;border-color:var(--red);color:var(--red);font-weight:600" onclick="rpMode_('problem');rpOpenFor_()">&#9888; Report a problem with this bike</button>
+    <button class="quiet notebtn" style="width:100%;margin-top:8px;font-weight:600" onclick="rpNoteFor_()">&#128221; Bike note &mdash; know before you ride</button>
     <h2>Move to</h2>
     <div class="chips" id="locs"></div>
     <h2>Set status</h2>
@@ -1104,11 +1185,11 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzb1V-H7nfU6q1Bc6gzzupNQARM8yNwT5IBfQAJQPxKyreaziSxzLZ6gP0aND3D6pso/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyqGbsZqXxEqC_dg9Zg1VQGoWMHdDfn1oPSrI5iLlOhgwcdFQYNiJ7AfaKK5PZkBmNs/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
-  fetch(EXEC_URL + '?api=data').then(function(r){ return r.json(); }).then(cb).catch(err);
+  fetch(EXEC_URL + '?api=data&core=1').then(function(r){ return r.json(); }).then(cb).catch(err);
 }
 function apiPost(payload, cb, err) {
   fetch(EXEC_URL, { method: 'POST', body: JSON.stringify(payload) })
@@ -1117,7 +1198,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'B61';
+var UI_VERSION = 'v2.0';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1233,7 +1314,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres'].forEach(function(v){
+  ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
 }
@@ -1252,7 +1333,7 @@ function paintPeople_() {
   });
 }
 function landing_() {
-  if (user) go('home'); else show('view-who');
+  if (user) { seen_('open'); go('home'); } else show('view-who');
 }
 /* ---- Staff list lockout (B31) ---- */
 /* ---- Home greetings, birthdays and Hennie (B32) ---- */
@@ -1967,6 +2048,7 @@ function paintPhotoNote_(key) {
   if (n) n.innerHTML = c
     ? '\u2713 ' + c + ' photo' + (c > 1 ? 's' : '') + ' attached' + (c < MAX_PHOTOS ? ' \u00b7 tap the button to add more' : '') +
       ' \u00b7 <a href="#" onclick="photoBuf.' + key + '=\'\';paintPhotoNote_(\'' + key + '\');return false">remove' + (c > 1 ? ' all' : '') + '</a>' : '';
+  if (key === 'mc' && mc) mcPaint_();
 }
 function escH_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function thumb_(urls) {
@@ -1990,13 +2072,14 @@ function headsHtml_(aid, actions) {
     if (actions) btns = '<div class="hb">' +
       (canClearNote_(n) ? '<button class="quiet" onclick="clearNote_(' + n.row + ', false)">Clear &mdash; sorted</button>' : '') +
       '<button class="quiet" onclick="clearNote_(' + n.row + ', true)">It&rsquo;s now a fault</button></div>';
-    return '<div class="heads"><b>\u26a0 Heads-up</b> \u2014 ' + escH_(n.note) +
-      '<div class="m">' + [escH_(n.by), fmtWhen_(n.when)].filter(Boolean).join(' \u00b7 ') + '</div>' + thumb_(n.photo) + btns + '</div>';
+    var old = n.when && (Date.now() - new Date(n.when).getTime()) > 30 * 864e5;
+    return '<div class="heads"><b>&#128221; Bike note</b> \u2014 ' + escH_(n.note) +
+      '<div class="m">' + [escH_(n.by), fmtWhen_(n.when)].filter(Boolean).join(' \u00b7 ') + (old ? ' \u00b7 <b style="color:#D2141B">30+ days old \u2014 still true?</b>' : '') + '</div>' + thumb_(n.photo) + btns + '</div>';
   }).join('');
 }
 function headsLine_(aid) {
   var nn = notesFor_(aid);
-  return nn.length ? '<div class="meta" style="color:#8A6510">\u26a0 Heads-up: ' + nn.map(function(n){ return escH_(n.note); }).join(' \u00b7 ') + '</div>' : '';
+  return nn.length ? '<div class="meta" style="color:#8A6510">\ud83d\udcdd Bike note: ' + nn.map(function(n){ return escH_(n.note); }).join(' \u00b7 ') + '</div>' : '';
 }
 function paintHeads_() {
   if (!current.bike) return;
@@ -2025,13 +2108,13 @@ function clearNote_(row, toFault) {
       if (current.faults && current.bike && current.bike.assetId === n.assetId) current.faults.unshift(f);
     }
     try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
-    toast(toFault ? n.assetId + ' \u2014 logged as a fault for the workshop' : 'Heads-up cleared');
+    toast(toFault ? n.assetId + ' \u2014 logged as a fault for the workshop' : 'Bike note cleared');
     paintHeads_();
   }, function(){ toast('Save failed \u2014 check signal', true); });
 }
 
 var rp = { bike: null, sel: [], ride: '' };
-var RP_RIDE = [['fine', 'Yes'], ['soon', 'Yes, with care'], ['no', 'No \u2014 not for guests']];
+var RP_RIDE = [['soon', 'Yes, with care'], ['no', 'No \u2014 not for guests']];
 var RP_WHAT = {
   fine: '<b>Rides fine</b> \u2014 saved as a heads-up note (e.g. front wheel squeaks). The bike stays Ready to ride and guides see the note when they scan it out.',
   soon: '<b>Rides, but with care</b> \u2014 logged as a fault for the workshop. The bike stays Ready to ride until it\u2019s fixed.',
@@ -2071,7 +2154,7 @@ function rpPick_(b) {
   document.getElementById('rp-meta').textContent = [STATUS_LABELS[b.status] || b.status, b.location].filter(Boolean).join(' \u00b7 ');
   document.getElementById('rp-heads').innerHTML = headsHtml_(b.assetId, true);
   renderFaults_('rp-faults', faultsFor_(b.assetId), false);
-  multiChips('rp-chips', FAULT_CHIPS, function(sel){ rp.sel = sel; rpPaint_(); });
+  multiChips('rp-chips', rpKind === 'note' ? NOTE_CHIPS : FAULT_CHIPS, function(sel){ rp.sel = sel; rpPaint_(); });
   document.getElementById('rp-text').value = '';
   document.getElementById('rp-find').style.display = 'none';
   document.getElementById('rp-form').style.display = '';
@@ -2085,6 +2168,16 @@ function rpText_() {
 }
 function rpPaint_() {
   var txt = rpText_(), locked = RIDE_LOCK_RE.test(txt);
+  document.getElementById('rp-ridewrap').style.display = rpKind === 'note' ? 'none' : '';
+  if (rpKind === 'note') {
+    rp.ride = locked ? 'no' : 'fine';
+    document.getElementById('rp-lock').style.display = locked ? '' : 'none';
+    document.getElementById('rp-what').innerHTML = locked ? 'Brakes or steering can\u2019t be a note \u2014 it goes to the workshop as a fault and the bike goes to Pending check.'
+      : 'Saved as a <b>&#128221; bike note</b>. The bike stays Ready to ride \u2014 guides see it when they scan it out.';
+    document.getElementById('rp-send').disabled = !txt;
+    return;
+  }
+  if (rp.ride === 'fine') rp.ride = '';
   if (locked) rp.ride = 'no';
   pendChips_('rp-ride', locked ? RP_RIDE.filter(function(o){ return o[0] === 'no'; }) : RP_RIDE, rp.ride,
     function(v){ rp.ride = v; rpPaint_(); });
@@ -2101,6 +2194,7 @@ function rpOpenFor_() {
   rpFrom = 'bike';
 }
 function rpExit_() {
+  if (rpFrom === 'tour') { rpFrom = ''; goTour_(); return; }
   if (rpFrom === 'bike' && current.bike) {
     rpFrom = '';
     openBike(current.bike, faultsFor_(current.bike.assetId));
@@ -2128,7 +2222,7 @@ function rpSend_() {
     } else if (r.kind === 'note') {
       DB.notes = DB.notes || [];
       DB.notes.push({ row: r.row, assetId: r.assetId, note: txt, by: user, when: now, photo: r.photo || '' });
-      toast(r.assetId + ' \u2014 heads-up saved');
+      toast(r.assetId + ' \u2014 bike note saved');
     } else {
       DB.faults = DB.faults || [];
       DB.faults.unshift({ assetId: r.assetId, fault: txt, by: user, when: now, photo: r.photo || '' });
@@ -2220,6 +2314,7 @@ function stPaint_() {
   document.getElementById('st-iwrap').style.display = st.recount ? 'none' : '';
   document.getElementById('st-note').style.display = st.recount ? 'none' : '';
   document.getElementById('st-bikes').innerHTML = stBikesHtml_();
+  document.getElementById('st-today').innerHTML = st.recount ? '' : stTodayHtml_();
   document.getElementById('st-last').innerHTML = !st.site ? 'Pick your site first.'
     : last ? 'Last count here: ' + fmtWhen_(last.when) + (last.by ? ' by ' + escH_(last.by) : '') : 'No count yet at ' + escH_(st.site) + '.';
   document.getElementById('st-items').innerHTML = !items.length
@@ -2270,6 +2365,11 @@ function stSend_() {
     if (r.stock !== false && counts.length) toast(r.emailed ? (r.more.length ? 'Count sent \u2014 order emailed: ' + r.more.join(', ') : 'Count sent \u2014 thanks!')
                     : 'Count saved \u2014 nobody on the Stock_Emails tab yet, so no email went out', !r.emailed);
     else toast('Bike count saved');
+    var ct = (DB.countsToday = DB.countsToday || {}), prev = ct[st.site] || {}, nowIso = new Date().toISOString();
+    ct[st.site] = { by: user, when: r.bikes ? nowIso : (prev.when || nowIso), tries: (prev.tries || 0) + (r.bikes ? 1 : 0),
+      bikes: r.bikes ? r.bikes.groups.map(function(g){ return { group: g.group, counted: g.counted, expected: g.expected, diff: g.diff }; }) : (prev.bikes || []),
+      items: counts.length ? counts.map(function(c){ return { item: c.item, count: c.count, more: !!c.more }; }) : (prev.items || []) };
+    try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
     if (r.bikes) { stResult_(r.bikes); return; }
     if (bikes.length) toast('Server is running old code \u2014 redeploy Code.gs (New version)', true);
     go('home');
@@ -2357,6 +2457,224 @@ function rfGo_() {
   onCode(rfS.code);
 }
 
+/* ===================== v2.0: M check ===================== */
+var MC_ITEMS = [
+  ['Front wheel', 'Spin it \u2014 runs true, axle / quick-release tight'],
+  ['Front brake', 'Squeeze \u2014 lever stops before it touches the bar'],
+  ['Headset & bars', 'Hold the front brake, rock the bike \u2014 no knock; bars straight and tight'],
+  ['Saddle & seat post', 'Twist the saddle \u2014 doesn\u2019t move; right height'],
+  ['Cranks & pedals', 'Wiggle them \u2014 no play'],
+  ['Rear wheel & brake', 'Spin and squeeze \u2014 runs true, brake bites'],
+  ['Gears & chain', 'Run through a few gears \u2014 shifts clean, chain not dry'],
+  ['Tyres', 'Pinch both \u2014 pressure right, no cuts']
+];
+var MC_EBIKE = ['Battery & screen', 'Battery locked in, screen comes on'];
+var MC_LVL = [['fine', 'Rides fine \u2014 bike note'], ['soon', 'Ride with care'], ['no', 'Don\u2019t ride']];
+var MC_LVL_NOTE = {
+  fine: 'Saved as a <b>&#128221; bike note</b> \u2014 the bike goes out.',
+  soon: 'Logged as a <b>fault</b> for the workshop \u2014 the bike goes out, ride with care.',
+  no: 'Logged as a <b>fault</b> and the bike goes to Pending check \u2014 pick another bike.'
+};
+var mc = null, mcS = { code: '' };
+function mcIsE_(b) { return /\be[\s-]?bike/i.test(String((b && b.category) || '')); }
+function mcItems_(b) { return MC_ITEMS.concat(mcIsE_(b) ? [MC_EBIKE] : []); }
+function mcNeeded_(b) { return !!b && fleetOf_(b) !== 'iRide' && (b.status === 'Available' || b.status === 'Pending'); }
+function mcProbs_() { return mc ? mcItems_(mc.bike).filter(function(it, i){ return mc.ans[i] === false; }).map(function(it){ return it[0]; }) : []; }
+function mcOpen_(kind, b, code, done) {
+  mc = { kind: kind, bike: b, code: code, start: Date.now(), ans: {}, level: '', photoNeed: Math.random() < 0.1, done: done };
+  photoBuf.mc = ''; paintPhotoNote_('mc');
+  document.getElementById('mc-title').textContent = kind === 'Workshop' ? 'Workshop sign-off \u2014 M check' : 'M check before it goes out';
+  document.getElementById('mc-num').textContent = b.assetId;
+  document.getElementById('mc-meta').textContent = [b.category, b.frameSize, b.wheelSize].filter(Boolean).join(' \u00b7 ');
+  document.getElementById('mc-heads').innerHTML = headsHtml_(b.assetId, false);
+  document.getElementById('mc-intro').innerHTML = kind === 'Workshop'
+    ? 'Your name goes on this bike as <b>signed off Ready to ride</b>. Check every point on the bike \u2014 if a guide finds a fault on its first tour, it comes back to this sign-off.'
+    : 'Check each point on the bike itself and tap <b>OK</b> or <b>Problem</b>. Problems go straight to the workshop.';
+  document.getElementById('mc-note').value = '';
+  mcPaint_();
+  show('view-mchk');
+}
+function mcSet_(i, v) { if (!mc) return; mc.ans[i] = v; mcPaint_(); }
+function mcPaint_() {
+  if (!mc) return;
+  var items = mcItems_(mc.bike), h = '';
+  items.forEach(function(it, i){
+    var a = mc.ans[i];
+    h += '<div class="mci' + (a === false ? ' bad' : a === true ? ' ok' : '') + '"><div class="mct"><b>' + (i + 1) + '. ' + escH_(it[0]) + '</b><small>' + escH_(it[1]) + '</small></div>' +
+      '<div class="mcb"><button class="' + (a === true ? 'on ok' : '') + '" onclick="mcSet_(' + i + ', true)">OK</button>' +
+      '<button class="' + (a === false ? 'on bad' : '') + '" onclick="mcSet_(' + i + ', false)">Problem</button></div></div>';
+  });
+  document.getElementById('mc-list').innerHTML = h;
+  var probs = mcProbs_(), ws = mc.kind === 'Workshop';
+  var all = items.every(function(it, i){ return mc.ans[i] === true || mc.ans[i] === false; });
+  document.getElementById('mc-prob').style.display = probs.length ? '' : 'none';
+  document.getElementById('mc-lvlwrap').style.display = probs.length && !ws ? '' : 'none';
+  document.getElementById('mc-wsnote').textContent = probs.length && ws ? 'It can\u2019t be signed off Ready to ride with a problem \u2014 fix it, or go back and choose Waiting for parts / Can\u2019t fix.' : '';
+  if (probs.length && !ws) {
+    var locked = RIDE_LOCK_RE.test(probs.join(' '));
+    if (locked) mc.level = 'no';
+    pendChips_('mc-lvl', locked ? MC_LVL.filter(function(o){ return o[0] === 'no'; }) : MC_LVL, mc.level, function(v){ mc.level = v; mcPaint_(); });
+    document.getElementById('mc-lvlnote').innerHTML = (locked ? 'Brakes or steering \u2014 it can\u2019t go out. ' : '') + (mc.level ? MC_LVL_NOTE[mc.level] : '');
+  }
+  document.getElementById('mc-photo-wrap').style.display = mc.photoNeed ? '' : 'none';
+  var ok = all && (!probs.length || (!ws && mc.level)) && (!mc.photoNeed || photoList_('mc').length > 0);
+  var btn = document.getElementById('mc-go');
+  btn.disabled = !ok;
+  btn.textContent = probs.length ? (mc.level === 'no' ? 'Log it \u2014 pick another bike' : 'Log it and continue') : (ws ? 'Signed off \u2014 Ready to ride' : 'Bike checked');
+}
+function mcCancel_() {
+  var m = mc; mc = null; photoBuf.mc = '';
+  if (m && m.kind === 'Workshop') show('view-job'); else goTour_();
+}
+function mcDone_() {
+  if (!mc) return;
+  var items = mcItems_(mc.bike).map(function(it, i){ return { label: it[0], ok: mc.ans[i] !== false }; });
+  var res = { secs: Math.round((Date.now() - mc.start) / 1000), items: items, level: mcProbs_().length ? mc.level : '',
+              note: document.getElementById('mc-note').value.trim(), photo: photoList_('mc')[0] || '' };
+  var m = mc; mc = null; photoBuf.mc = '';
+  m.done(res);
+}
+
+/* ---- v2.0: scan-in question ---- */
+var rq = { code: '', aid: '' };
+function rqOpen_(code, aid) {
+  rq = { code: code, aid: aid };
+  document.getElementById('rq-title').textContent = aid + ' is back';
+  show('view-retq');
+}
+function rqAns_(res) {
+  var code = rq.code, b = localBike_(code) || localBike_(rq.aid);
+  RETCHK_CALL({ code: code, result: res }, function(){}, function(){ toast('Answer not saved \u2014 check signal', true); });
+  if (res === 'OK' || !b) { toast(rq.aid + ' \u2014 all good \u2713'); goTour_(); return; }
+  rpMode_(res === 'Note' ? 'note' : 'problem');
+  rpReset_(); rpPick_(b); rpFrom = 'tour';
+}
+
+/* ---- v2.0: bike note (know before you ride) - same form as Report a problem, its own button ---- */
+var rpKind = 'problem';
+var NOTE_CHIPS = ['Screen connector loose', 'Battery cable', 'Seat post slips', 'Bell', 'Kickstand', 'Saddle worn', 'Squeak / noise', 'Other'];
+function rpMode_(k) {
+  rpKind = k === 'note' ? 'note' : 'problem';
+  document.getElementById('rp-title').innerHTML = rpKind === 'note' ? '&#128221; Bike note <span style="font-weight:400;font-size:15px;color:var(--grey)">&mdash; know before you ride</span>' : 'Report a bike problem';
+  document.getElementById('rp-text').placeholder = rpKind === 'note' ? 'e.g. screen connector comes loose \u2014 push it back in' : 'Describe it \u2014 e.g. rear brake rubbing';
+}
+function rpSwitchNote_() {
+  var keep = document.getElementById('rp-text').value;
+  rpMode_('note'); rpPick_(rp.bike);
+  document.getElementById('rp-text').value = keep; rpPaint_();
+}
+function rpNoteFor_() {
+  if (!current.bike) return;
+  var b = current.bike;
+  rpMode_('note'); rpReset_(); rpPick_(b); rpFrom = 'bike';
+}
+
+/* ---- v2.0: today's counts inside the End-of-day count ---- */
+function hmIso_(iso) { var d = new Date(iso); return isNaN(d) ? '' : ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function stTodayHtml_() {
+  var c = DB.countsToday || {}, sites = Object.keys(c).sort();
+  if (!sites.length) return '<h3 class="sth">Today&rsquo;s counts</h3><p class="note">No counts sent yet today.</p>';
+  return '<h3 class="sth">Today&rsquo;s counts</h3>' + sites.map(function(s){
+    var x = c[s], bk = x.bikes || [], bad = bk.filter(function(b){ return b.diff; });
+    var tot = bk.reduce(function(a, b){ return a + (Number(b.counted) || 0); }, 0);
+    var head = '<b>' + escH_(s) + '</b> \u00b7 ' + escH_(x.by || x.stockBy || '?') + ' ' + hmIso_(x.when || x.stockWhen) + ' \u00b7 ' +
+      (bk.length ? (bad.length ? '<span class="cr-bad">\u2717 doesn\u2019t balance</span>' : '<span class="cr-ok">\u2713 ' + tot + ' bikes, balances</span>') : 'no bike count') +
+      (x.tries > 1 ? ' \u00b7 ' + x.tries + ' counts' : '');
+    var body = '';
+    if (bk.length) body += '<table class="crt" style="margin-top:8px"><tr><th>Bikes</th><th>Counted</th><th>Scans say</th><th></th></tr>' + bk.map(function(g){
+      return '<tr><td>' + escH_(g.group) + '</td><td>' + g.counted + '</td><td>' + g.expected + '</td><td class="' + (g.diff < 0 ? 'neg' : g.diff > 0 ? 'pos' : 'zero') + '">' +
+        (g.diff ? (g.diff > 0 ? '+' : '\u2212') + Math.abs(g.diff) : '\u2713') + '</td></tr>'; }).join('') + '</table>';
+    if ((x.items || []).length) body += '<p style="margin:8px 0 0;font-size:14px">' + x.items.map(function(i){
+      return escH_(i.item) + ' <b>' + i.count + '</b>' + (i.more ? ' <span class="cr-bad">need more</span>' : ''); }).join(' \u00b7 ') + '</p>';
+    return '<details class="ctd"><summary>' + head + '</summary>' + body + '</details>';
+  }).join('');
+}
+
+/* ---- v2.0: Office / Admin screens: bike checks & trace, today on the app, setup check ---- */
+var adm = { kind: '', days: 7 };
+function openAdm_(kind) {
+  adm.kind = kind;
+  document.getElementById('adm-title').textContent = { checks: 'Bike checks & trace', app: 'Today on the app', setup: 'Setup check' }[kind] || '';
+  document.getElementById('adm-chips').innerHTML = '';
+  document.getElementById('adm-box').innerHTML = '<p class="note">Loading\u2026</p>';
+  show('view-adm');
+  var fail = function(){ document.getElementById('adm-box').innerHTML = '<p class="note">Couldn\u2019t load \u2014 check signal.</p>'; };
+  var deny = function(r){ if (r && r.denied) { document.getElementById('adm-box').innerHTML = '<p class="note">Management PIN needed.</p>'; return true; } if (!r || !r.ok) { document.getElementById('adm-box').innerHTML = '<p class="note">Server is running old code \u2014 redeploy Code.gs (New version).</p>'; return true; } return false; };
+  if (kind === 'checks') {
+    pendChips_('adm-chips', [['7', 'Last 7 days'], ['14', '14 days'], ['30', '30 days']], String(adm.days), function(v){ adm.days = Number(v); openAdm_('checks'); });
+    ADM_CALL('checkstats', { days: adm.days }, function(r){ if (!deny(r)) admChecks_(r); }, fail);
+  } else if (kind === 'app') {
+    ADM_CALL('apptoday', {}, function(r){ if (!deny(r)) admApp_(r); }, fail);
+  } else {
+    ADM_CALL('setupcheck', {}, function(r){ if (!deny(r)) admSetup_(r); }, fail);
+  }
+}
+function admChecks_(r) {
+  var h = '<p class="note">Out = M checks at scan-out \u00b7 In = scan-in answers \u00b7 Signed = workshop sign-offs \u00b7 Rushed = under 20 seconds \u00b7 Traced = a fault found after they said OK.</p>';
+  h += '<table class="admt"><tr><th>Name</th><th>Out</th><th>In</th><th>Signed</th><th>Found</th><th>Rushed</th><th>Traced</th><th>No check</th><th>Parked</th></tr>' +
+    (r.people || []).map(function(p){
+      return '<tr><td><b>' + escH_(p.name) + '</b></td><td>' + p.out + '</td><td>' + p.inn + '</td><td>' + p.ws + '</td><td>' + p.found + '</td>' +
+        '<td class="' + (p.rushed ? 'warn' : '') + '">' + p.rushed + '</td><td class="' + (p.traced ? 'warn' : '') + '">' + p.traced + '</td>' +
+        '<td class="' + (p.noCheck ? 'warn' : '') + '">' + p.noCheck + '</td><td>' + p.parked + '</td></tr>';
+    }).join('') + '</table>';
+  if (!(r.people || []).length) h += '<p class="note">No checks in this period yet.</p>';
+  var list = function(title, arr, fn){ return arr && arr.length ? '<h3 class="sth">' + title + '</h3>' + arr.map(fn).join('') : ''; };
+  h += list('Traced back', r.traces, function(t){ return '<div class="move"><b>' + escH_(t.assetId) + '</b> \u00b7 ' + escH_(t.who) + '<div class="meta">' + fmtWhen_(t.when) + ' \u00b7 ' + escH_(t.detail) + '</div></div>'; });
+  h += list('Rushed checks', r.rushed, function(t){ return '<div class="move"><b>' + escH_(t.assetId) + '</b> \u00b7 ' + escH_(t.by) + ' \u00b7 ' + t.secs + 's<div class="meta">' + fmtWhen_(t.when) + ' \u00b7 ' + escH_(t.kind) + '</div></div>'; });
+  h += list('Parked \u2014 can\u2019t fix', r.parked, function(t){ return '<div class="move"><b>' + escH_(t.assetId) + '</b> \u00b7 ' + escH_(t.who) + '<div class="meta">' + fmtWhen_(t.when) + ' \u00b7 ' + escH_(t.detail) + '</div></div>'; });
+  document.getElementById('adm-box').innerHTML = h;
+}
+function admApp_(r) {
+  var p = r.people || [];
+  document.getElementById('adm-box').innerHTML = p.length
+    ? '<table class="admt"><tr><th>Name</th><th>Opened</th><th>First action</th><th>Last</th><th>Actions</th></tr>' + p.map(function(x){
+        return '<tr><td><b>' + escH_(x.name) + '</b></td><td>' + (x.firstOpen || '\u2014') + '</td><td class="' + (x.firstAction ? '' : 'warn') + '">' + (x.firstAction || 'none') + '</td><td>' + (x.lastSeen || '') + '</td><td>' + x.actions + '</td></tr>';
+      }).join('') + '</table><p class="note" style="margin-top:8px">Opening the app isn\u2019t the same as working \u2014 <b>first action</b> is the honest number.</p>'
+    : '<p class="note">Nobody has used the app yet today.</p>';
+}
+function admSetup_(r) {
+  var it = r.items || [], bad = it.filter(function(x){ return !x.ok; }).length;
+  document.getElementById('adm-box').innerHTML = '<p class="note">' + (bad ? bad + ' thing' + (bad === 1 ? '' : 's') + ' to sort out' : 'Everything is set up \u2713') + '</p>' +
+    it.map(function(x){
+      return '<div class="setrow"><b class="' + (x.ok ? 'ok' : 'no') + '">' + (x.ok ? '\u2713' : '\u2717') + '</b> <b>' + escH_(x.name) + '</b>' +
+        '<div class="meta">' + escH_(x.detail) + '</div>' + (x.fix ? '<div class="fx">' + escH_(x.fix) + '</div>' : '') + '</div>';
+    }).join('');
+}
+
+/* ---- v2.0: passive app log (at most once an hour per person) ---- */
+function seen_(where) {
+  if (!user) return;
+  var now = Date.now(), last = 0;
+  try { var v = JSON.parse(localStorage.getItem('cab_seen') || '{}'); if (v.u === user) last = v.t || 0; } catch(e) {}
+  if (now - last < 3600e3) return;
+  try { localStorage.setItem('cab_seen', JSON.stringify({ u: user, t: now })); } catch(e) {}
+  SEEN_CALL({ where: where || '' }, function(){}, function(){});
+}
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') seen_('back'); });
+
+/* ---- v2.0: faster start - the app opens on the core data, the slower extras follow ---- */
+var EXTRA_KEYS = ['moves', 'hennie', 'cheers', 'todayTours', 'specialDays', 'scores', 'countsToday'];
+function carryExtras_(d) {
+  if (!d || !DB) return d;
+  EXTRA_KEYS.forEach(function(k){
+    var empty = d[k] === undefined || (k === 'moves' && !(d.moves || []).length);
+    if (empty && DB[k] !== undefined) d[k] = DB[k];
+  });
+  var old = {};
+  (DB.bikes || []).forEach(function(b){ if (b.problem) old[b.assetId] = b.problem; });
+  (d.bikes || []).forEach(function(b){ if (!b.problem && old[b.assetId]) b.problem = old[b.assetId]; });
+  return d;
+}
+function mergeExtras_(x) {
+  if (!x || x.error) return;
+  EXTRA_KEYS.forEach(function(k){ if (x[k] !== undefined) DB[k] = x[k]; });
+  if (x.problems) (DB.bikes || []).forEach(function(b){ b.problem = x.problems[b.assetId] || ''; });
+  try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
+  repaintVisible_();
+  var st = document.getElementById('view-stock');
+  if (st && !st.classList.contains('hidden')) document.getElementById('st-today').innerHTML = stTodayHtml_();
+}
+
 /* ---- Faults & heads-ups quick view (B49) ---- */
 var fl = { kind: 'all', who: '' };
 function flItems_() {
@@ -2393,7 +2711,7 @@ function renderFlist_() {
       '<div class="t"><b>' + escH_(x.aid) + (isNew ? '<span class="new">new</span>' : '') + '</b><span>' +
       escH_([STATUS_LABELS[b.status] || b.status, b.location].filter(Boolean).join(' \u00b7 ')) + '</span></div>' +
       '<div class="d">' + (x.k === 'note' ? '\u26a0 ' : '') + escH_(x.text) + '</div>' +
-      '<div class="m">' + (x.k === 'note' ? 'Heads-up' : 'Fault') + ' \u00b7 ' + escH_(x.by || '?') + ' \u00b7 ' + fmtWhen_(x.when) +
+      '<div class="m">' + (x.k === 'note' ? 'Bike note' : 'Fault') + ' \u00b7 ' + escH_(x.by || '?') + ' \u00b7 ' + fmtWhen_(x.when) +
       (days ? ' \u00b7 ' + days : '') + '</div>' + thumb_(x.photo) + '</div>';
   }).join('');
 }
@@ -2840,7 +3158,7 @@ var AREA_TILES = {
   guide: ['tile-tour', 'tile-gdash', 'tile-gflist', 'tile-fc', 'tile-stock', 'tile-move'],
   rent: ['sc-rent', 'sc-rentals', 'sc-ifleet'],
   ws: ['tile-wq', 'tile-wflist', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
-  office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'tile-assign']
+  office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-checks', 'of-app', 'of-setup', 'tile-assign']
 };
 var BNW_ONLY = { 'mg-fc': 1 }, IRIDE_ONLY = { 'of-rentals': 1 };
 function paintHome_() {
@@ -3150,10 +3468,12 @@ function staffCheck_() {
 }
 
 function gotFresh_(d, hadCache) {
+  carryExtras_(d);
   DB = d;
   try { localStorage.setItem('cab_db', JSON.stringify(d)); } catch(e) {}
   paintPeople_();
   if (staffCheck_()) return;
+  loadExtras_();
   if (!hadCache) { landing_(); return; }
   repaintVisible_();
 }
@@ -3236,10 +3556,13 @@ function go(view) {
   } else if (view === 'stock') {
     renderStock_();
     show('view-stock');
-  } else if (view === 'rp') {
+  } else if (view === 'rp' || view === 'note') {
     rpFrom = '';
+    rpMode_(view === 'note' ? 'note' : 'problem');
     rpReset_();
     show('view-rp');
+  } else if (view === 'adm-checks' || view === 'adm-app' || view === 'adm-setup') {
+    openAdm_(view.slice(4));
   } else if (view === 'hpick') {
     renderHpick_();
     show('view-hpick');
@@ -3592,12 +3915,15 @@ function wqChanged_() {
   if (!btn) return;
   btn.disabled = n === 0;
   btn.textContent = n === 0 ? 'Tick bikes when they\u2019re sorted'
-    : 'Mark ' + n + ' bike' + (n === 1 ? '' : 's') + ' Ready to ride';
+    : 'Sign off ' + n + ' bike' + (n === 1 ? '' : 's') + ' \u2014 M check each';
 }
 function saveWqFixed_() {
   var assets = [];
   document.querySelectorAll('#wq-list input.wq-tick').forEach(function(b){ if (b.checked) assets.push(b.getAttribute('data-aid')); });
   if (!assets.length) return;
+  toast('Every bike needs its own M check \u2014 opening ' + assets[0] + (assets.length > 1 ? ' (then the next)' : ''));
+  wqOpen_(assets[0]);
+  return;
   if (!confirm('Mark ' + assets.length + ' bike' + (assets.length === 1 ? '' : 's') + ' as sorted? Status goes to Ready to ride and open faults are cleared \u2014 no job card is written.')) return;
   var btn = document.getElementById('wq-done');
   btn.disabled = true; btn.textContent = 'Saving\u2026';
@@ -3816,15 +4142,24 @@ function onCode(code) {
     show('view-pick');
   } else if (mode === 'tour-out' || mode === 'tour-in') {
     var dir = mode === 'tour-out' ? 'out' : 'in';
+    if (dir === 'out' && mcS.code !== code) {
+      var mb = localBike_(code);
+      if (mb && mcNeeded_(mb)) { mcOpen_('Out', mb, code, function(res){ mcS = { code: code, check: res, id: '' }; onCode(code); }); return; }
+    }
+    var mck = (dir === 'out' && mcS.code === code) ? mcS : null;
     var cp = (tourConfirm === code); tourConfirm = '';
     var fo = (rfS.code === code && rfS.why) ? rfS.why : ''; rfS = { code: '', why: '' };
     TOUR_CALL({ barcode: code, dir: dir, user: user, location: tourLoc, confirmPending: cp, faultOk: fo,
+      check: mck && !mck.id ? JSON.stringify(mck.check) : '', checkId: mck ? mck.id : '', checkLevel: mck ? mck.check.level : '',
       dueBack: (dir === 'out' && tourLoc === MULTI) ? multiBack : '',
       note: (dir === 'out' && tourLoc === MULTI) ? (document.getElementById('t-mname').value || '').trim() : '' }, function(r){
       if (!r || r.error || !r.assetId && !r.notFound && !r.blocked) {
         toast('Server is running old code \u2014 redeploy Code.gs (New version)', true); go('home'); return;
       }
-      if (r.notFound) { toast('No bike carries ' + code + ' \u2014 assign it first', true); goTour_(); return; }
+      if (r.checkId && mck) mck.id = r.checkId;
+      if (r.notFound) { mcS = { code: '' }; toast('No bike carries ' + code + ' \u2014 assign it first', true); goTour_(); return; }
+      if (r.checkStopped) { mcS = { code: '' }; toast(r.assetId + ' \u2014 fault logged for the workshop, bike on Pending check. Pick another bike.', true);
+        (DB.bikes || []).some(function(b){ if (b.assetId === r.assetId) { b.status = 'Pending'; return true; } }); goTour_(); return; }
       if (r.faultFlag) { rfOpen_(code, r); return; }
       if (r.blocked && r.rideable) {
         if (confirm(r.assetId + ' is on Pending check' + (r.fault ? ': ' + r.fault : '') + '.\n' +
@@ -3851,11 +4186,13 @@ function onCode(code) {
       try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
       if (dir === 'out') {
         var hn = notesFor_(r.assetId);
-        if (hn.length) alert('\u26a0 Heads-up on ' + r.assetId + ':\n\n' + hn.map(function(n){ return '\u2022 ' + n.note; }).join('\n'));
+        if (hn.length) alert('\ud83d\udcdd Bike note on ' + r.assetId + ':\n\n' + hn.map(function(n){ return '\u2022 ' + n.note; }).join('\n'));
       }
       tourSession.push(r.assetId);
+      if (dir === 'out') mcS = { code: '' };
       if (!(dir === 'in' && wasOut && celebrateHome_(guidesAllHome_([wasOut.guide]))))
         toast(r.assetId + (dir === 'out' ? ' \u2014 out at ' + tourLoc + ' (' + tourSession.length + ')' : ' \u2014 back in at ' + tourLoc));
+      if (dir === 'in') { rqOpen_(code, r.assetId); return; }
       goTour_();            // straight back to the scanner \u2014 next bike
     }, function(){ toast('Save failed \u2014 check signal', true); goTour_(); });
   } else if (mode === 'rent-scan') {
@@ -4346,6 +4683,7 @@ function renderDash() {
   if (tEl) {
     var tourIds = {};
     (DB.onTour || []).forEach(function(t){ tourIds[t.assetId] = true; });
+    (DB.rentals || []).forEach(function(x){ if (x.status === 'Out') tourIds[x.assetId] = true; });
     var ghosts = bikes.filter(function(b){ return b.status === 'On tour' && !tourIds[b.assetId]; });
     if (ghosts.length) {
       var gh = '<div class="fault"><b>\u26a0 ' + ghosts.length + ' marked On tour with no tour record</b>' +
@@ -4514,10 +4852,14 @@ function openJob(b, hist) {
   jobSaveState();
   show('view-job');
 }
+var WS_OUTCOMES = [ { v:'Available', label:'\u2713 Ready to ride (M check)' }, { v:'Workshop', label:'Still on the bench' },
+  { v:'Waiting for parts', label:'Waiting for parts' }, { v:'Out of Service', label:'Can\u2019t fix \u2014 park it' } ];
 function outcomeChips_() {
   var el = document.getElementById('j-outcome');
   el.innerHTML = '';
-  OUTCOMES.forEach(function(o){
+  document.getElementById('j-park').value = '';
+  document.getElementById('j-park-wrap').style.display = 'none';
+  WS_OUTCOMES.concat(role === 'admin' ? [{ v:'Retired', label:'Retired' }] : []).forEach(function(o){
     var b = document.createElement('button');
     b.className = 'chip';
     b.textContent = o.label;
@@ -4527,6 +4869,8 @@ function outcomeChips_() {
       job.outcome = o.v;
       var w = document.getElementById('j-partneed-wrap');
       if (w) w.style.display = (o.v === 'Waiting for parts') ? '' : 'none';
+      document.getElementById('j-park-wrap').style.display = (o.v === 'Out of Service') ? '' : 'none';
+      job.check = null;
       jobSaveState();
     };
     el.appendChild(b);
@@ -4552,11 +4896,19 @@ function multiChips(id, values, onChange) {
 function jobSaveState() {
   var ok = (job.work.length || document.getElementById('j-notes').value.trim()) && job.outcome;
   if (job.outcome === 'Waiting for parts' && !document.getElementById('j-partneed').value.trim()) ok = false;
+  if (job.outcome === 'Out of Service' && !document.getElementById('j-park').value.trim()) ok = false;
+  var clk = current.bike && myTimer_(current.bike.assetId);
+  var needM = job.outcome === 'Available' && !job.check;
+  document.getElementById('j-save').textContent = clk ? (needM ? 'M check, stop clock & save' : 'Job done \u2014 stop clock & save') : (needM ? 'M check & save' : 'Save job');
   var tqOn = document.getElementById('j-tq-on');
   if (tqOn && tqOn.checked && !document.getElementById('j-tq').value.trim()) ok = false;
   document.getElementById('j-save').disabled = !ok;
 }
 function saveJob() {
+  if (job.outcome === 'Available' && !job.check) {
+    mcOpen_('Workshop', current.bike, current.code, function(res){ job.check = res; show('view-job'); saveJob(); });
+    return;
+  }
   var notes = document.getElementById('j-notes').value.trim();
   var work = job.work.join(' + ') + (notes ? (job.work.length ? ' \u2014 ' : '') + notes : '');
   var extra = document.getElementById('j-parts').value.trim();
@@ -4570,8 +4922,11 @@ function saveJob() {
     timerRow: (myTimer_(current.bike.assetId) || {}).row || '',
     timeNote: (document.getElementById('j-tq-on') && document.getElementById('j-tq-on').checked) ? document.getElementById('j-tq').value.trim() : '',
     stock: jobStock.slice(),
-    partsNeeded: document.getElementById('j-partneed').value.trim()
+    partsNeeded: document.getElementById('j-partneed').value.trim(),
+    check: job.outcome === 'Available' && job.check ? JSON.stringify(job.check) : '',
+    parkReason: job.outcome === 'Out of Service' ? document.getElementById('j-park').value.trim() : ''
   }, function(r){
+    if (r && r.error) { toast(r.error, true); job.check = null; jobSaveState(); return; }
     if (r.denied) { toast('Workshop PIN needed \u2014 unlock on the home screen', true); jobSaveState(); return; }
     if (r.notFound) { toast('Bike not found \u2014 rescan', true); return; }
     current.bike.status = job.outcome;
@@ -4586,6 +4941,7 @@ function saveJob() {
 }
 document.getElementById('j-notes').addEventListener('input', jobSaveState);
 document.getElementById('j-partneed').addEventListener('input', jobSaveState);
+document.getElementById('j-park').addEventListener('input', jobSaveState);
 
 function LOOKUP_CALL(code, ok, err) { apiPost({ action: 'lookup', barcode: code }, ok, err); }
 function AUTH_CALL(p, ok, err) { apiPost({ action: 'auth', pin: p }, ok, err); }
@@ -4610,7 +4966,13 @@ function GTASK_CALL(p, ok, err) { p.action = 'gtask'; p.pin = pin; apiPost(p, ok
 function ORDER_CALL(o, ok, err) { apiPost({ action: 'orderpart', part: o.part, qty: o.qty, priority: o.priority, brand: o.brand, notes: o.notes, user: user, pin: pin, photo: o.photo || '', photoType: 'image/jpeg' }, ok, err); }
 function PARTDONE_CALL(row, ok, err) { apiPost({ action: 'partdone', row: row, user: user, pin: pin }, ok, err); }
 function PARTSDONE_CALL(rows, ok, err) { apiPost({ action: 'partsdone', rows: rows, user: user, pin: pin }, ok, err); }
-function REFRESH_DATA(done) { apiGet(function(d){ DB = d; if (staffCheck_()) return; if (done) done(); }, function(){}); }
+function REFRESH_DATA(done) { apiGet(function(d){ DB = carryExtras_(d); if (staffCheck_()) return; if (done) done(); }, function(){}); }
+function RETCHK_CALL(p, ok, err) { apiPost({ action: 'retcheck', code: p.code, result: p.result, user: user }, ok, err); }
+function SEEN_CALL(p, ok, err) { apiPost({ action: 'seen', user: user, role: role, where: p.where }, ok, err); }
+function ADM_CALL(action, p, ok, err) { var q = { action: action, user: user, pin: pin }; for (var k in p) q[k] = p[k]; apiPost(q, ok, err); }
+function apiExtras(cb, err) { fetch(EXEC_URL + '?api=extras').then(function(r){ return r.json(); }).then(cb).catch(err || function(){}); }
+function loadExtras_() { apiExtras(mergeExtras_, function(){}); }
+
 function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, err); }
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function IAUTH_CALL(p, ok, err) { apiPost({ action: 'iauth', ipin: p, pin: pin }, ok, err); }
