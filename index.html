@@ -418,6 +418,14 @@
   .fresh.off { color:#D2141B; font-weight:700; }
   .hubh { font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--grey); margin:14px 0 -2px; font-weight:700; }
   .ecgrp { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 8px; } .ecgrp button { margin:0; flex:1 1 30%; padding:10px 6px; font-size:13px; background:#fff; border:1px solid var(--line); }
+  .jwg { flex-basis:100%; font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--grey); font-weight:700; margin:6px 0 -2px; }
+  .jfh { font-weight:700; margin:12px 0 4px; } .jfh span { color:var(--red); font-size:13px; margin-left:6px; }
+  .fault.fdone { background:#EEF7F1; border-color:#1B7A3D; } .fault.fdone .m { color:#1B7A3D; }
+  .jfa { margin-top:6px; } .jfa .chip { padding:7px 12px; font-size:13px; }
+  .ric { padding:9px 0; border-bottom:1px solid var(--line); } .ric b { display:block; } .ric small { display:block; color:var(--grey); font-size:12px; }
+  .ric .chips { margin-top:6px; } .ric .chip { padding:8px 18px; } .ric input { margin-top:6px; }
+  .schsum { margin:12px 0 8px; font-size:15px; } .schl { margin:0; padding-left:18px; font-size:13px; } .schl li { margin:3px 0; }
+  .schbtn { display:block; text-align:center; padding:12px; text-decoration:none; color:var(--black); border:2px solid var(--black); font-weight:700; }
 </style>
 </head>
 <body>
@@ -647,6 +655,10 @@
         <div class="big">Today on the app <span class="lock">&#128274;</span></div>
         <div class="sub">Who opened the app, first action, last activity</div>
       </button>
+      <button class="tile" onclick="requireRole('admin','adm-sched')" id="of-sched">
+        <div class="big">Schedule creator <span class="lock">&#128274;</span></div>
+        <div class="sub">Draft the guide schedule from the manifest &mdash; signed-off guides, days off, a fair share of tours</div>
+      </button>
       <button class="tile" onclick="requireRole('admin','adm-setup')" id="of-setup">
         <div class="big">Setup check <span class="lock">&#128274;</span></div>
         <div class="sub">PINs, emails, schedules, Register columns, storage &mdash; what still needs doing</div>
@@ -688,6 +700,11 @@
       <h2>Pedals fitted</h2>
       <div class="chips" id="rent-pedals"></div>
       <input type="text" id="rent-special" placeholder="Special requests (optional) &mdash; e.g. bar bag, bottle" autocomplete="off" style="margin-top:8px">
+      <h2>Handover photos <span id="rh-count" style="font-size:14px;color:var(--grey)"></span></h2>
+      <p class="note">Required &mdash; 4 photos: left side, right side, drivetrain, cockpit. This is the proof of the bike&rsquo;s condition when it left.</p>
+      <input type="file" id="rh-photo" accept="image/*" multiple class="hidden" onchange="photoPicked_('rh', this)">
+      <button class="quiet" style="width:100%" onclick="document.getElementById('rh-photo').click()">&#128247; Take the handover photos</button>
+      <p class="note" id="rh-photo-note"></p>
       <h2>Contract</h2>
       <label class="rck"><input type="checkbox" id="rent-signed" onchange="rentState_()"><span><b>Rental contract signed by the client</b><small>Client signs on handover that all is in order</small></span></label>
       <input type="file" id="rc-photo" accept="image/*" multiple class="hidden" onchange="photoPicked_('rc', this)">
@@ -706,6 +723,30 @@
     <div id="rentals-out"></div>
     <h2 style="margin-top:18px">Recently returned</h2>
     <div id="rentals-done"></div>
+  </section>
+
+  <!-- RENTAL RETURN CHECK (v2.7) -->
+  <section id="view-rentin" class="hidden">
+    <button class="back" onclick="go('rentals')">&#8249; Back</button>
+    <h2>Rental return check</h2>
+    <div class="card"><div class="num" id="ri-num"></div><div class="meta" id="ri-meta"></div></div>
+    <div id="ri-hand"></div>
+    <h2>Condition <span id="ri-count" style="font-size:14px;color:var(--grey)"></span></h2>
+    <p class="note">Check each item against the handover photos. Anything marked Problem goes to the workshop as a reported problem.</p>
+    <div id="ri-checks"></div>
+    <h2>Ask the client: any falls or crashes?</h2>
+    <div class="chips" id="ri-crash"></div>
+    <input type="text" id="ri-notes" placeholder="Any problems on the ride? (optional)" autocomplete="off" style="margin-top:8px">
+    <h2>Return photos</h2>
+    <p class="note">Required &mdash; 4 photos, same angles as the handover: left side, right side, drivetrain, cockpit.</p>
+    <input type="file" id="ri-photo" accept="image/*" multiple class="hidden" onchange="photoPicked_('ri', this)">
+    <button class="quiet" style="width:100%" onclick="document.getElementById('ri-photo').click()">&#128247; Take the return photos</button>
+    <p class="note" id="ri-photo-note"></p>
+    <p class="note" id="ri-out"></p>
+    <div class="bar">
+      <button class="quiet" onclick="go('rentals')">Cancel</button>
+      <button class="primary" id="ri-save" onclick="riSave_()" disabled>Check bike back in</button>
+    </div>
   </section>
 
 
@@ -1296,7 +1337,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbz9Kz5O4lUtzn_8Vb3v1T9sI1x8jscbLoajFYeszUqqBsvAyIReD0V_8NIikQmVAkMA/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbx386dEYr_ELP3TdsH2gYGqBT4eDJSn1rej-slhMqnbIyiZu6kkDsOuFcF6-1c895NH/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1309,7 +1350,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.6';
+var UI_VERSION = 'v2.7';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1425,7 +1466,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
+  ['view-who','view-rentin','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -2162,6 +2203,8 @@ function paintPhotoNote_(key) {
     ? '\u2713 ' + c + ' photo' + (c > 1 ? 's' : '') + ' attached' + (c < MAX_PHOTOS ? ' \u00b7 tap the button to add more' : '') +
       ' \u00b7 <a href="#" onclick="photoBuf.' + key + '=\'\';paintPhotoNote_(\'' + key + '\');return false">remove' + (c > 1 ? ' all' : '') + '</a>' : '';
   if (key === 'mc' && mc) mcPaint_();
+  if (key === 'rh' && rentB) rentState_();
+  if (key === 'ri' && ri) riState_();
 }
 function escH_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function thumb_(urls) {
@@ -2710,7 +2753,7 @@ function stTodayHtml_() {
 var adm = { kind: '', days: 7 };
 function openAdm_(kind) {
   adm.kind = kind;
-  document.getElementById('adm-title').textContent = { checks: 'Bike checks & trace', app: 'Today on the app', setup: 'Setup check' }[kind] || '';
+  document.getElementById('adm-title').textContent = { checks: 'Bike checks & trace', app: 'Today on the app', setup: 'Setup check', sched: 'Schedule creator' }[kind] || '';
   document.getElementById('adm-chips').innerHTML = '';
   document.getElementById('adm-box').innerHTML = '<p class="note">Loading\u2026</p>';
   show('view-adm');
@@ -2719,6 +2762,8 @@ function openAdm_(kind) {
   if (kind === 'checks') {
     pendChips_('adm-chips', [['7', 'Last 7 days'], ['14', '14 days'], ['30', '30 days']], String(adm.days), function(v){ adm.days = Number(v); openAdm_('checks'); });
     ADM_CALL('checkstats', { days: adm.days }, function(r){ if (!deny(r)) admChecks_(r); }, fail);
+  } else if (kind === 'sched') {
+    schPaint_();
   } else if (kind === 'app') {
     ADM_CALL('apptoday', {}, function(r){ if (!deny(r)) admApp_(r); }, fail);
   } else {
@@ -3018,7 +3063,7 @@ function wpUnplan_(aid) {
 /* ===================== v2.4: tile colours, icons and live badges =====================
    Edge colour = kind of tile: green = your daily jobs, amber = problems, grey = look things up. Badges show what's still to do. */
 var TILE_IC = {"bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11M6 17l4-8h7M10 9 8 5H6\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17v.5\"/>", "pin": "<path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "clip": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 13l2 2 4-4\"/>", "move": "<path d=\"M4 8h14l-3-3M20 16H6l3 3\"/>", "tools": "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.7-.4-.4-2.7z\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>", "box": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6.2\"/>", "shield": "<path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M15 8l2 2\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "doc": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>"};
-var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-rentals": ["look", "list"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
+var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-rentals": ["look", "list"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
 function decorateTiles_() {
   Object.keys(TILE_KIND).forEach(function(id){
     var t = document.getElementById(id);
@@ -3174,7 +3219,7 @@ var HUB_ORDER = {
   'tile-tour': ['tile-tour', 'tile-media', 'tile-stock', 'tile-gdash', 'tile-gflist', 'tile-ecode', 'tile-fc', 'tile-move'],
   'tile-wq': ['tile-wq', 'tile-workshop', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
   'tile-dash': ['#Today', 'tile-dash', 'tile-flist', 'of-app', 'of-rentals', '#Fleet and workshop', 'tile-report', 'of-wsplan', 'of-checks', 'mg-fc', 'of-hist',
-                '#Stock', 'of-inv', 'of-order', '#Setup', 'tile-assign', 'of-setup']
+                '#People', 'of-sched', '#Stock', 'of-inv', 'of-order', '#Setup', 'tile-assign', 'of-setup']
 };
 function orderTiles_() {
   Object.keys(HUB_ORDER).forEach(function(first){
@@ -3197,6 +3242,172 @@ function ecGroup_(g) {
     : all.filter(function(x){ return x.sys === 'Bosch' && x.code.charAt(0) === g && x.code.length === 3; });
   document.getElementById('ec-q').value = '';
   document.getElementById('ec-res').innerHTML = list.length ? list.map(ecCard_).join('') : '<p class="note">No codes in this group yet.</p>';
+}
+
+/* ===================== v2.7: workshop work answers the reported problems ===================== */
+var PROB_KW = [[/brake/i, 'Brakes'], [/derail/i, 'Derailleur'], [/hanger/i, 'Hanger'], [/shift/i, 'Shifter'], [/gear/i, 'Gears'], [/chain|drivetrain/i, 'Chain'],
+  [/punct|flat|tube/i, 'Puncture'], [/tyre|tire/i, 'Tyre damage'], [/frame|crack/i, 'Frame / fork damage'], [/shock|fork|suspension/i, 'Stiff shocks / fork'],
+  [/spoke|wheel|rim/i, 'Wheel / spokes'], [/bar|stem|headset/i, 'Bars / headset'], [/seat|saddle/i, 'Seat clamp'], [/pedal/i, 'Pedals'],
+  [/battery|motor|error|charg/i, 'Battery / motor']];
+function probChips_(t) {
+  t = String(t || '');
+  var hit = t.split(/\s+\u2014\s+/).map(function(s){ return s.trim(); }).filter(function(s){ return PROBLEMS.indexOf(s) !== -1; });
+  if (hit.length) return hit;
+  for (var i = 0; i < PROB_KW.length; i++) if (PROB_KW[i][0].test(t)) return [PROB_KW[i][1]];
+  return ['Other'];
+}
+function jobWorkPaint_() {
+  var el = document.getElementById('j-work'); if (!el) return;
+  var grp = function(title, list){ return '<div class="jwg">' + title + '</div>' + list.map(function(v){
+    return '<button class="chip' + (job.work.indexOf(v) !== -1 ? ' on' : '') + '" onclick="jobWorkTap_(\'' + jsq_(v) + '\')">' + escH_(v) + '</button>'; }).join(''); };
+  el.innerHTML = grp('Problems \u2014 same list the guides report from', PROBLEMS) + grp('Workshop work', JOB_EXTRA);
+  var sv = document.getElementById('j-service'); if (sv) sv.checked = job.work.indexOf('Full service') !== -1;
+}
+function jobWorkTap_(v) {
+  var i = job.work.indexOf(v);
+  if (i === -1) job.work.push(v); else job.work.splice(i, 1);
+  jobWorkPaint_(); jobSaveState();
+}
+function jobLeft_() { return (job.faults || []).filter(function(f, i){ return job.ans[i] !== 'Fixed' && job.ans[i] !== 'Not found'; }).length; }
+function jobFaultsPaint_() {
+  var el = document.getElementById('j-faults'); if (!el) return;
+  var fl = job.faults || [];
+  if (!fl.length) { el.innerHTML = ''; return; }
+  var left = fl.filter(function(f, i){ return !job.ans[i]; }).length;
+  el.innerHTML = '<div class="jfh">Reported problems \u2014 answer each one' + (left ? '<span>' + left + ' to answer</span>' : '') + '</div>' +
+    fl.map(function(f, i){
+      return '<div class="fault' + (job.ans[i] === 'Fixed' || job.ans[i] === 'Not found' ? ' fdone' : '') + '"><b>' + escH_(f.fault) + '</b><div class="m">' + escH_([f.by, fmtDate_(f.when), openDays_(f.when)].filter(Boolean).join(' \u00b7 ')) + '</div>' +
+        thumb_(f.photo) + '<div class="chips jfa" id="jfa-' + i + '"></div></div>';
+    }).join('') + '<p class="note">Ready to ride needs every problem answered Fixed or Not found. Still open = it stays on the bike.</p>';
+  fl.forEach(function(f, i){
+    pendChips_('jfa-' + i, [['Fixed', '\u2713 Fixed'], ['Not found', 'Not found'], ['Open', 'Still open']], job.ans[i] || '', function(v){
+      job.ans[i] = job.ans[i] === v ? '' : v;
+      if (job.ans[i] === 'Fixed') probChips_(f.fault).forEach(function(c){ if (job.work.indexOf(c) === -1) job.work.push(c); });
+      jobWorkPaint_(); jobFaultsPaint_(); jobSaveState();
+    });
+  });
+}
+
+/* ===================== v2.7: iRide rental return check ===================== */
+var RET_CHECKS = [['frame', 'Frame & fork', 'No new cracks, dents or deep scratches \u2014 compare with the handover photos'],
+  ['wheels', 'Wheels', 'True, spin freely, no broken spokes'], ['tyres', 'Tyres', 'No cuts, bulges or punctures'],
+  ['brakes', 'Brakes', 'Front and rear stop properly'], ['gears', 'Gears & hanger', 'Shifts cleanly, hanger not bent'],
+  ['chain', 'Chain & drivetrain', 'Not dry, gritty or damaged'], ['bars', 'Bars & stem', 'Straight and tight'],
+  ['saddle', 'Saddle & seatpost', 'Straight and tight'], ['pedals', 'Pedals', 'Present and spin smoothly'],
+  ['battery', 'Battery & charger', 'Battery back and charger returned']];
+var ri = null;
+function openRentIn_(row) {
+  var rr = (DB.rentals || []).filter(function(x){ return x.row === row; })[0];
+  if (!rr) return;
+  var b = (DB.bikes || []).filter(function(x){ return x.assetId === rr.assetId; })[0] || {};
+  var isE = /e-?bike/i.test(String(b.category || ''));
+  ri = { r: rr, items: RET_CHECKS.filter(function(c){ return c[0] !== 'battery' || isE; }), checks: {}, notes: {}, crash: '' };
+  photoBuf.ri = ''; paintPhotoNote_('ri');
+  document.getElementById('ri-num').textContent = rr.assetId;
+  var t = isoDay_(new Date()), late = rr.due && rr.due < t ? Math.round((new Date(t) - new Date(rr.due)) / 864e5) : 0;
+  document.getElementById('ri-meta').innerHTML = escH_(rr.client) + ' \u00b7 ' + niceDay_(rr.start) + ' \u2192 ' + niceDay_(rr.due) +
+    (late ? ' \u00b7 <b style="color:var(--red)">' + late + ' day' + (late > 1 ? 's' : '') + ' late</b>' : '');
+  document.getElementById('ri-hand').innerHTML = rr.hphotos ? '<p class="note">Handover photos \u2014 compare:</p>' + thumb_(rr.hphotos)
+    : '<p class="note">No handover photos on this rental (it went out before they were required).</p>';
+  document.getElementById('ri-notes').value = '';
+  riPaint_();
+  show('view-rentin');
+}
+function riPaint_() {
+  document.getElementById('ri-checks').innerHTML = ri.items.map(function(c){
+    var v = ri.checks[c[0]] || '';
+    return '<div class="ric"><b>' + c[1] + '</b><small>' + c[2] + '</small><div class="chips">' +
+      '<button class="chip' + (v === 'ok' ? ' on' : '') + '" onclick="riSet_(\'' + c[0] + '\',\'ok\')">OK</button>' +
+      '<button class="chip red' + (v === 'problem' ? ' on' : '') + '" onclick="riSet_(\'' + c[0] + '\',\'problem\')">Problem</button></div>' +
+      (v === 'problem' ? '<input type="text" placeholder="What\u2019s wrong? (optional)" autocomplete="off" value="' + escH_(ri.notes[c[0]] || '') +
+        '" oninput="ri.notes[\'' + c[0] + '\']=this.value">' : '') + '</div>';
+  }).join('');
+  pendChips_('ri-crash', [['No', 'No'], ['Yes', 'Yes \u2014 had a fall']], ri.crash, function(v){ ri.crash = v; riPaint_(); });
+  riState_();
+}
+function riSet_(k, v) { ri.checks[k] = ri.checks[k] === v ? '' : v; riPaint_(); }
+function riState_() {
+  if (!ri) return;
+  var done = ri.items.filter(function(c){ return ri.checks[c[0]]; }).length;
+  var probs = ri.items.filter(function(c){ return ri.checks[c[0]] === 'problem'; }).length + (ri.crash === 'Yes' ? 1 : 0);
+  var hp = photoList_('ri').length;
+  document.getElementById('ri-count').textContent = done + ' of ' + ri.items.length;
+  var btn = document.getElementById('ri-save');
+  btn.disabled = !(done === ri.items.length && ri.crash && hp >= 4);
+  btn.textContent = done < ri.items.length ? 'Check bike back in (' + (ri.items.length - done) + ' checks left)' : !ri.crash ? 'Ask about falls first'
+    : hp < 4 ? 'Check bike back in (' + (4 - hp) + ' photo' + (hp < 3 ? 's' : '') + ' left)' : 'Check bike back in';
+  document.getElementById('ri-out').textContent = probs ? 'Goes to Pending check, NOT rideable \u2014 ' + probs + ' problem' + (probs > 1 ? 's' : '') + ' sent to the workshop.'
+    : 'Goes to Pending check for the post-rental check.';
+}
+function riSave_() {
+  var btn = document.getElementById('ri-save');
+  btn.disabled = true; btn.textContent = 'Saving\u2026';
+  RENTIN_CALL({ row: ri.r.row, condition: '', notes: '', ret: JSON.stringify({ checks: ri.checks, notes: ri.notes, crash: ri.crash,
+      rideNotes: document.getElementById('ri-notes').value.trim(), photos: photoBuf.ri || '' }) }, function(r){
+    if (irideDenied_(r)) return;
+    if (r && r.denied) { toast('iRide PIN needed', true); riState_(); return; }
+    if (!r || !r.ok) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); riState_(); return; }
+    DB.rentals = r.rentals;
+    (DB.bikes || []).forEach(function(b){ if (b.assetId === r.assetId) { b.status = 'Pending'; b.statusChanged = new Date().toISOString(); } });
+    try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
+    photoBuf.ri = ''; ri = null;
+    toast(r.assetId + ' checked in \u2014 ' + (r.problems ? r.problems + ' problem' + (r.problems > 1 ? 's' : '') + ' sent to the workshop' : 'now Pending check') +
+      (r.review ? ' \u00b7 ' + r.review : ''), !!r.problems);
+    go('rentals');
+  }, function(){ toast('Save failed \u2014 check signal', true); riState_(); });
+}
+
+/* ===================== v2.7: schedule creator (admin) ===================== */
+var sch = { month: '', res: null, busy: false };
+var MONTHS_ = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function schMonthList_() {
+  var d = new Date(), out = [];
+  for (var k = 0; k < 3; k++) { var x = new Date(d.getFullYear(), d.getMonth() + k, 15); out.push([x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2), MONTHS_[x.getMonth()] + ' ' + x.getFullYear()]); }
+  return out;
+}
+function schPaint_() {
+  var ml = schMonthList_();
+  if (!sch.month) sch.month = new Date().getDate() >= 15 ? ml[1][0] : ml[0][0];
+  pendChips_('adm-chips', ml, sch.month, function(v){ sch.month = v; sch.res = null; schPaint_(); });
+  var lab = ml.filter(function(m){ return m[0] === sch.month; })[0][1], r = sch.res;
+  var h = '<p class="note">Builds a <b>Draft</b> tab in the guide schedule from the manifest: only signed-off guides, days off from the Off tab, ' +
+    'Yaseen on BITES and Marco Polo (+ a driver), a fair share of tours. Your own cells (OPS, standby, shoots) are kept. The live schedule is not touched until you publish.</p>' +
+    '<button class="primary" style="width:100%" onclick="schBuild_()"' + (sch.busy ? ' disabled' : '') + '>' + (sch.busy ? 'Working\u2026' : (r && r.ok ? 'Rebuild' : 'Build') + ' the draft for ' + lab) + '</button>';
+  if (r && r.error) h += '<p class="note" style="color:var(--red);font-weight:700">' + escH_(r.error) + '</p>';
+  if (r && r.ok) {
+    var li = function(title, list, color){ return list && list.length ? '<h3 style="margin:14px 0 4px;font-size:15px;color:' + color + '">' + title + ' (' + list.length + ')</h3><ul class="schl">' +
+      list.map(function(x){ return '<li>' + escH_(x) + '</li>'; }).join('') + '</ul>' : ''; };
+    h += '<div class="schsum"><b>' + r.placed + ' of ' + r.need + '</b> guide places filled \u00b7 ' + r.tours + ' tours \u00b7 draft tab <b>' + escH_(r.draft) + '</b></div>' +
+      '<a class="quiet schbtn" href="' + escH_(r.url) + '" target="_blank" rel="noopener">Open the draft \u203a</a>' +
+      li('Not allocated', r.unallocated, 'var(--red)') + li('Flags \u2014 rostered, but check', r.flags, '#8A6510') +
+      li('New tours added to Schedule_Setup \u2014 check the codes', r.added, 'var(--black)') + li('Schedule names not found on the Guide Register (left out)', r.unmatched, 'var(--grey)') +
+      '<button class="primary" style="width:100%;margin-top:14px" onclick="schPublishAsk_()"' + (sch.busy ? ' disabled' : '') + '>Publish to ' + escH_(r.live) + '</button>' +
+      '<p class="note">Publish only fills cells that are still empty on the live schedule \u2014 anything already there stays.</p>';
+    if (r.published) h += '<p class="note" style="color:#1B7A3D;font-weight:700">\u2713 Published: ' + r.published.filled + ' cells filled on ' + escH_(r.published.live) +
+      (r.published.kept ? ' \u00b7 ' + r.published.kept + ' cell' + (r.published.kept > 1 ? 's' : '') + ' kept as they were (changed on the live tab)' : '') + '</p>';
+  }
+  document.getElementById('adm-box').innerHTML = h;
+}
+function schBuild_() {
+  sch.busy = true; schPaint_();
+  ADM_CALL('schedbuild', { month: sch.month }, function(r){
+    sch.busy = false;
+    if (r && r.denied) r = { error: 'Management PIN needed.' };
+    sch.res = r || { error: 'No answer \u2014 redeploy Code.gs (New version)' };
+    schPaint_();
+  }, function(){ sch.busy = false; sch.res = { error: 'Couldn\u2019t build \u2014 check signal and try again.' }; schPaint_(); });
+}
+function schPublishAsk_() {
+  ask_('Copy the draft into ' + sch.res.live + '?\nOnly empty cells are filled \u2014 anything already on the schedule stays.', 'Publish', schPublish_);
+}
+function schPublish_() {
+  sch.busy = true; schPaint_();
+  ADM_CALL('schedpublish', { month: sch.month }, function(r){
+    sch.busy = false;
+    if (r && r.ok) { sch.res.published = r; toast(r.filled + ' cells filled on ' + r.live); }
+    else toast((r && r.error) || 'Publish failed', true);
+    schPaint_();
+  }, function(){ sch.busy = false; toast('Publish failed \u2014 check signal', true); schPaint_(); });
 }
 
 /* ---- Faults & heads-ups quick view (B49) ---- */
@@ -3684,9 +3895,9 @@ var AREA_TILES = {
   guide: ['tile-tour', 'tile-media', 'tile-gdash', 'tile-gflist', 'tile-ecode', 'tile-fc', 'tile-stock', 'tile-move'],
   rent: ['sc-rent', 'sc-rentals', 'sc-ifleet'],
   ws: ['tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
-  office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-setup', 'tile-assign']
+  office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-sched', 'of-setup', 'tile-assign']
 };
-var BNW_ONLY = { 'mg-fc': 1 }, IRIDE_ONLY = { 'of-rentals': 1 };
+var BNW_ONLY = { 'mg-fc': 1, 'of-sched': 1 }, IRIDE_ONLY = { 'of-rentals': 1 };
 function paintHome_() {
   paintRoles_();
   var show_ = function(id, on){ var el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
@@ -3752,7 +3963,7 @@ var rentB = null, rentChecks = {}, rentHand = '', rentPedals = '';
 function rentKeys_() { var k = []; RENT_SECTIONS.forEach(function(s){ s[1].forEach(function(i){ k.push(i[0]); }); }); return k; }
 function openRent_() {
   rentB = null; rentChecks = {}; rentHand = ''; rentPedals = '';
-  photoBuf.rc = ''; paintPhotoNote_('rc');
+  photoBuf.rc = ''; paintPhotoNote_('rc'); photoBuf.rh = ''; paintPhotoNote_('rh');
   document.getElementById('rent-q').value = '';
   document.getElementById('rent-pick').style.display = '';
   document.getElementById('rent-form').style.display = 'none';
@@ -3805,11 +4016,13 @@ function rentState_() {
   var s = document.getElementById('rent-start').value, d = document.getElementById('rent-due').value;
   var days = s && d && d >= s ? Math.round((new Date(d) - new Date(s)) / 864e5) + 1 : 0;
   document.getElementById('rent-days').textContent = days ? days + ' day' + (days > 1 ? 's' : '') : (d && s && d < s ? 'Due back is before the start' : '');
+  var hp = photoList_('rh').length;
+  document.getElementById('rh-count').textContent = hp + ' of 4';
   var ok = rentB && document.getElementById('rent-client').value.trim() && days && rentHand && rentPedals &&
-           done === keys.length && document.getElementById('rent-signed').checked;
+           done === keys.length && document.getElementById('rent-signed').checked && hp >= 4;
   var btn = document.getElementById('rent-save');
   btn.disabled = !ok;
-  btn.textContent = done < keys.length ? 'Release bike (' + (keys.length - done) + ' checks left)' : 'Release bike';
+  btn.textContent = done < keys.length ? 'Release bike (' + (keys.length - done) + ' checks left)' : hp < 4 ? 'Release bike (' + (4 - hp) + ' photo' + (hp < 3 ? 's' : '') + ' left)' : 'Release bike';
 }
 function rentSave_() {
   var btn = document.getElementById('rent-save');
@@ -3817,14 +4030,14 @@ function rentSave_() {
   RENT_CALL({ code: rentB.barcode || rentB.assetId, client: document.getElementById('rent-client').value.trim(),
               contact: document.getElementById('rent-contact').value.trim(), start: document.getElementById('rent-start').value,
               due: document.getElementById('rent-due').value, handover: rentHand, pedals: rentPedals,
-              special: document.getElementById('rent-special').value.trim(), checks: rentChecks, signed: true, photo: photoBuf.rc || '' }, function(r){
+              special: document.getElementById('rent-special').value.trim(), checks: rentChecks, signed: true, photo: photoBuf.rc || '', hphotos: photoBuf.rh || '' }, function(r){
     if (irideDenied_(r)) return;
     if (r && r.denied) { toast('iRide PIN needed', true); rentState_(); return; }
     if (!r || !r.ok) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); rentState_(); return; }
     rentB.status = 'On tour'; rentB.statusChanged = new Date().toISOString();
     DB.rentals = r.rentals;
     try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
-    photoBuf.rc = '';
+    photoBuf.rc = ''; photoBuf.rh = '';
     toast(r.assetId + ' rented out \u2014 ' + r.id);
     go('home');
   }, function(){ toast('Save failed \u2014 check signal', true); rentState_(); });
@@ -3838,16 +4051,14 @@ function renderRentals_() {
     return '<div class="rent' + cls + '"><div class="rt" onclick="rentOpen=(rentOpen===' + r.row + '?null:' + r.row + ');rentCond=\'\';renderRentals_()"><div><b>' +
       escH_(r.assetId) + '</b> \u00b7 ' + escH_(r.client) + '<br><small style="color:var(--grey)">' + escH_([r.handover, r.pedals ? r.pedals + ' pedals' : '', 'out by ' + r.by].filter(Boolean).join(' \u00b7 ')) +
       '</small></div><span>' + (r.due < t ? 'OVERDUE<br>' : r.due === t ? 'due today<br>' : 'due ') + niceDay_(r.due) + '</span></div>' +
-      (open ? '<div style="margin-top:8px"><div class="chips" id="rin-cond"></div>' +
-        '<input type="text" id="rin-notes" placeholder="' + (rentCond === 'Needs work' ? 'What needs work? (required)' : 'Notes (optional)') + '" autocomplete="off" style="margin-top:8px">' +
-        '<button class="primary" style="width:100%;margin-top:8px" onclick="rentIn_(' + r.row + ')">Check bike back in</button>' +
-        '<p class="note">It goes to Pending check for the post-rental check' + (rentCond === 'Needs work' ? ', with a fault for the workshop.' : '.') + '</p></div>' : '') + '</div>';
+      (open ? '<div style="margin-top:8px">' + (r.hphotos ? '<small style="color:var(--grey)">Handover photos</small>' + thumb_(r.hphotos) : '') +
+        '<button class="primary" style="width:100%;margin-top:8px" onclick="openRentIn_(' + r.row + ')">Start return check \u203a</button></div>' : '') + '</div>';
   }).join('') : '<p class="note">No bikes out on rental.</p>';
-  if (rentOpen) pendChips_('rin-cond', [['Good', 'Came back good'], ['Needs work', 'Needs work']], rentCond, function(v){ rentCond = v; var n = document.getElementById('rin-notes').value; renderRentals_(); document.getElementById('rin-notes').value = n; });
   var done = all.filter(function(r){ return r.status !== 'Out'; });
   document.getElementById('rentals-done').innerHTML = done.length ? done.map(function(r){
     return '<div class="rent"><div class="rt"><div><b>' + escH_(r.assetId) + '</b> \u00b7 ' + escH_(r.client) + '<br><small style="color:var(--grey)">' +
       niceDay_(r.start) + ' \u2192 ' + (r.returned ? fmtWhen_(r.returned) : niceDay_(r.due)) + (r.condition ? ' \u00b7 ' + escH_(r.condition) : '') + (r.returnNotes ? ': ' + escH_(r.returnNotes) : '') +
+      (r.late ? ' \u00b7 ' + r.late + ' day' + (r.late > 1 ? 's' : '') + ' late' : '') + (r.review ? ' <b style="color:var(--red)">\u26a0 ' + escH_(r.review) + '</b>' : '') +
       '</small></div></div></div>';
   }).join('') : '<p class="note">Nothing yet.</p>';
 }
@@ -4092,7 +4303,7 @@ function go(view) {
     openMedia_();
   } else if (view === 'wsplan') {
     openWsPlan_();
-  } else if (view === 'adm-checks' || view === 'adm-app' || view === 'adm-setup') {
+  } else if (view === 'adm-checks' || view === 'adm-app' || view === 'adm-setup' || view === 'adm-sched') {
     openAdm_(view.slice(4));
   } else if (view === 'hpick') {
     renderHpick_();
@@ -4271,7 +4482,8 @@ function jobRefresh_(code) {
   LOOKUP_CALL(code, function(r){
     if (!r || !r.ok || !r.bike || !current.bike || current.bike.assetId !== aid || r.bike.assetId !== aid) return;
     syncNotes_(r); localPut_(r.bike);
-    var untouched = !job.work.length && !job.mins && !job.outcome && !(job.parts || []).length && !document.getElementById('j-notes').value;
+    var untouched = !job.work.length && !job.mins && !job.outcome && !(job.parts || []).length && !document.getElementById('j-notes').value &&
+      !Object.keys(job.ans || {}).some(function(k){ return job.ans[k]; });
     if (untouched && (r.bike.status !== current.bike.status || r.bike.location !== current.bike.location)) { openJob(r.bike, r.history, r.faults); return; }
     document.getElementById('j-hist').innerHTML = histHtml_(r.history);
     renderFaults_('j-faults', r.faults, true);
@@ -4817,7 +5029,8 @@ function confirmAssign(bike, force) {
 }
 
 /* ---------- lookup / move ---------- */
-var FAULT_CHIPS = ['Puncture','Brakes','Gears','Stiff shocks / fork','Derailleur','Shifter','Hanger','Chain','Seat clamp','Wheel / spokes','Battery / motor','Error code 10','Error code 13','Error code 20','Other'];
+var PROBLEMS = ['Puncture','Tyre damage','Brakes','Gears','Derailleur','Shifter','Hanger','Chain','Wheel / spokes','Stiff shocks / fork','Frame / fork damage','Bars / headset','Seat clamp','Pedals','Battery / motor','Error code 10','Error code 13','Error code 20','Other'];
+var FAULT_CHIPS = PROBLEMS;
 var faultSel = [];
 function renderFaults_(id, faults, forWorkshop) {
   var el = document.getElementById(id);
@@ -5317,7 +5530,8 @@ function refreshDash() {
 
 
 /* ---------- workshop job form ---------- */
-var JOB_WORK = ['Puncture','Brakes','Gears','Chain / drivetrain','Wheel true','Battery (reset)','Mechanical fault','Electrical fault','Full service','Safety check','Other'];
+var JOB_EXTRA = ['Wheel true','Battery (reset)','Full service','Safety check','Adjust / set-up','Bearings','Mechanical fault','Electrical fault'];
+var JOB_WORK = PROBLEMS.concat(JOB_EXTRA);
 var JOB_MINS = ['15','30','45','60','90','120'];
 var OUTCOMES = [
   { v:'Available', label:'Ready to ride', cls:'ready' },
@@ -5344,7 +5558,7 @@ function fmtDate_(v) {
 
 function openJob(b, hist) {
   current.bike = b;
-  job = { work: [], mins: '', outcome: '', parts: [] };
+  job = { work: [], mins: '', outcome: '', parts: [], ans: {}, faults: [] };
   document.getElementById('j-code').textContent = current.code;
   document.getElementById('j-num').textContent = b.assetId;
   var p = statusPill_(b.status);
@@ -5357,7 +5571,8 @@ function openJob(b, hist) {
   document.getElementById('j-wheel').textContent = b.wheelSize || '\u2014';
   document.getElementById('j-lastserv').textContent = fmtDate_(b.lastService);
 
-  renderFaults_('j-faults', arguments.length > 2 ? arguments[2] : [], true);
+  job.faults = (arguments.length > 2 ? arguments[2] : []) || [];
+  jobFaultsPaint_();
   document.getElementById('j-hist').innerHTML = histHtml_(hist);
 
   document.getElementById('j-notes').value = '';
@@ -5368,11 +5583,7 @@ function openJob(b, hist) {
   photoBuf.j = ''; paintPhotoNote_('j');
   document.getElementById('j-partneed-wrap').style.display = 'none';
 
-  multiChips('j-work', JOB_WORK, function(sel){
-    job.work = sel;
-    document.getElementById('j-service').checked = sel.indexOf('Full service') !== -1;
-    jobSaveState();
-  });
+  jobWorkPaint_();
   chipRow('j-mins', JOB_MINS, '', function(v){ job.mins = v; jobSaveState(); });
   multiChips('j-parts-chips', (DB.parts && DB.parts.length ? DB.parts : []), function(sel){
     job.parts = sel; jobSaveState();
@@ -5433,6 +5644,8 @@ function jobSaveState() {
   var clk = current.bike && myTimer_(current.bike.assetId);
   var needM = job.outcome === 'Available' && !job.check;
   document.getElementById('j-save').textContent = clk ? (needM ? 'M check, stop clock & save' : 'Job done \u2014 stop clock & save') : (needM ? 'M check & save' : 'Save job');
+  var jl = jobLeft_();
+  if (job.outcome === 'Available' && jl) { ok = false; document.getElementById('j-save').textContent = 'Answer ' + jl + ' reported problem' + (jl > 1 ? 's' : '') + ' first'; }
   var tqOn = document.getElementById('j-tq-on');
   if (tqOn && tqOn.checked && !document.getElementById('j-tq').value.trim()) ok = false;
   document.getElementById('j-save').disabled = !ok;
@@ -5457,7 +5670,8 @@ function saveJob() {
     stock: jobStock.slice(),
     partsNeeded: document.getElementById('j-partneed').value.trim(),
     check: job.outcome === 'Available' && job.check ? JSON.stringify(job.check) : '',
-    parkReason: job.outcome === 'Out of Service' ? document.getElementById('j-park').value.trim() : ''
+    parkReason: job.outcome === 'Out of Service' ? document.getElementById('j-park').value.trim() : '',
+    answers: JSON.stringify((job.faults || []).map(function(f, i){ return { row: f.row || '', fault: f.fault, ans: job.ans[i] || '' }; }))
   }, function(r){
     if (r && r.error) { toast(r.error, true); job.check = null; jobSaveState(); return; }
     if (r.denied) { toast('Workshop PIN needed \u2014 unlock on the home screen', true); jobSaveState(); return; }
@@ -5466,6 +5680,9 @@ function saveJob() {
     if (isService) current.bike.lastService = new Date().toISOString();
     if (r.clocked) DB.timers = (DB.timers || []).filter(function(x){ return !(x.assetId === r.assetId && x.tech === user); });
     jobStock.forEach(function(u){ var it = invItem_(u.item); if (it) it.qty -= u.qty; });
+    var closedTxt = (job.faults || []).filter(function(f, i){ return job.ans[i] === 'Fixed' || job.ans[i] === 'Not found'; }).map(function(f){ return f.fault; });
+    if (job.outcome === 'Available' && r.closed === undefined) closedTxt = (job.faults || []).map(function(f){ return f.fault; });
+    DB.faults = (DB.faults || []).filter(function(f){ return !(f.assetId === r.assetId && closedTxt.indexOf(f.fault) !== -1); });
     try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
     toast(r.assetId + ' \u2014 job logged' + (r.clocked ? ' \u00b7 ' + r.minutes + ' min on the clock' : '') +
       (r.lowStock && r.lowStock.length ? ' \u00b7 low stock: ' + r.lowStock.join(', ') : ''), !!(r.lowStock && r.lowStock.length));
@@ -5512,7 +5729,7 @@ function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, er
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function IAUTH_CALL(p, ok, err) { apiPost({ action: 'iauth', ipin: p, pin: pin }, ok, err); }
 function SETIPIN_CALL(p, ok, err) { apiPost({ action: 'setipin', newPin: p, pin: pin, user: user }, ok, err); }
-function RENTIN_CALL(p, ok, err) { apiPost({ action: 'rentin', row: p.row, condition: p.condition, notes: p.notes, user: user, pin: pin, ipin: ipin }, ok, err); }
+function RENTIN_CALL(p, ok, err) { apiPost({ action: 'rentin', row: p.row, condition: p.condition, notes: p.notes, user: user, pin: pin, ipin: ipin, ret: p.ret || '' }, ok, err); }
 function FUEL_CALL(p, ok, err) { apiPost({ action: 'fuel', name: p.name, fuelR: p.fuelR, slip: p.slip, fuel: p.fuel, user: user }, ok, err); }
 function TIMER_CALL(p, ok, err) { apiPost({ action: 'timer', op: p.op, code: p.code, row: p.row, user: user, pin: pin }, ok, err); }
 function TIMEFIX_CALL(p, ok, err) { apiPost({ action: 'timefix', row: p.row, minutes: p.minutes, note: p.note, user: user, pin: pin }, ok, err); }
