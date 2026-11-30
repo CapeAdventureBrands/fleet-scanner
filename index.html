@@ -376,6 +376,22 @@
   .admt .warn { color:#D2141B; font-weight:700; }
   .setrow { padding:10px 0; border-bottom:1px solid var(--line); } .setrow b { font-size:15px; } .setrow .ok { color:#1B7A3D; } .setrow .no { color:#D2141B; }
   .setrow .fx { font-size:13px; color:#8A6510; margin-top:2px; }
+  .mdb { padding:8px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .mdb .ok { color:#1B7A3D; font-weight:700; } .mdb .due { color:#D2141B; font-weight:700; } .mdb .out { color:var(--grey); }
+  .mdf { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .mdf .th { width:54px; height:54px; border-radius:6px; background:#eee center/cover no-repeat; flex:none; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .mdf .nm { flex:1; min-width:0; } .mdf .nm b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mdf .bad { color:#D2141B; font-weight:700; } .mdf .pg { height:6px; background:#eee; border-radius:3px; margin-top:4px; overflow:hidden; }
+  .mdf .pg i { display:block; height:100%; background:#1B7A3D; width:0; }
+  .mdthanks { background:#E9F5EC; color:#1B7A3D; padding:12px 14px; border-radius:10px; font-weight:700; margin:8px 0; }
+  .wsp { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); }
+  .wsp input { width:22px; height:22px; margin:2px 0 0; flex:none; }
+  .wsp .t { flex:1; } .wsp .t b { font-size:15px; } .wsp .t .w { font-size:13px; color:#333; margin-top:2px; }
+  .wsp .sc { font-size:11px; font-weight:700; color:#fff; background:#D2141B; border-radius:10px; padding:2px 7px; flex:none; }
+  .wsp .sc.mid { background:#B87A0E; } .wsp .sc.low { background:#8A8A8A; }
+  .wsp .keep { font-size:12px; color:#B87A0E; margin-top:2px; } .wsp .pl { font-size:12px; color:#1D5FBF; font-weight:700; }
+  .wsgrp { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--grey); margin:14px 0 0; }
+  .wssum { background:#F6F6F6; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:14px; }
 </style>
 </head>
 <body>
@@ -451,6 +467,10 @@
         <div class="big">Tour bikes</div>
         <div class="sub">Scan bikes out for your tour &mdash; and back in after</div>
       </button>
+      <button class="tile" onclick="go('media')" id="tile-media">
+        <div class="big">&#128248; Tour photos &amp; video</div>
+        <div class="sub" id="tile-media-sub">After your tour: 3 photos or short videos, full quality</div>
+      </button>
       <button class="tile" onclick="go('gd')" id="tile-gdash">
         <div class="big">Where are the bikes?</div>
         <div class="sub">Ready bikes by size at each site, pending checks, what&rsquo;s out</div>
@@ -505,6 +525,10 @@
       <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <div class="tiles" style="margin-top:10px">
+      <button class="tile" onclick="requireRole('workshop','wsplan')" id="tile-wsplan">
+        <div class="big">&#128295; Send to workshop next <span class="lock">&#128274;</span></div>
+        <div class="sub">Which bikes to bring in first &mdash; service due, faults, stiff shocks. Plan a slow week.</div>
+      </button>
       <button class="tile" onclick="requireRole('workshop','wq')" id="tile-wq">
         <div class="big">To do &mdash; bikes needing attention <span class="lock">&#128274;</span></div>
         <div class="sub">The work queue &mdash; what to pick up next</div>
@@ -575,6 +599,10 @@
       <button class="tile" onclick="requireRole('workshop','order')" id="of-order">
         <div class="big">Order parts <span class="lock">&#128274;</span></div>
         <div class="sub">Parts the workshop needs &mdash; emailed daily until received</div>
+      </button>
+      <button class="tile" onclick="requireRole('workshop','wsplan')" id="of-wsplan">
+        <div class="big">&#128295; Send to workshop next <span class="lock">&#128274;</span></div>
+        <div class="sub">Ranked list of bikes to bring in &mdash; plan the workshop&rsquo;s week</div>
       </button>
       <button class="tile" onclick="requireRole('workshop','adm-checks')" id="of-checks">
         <div class="big">Bike checks &amp; trace <span class="lock">&#128274;</span></div>
@@ -1002,6 +1030,40 @@
     </div>
   </section>
 
+  <!-- SEND TO WORKSHOP NEXT (v2.2) -->
+  <section id="view-wsplan" class="hidden">
+    <button class="back" onclick="go('home')">&#8249; Back</button>
+    <h2>&#128295; Send to workshop next</h2>
+    <p class="note">Ranked by what matters most: open faults, service overdue (20 tour days), bike notes like stiff shocks, repeat problems. Planning only flags bikes &mdash; they stay bookable until collected.</p>
+    <h3 class="sth">How many can the workshop take?</h3>
+    <div class="chips" id="wp-cap"></div>
+    <div id="wp-box"><p class="note">Loading&hellip;</p></div>
+    <div class="bar">
+      <button class="quiet" onclick="go('home')">Back</button>
+      <button class="primary" id="wp-go" onclick="wpPlan_()" disabled>Plan these</button>
+    </div>
+  </section>
+
+  <!-- TOUR PHOTOS & VIDEO (v2.1) -->
+  <section id="view-media" class="hidden">
+    <button class="back" onclick="mdBack_()">&#8249; Back</button>
+    <h2>&#128248; Tour photos &amp; video</h2>
+    <div id="md-me"></div>
+    <p class="note">Pick at least <b>3</b> from your tour &mdash; photos go in <b>full quality</b>, videos up to <b>30 seconds</b> each.</p>
+    <div class="chips" id="md-sites"></div>
+    <input type="file" id="md-file" accept="image/*,video/*" multiple class="hidden" onchange="mdPicked_(this)">
+    <button class="quiet" style="width:100%;margin-top:10px" id="md-pick" onclick="document.getElementById('md-file').click()">&#43; Choose photos / videos</button>
+    <div id="md-list"></div>
+    <input type="text" id="md-cap" placeholder="Caption (optional) &mdash; e.g. sunset at La Bri, happy group" autocomplete="off">
+    <p class="note" id="md-status"></p>
+    <h3 class="sth">Today</h3>
+    <div id="md-board"></div>
+    <div class="bar">
+      <button class="quiet" onclick="mdBack_()">Cancel</button>
+      <button class="primary" id="md-go" onclick="mdUpload_()" disabled>Upload</button>
+    </div>
+  </section>
+
   <!-- M CHECK (v2.0) -->
   <section id="view-mchk" class="hidden">
     <button class="back" onclick="mcCancel_()">&#8249; Back</button>
@@ -1185,7 +1247,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyqGbsZqXxEqC_dg9Zg1VQGoWMHdDfn1oPSrI5iLlOhgwcdFQYNiJ7AfaKK5PZkBmNs/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyNjKKdMrVFMi_2YGY5YJj-ycSf-LraTmh0CqaXcRU5h09ZJ6ZVpGIdia62DU4rjPlq/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1198,7 +1260,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.0';
+var UI_VERSION = 'v2.2';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1314,7 +1376,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm'].forEach(function(v){
+  ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
 }
@@ -2545,14 +2607,14 @@ function rqOpen_(code, aid) {
 function rqAns_(res) {
   var code = rq.code, b = localBike_(code) || localBike_(rq.aid);
   RETCHK_CALL({ code: code, result: res }, function(){}, function(){ toast('Answer not saved \u2014 check signal', true); });
-  if (res === 'OK' || !b) { toast(rq.aid + ' \u2014 all good \u2713'); goTour_(); return; }
+  if (res === 'OK' || !b) { toast(rq.aid + ' \u2014 all good \u2713'); goTour_(); mdNudge_(); return; }
   rpMode_(res === 'Note' ? 'note' : 'problem');
   rpReset_(); rpPick_(b); rpFrom = 'tour';
 }
 
 /* ---- v2.0: bike note (know before you ride) - same form as Report a problem, its own button ---- */
 var rpKind = 'problem';
-var NOTE_CHIPS = ['Screen connector loose', 'Battery cable', 'Seat post slips', 'Bell', 'Kickstand', 'Saddle worn', 'Squeak / noise', 'Other'];
+var NOTE_CHIPS = ['Stiff shocks / fork', 'Screen connector loose', 'Battery cable', 'Seat post slips', 'Bell', 'Kickstand', 'Saddle worn', 'Squeak / noise', 'Other'];
 function rpMode_(k) {
   rpKind = k === 'note' ? 'note' : 'problem';
   document.getElementById('rp-title').innerHTML = rpKind === 'note' ? '&#128221; Bike note <span style="font-weight:400;font-size:15px;color:var(--grey)">&mdash; know before you ride</span>' : 'Report a bike problem';
@@ -2653,7 +2715,7 @@ function seen_(where) {
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') seen_('back'); });
 
 /* ---- v2.0: faster start - the app opens on the core data, the slower extras follow ---- */
-var EXTRA_KEYS = ['moves', 'hennie', 'cheers', 'todayTours', 'specialDays', 'scores', 'countsToday'];
+var EXTRA_KEYS = ['moves', 'hennie', 'cheers', 'todayTours', 'specialDays', 'scores', 'countsToday', 'mediaToday'];
 function carryExtras_(d) {
   if (!d || !DB) return d;
   EXTRA_KEYS.forEach(function(k){
@@ -2671,8 +2733,230 @@ function mergeExtras_(x) {
   if (x.problems) (DB.bikes || []).forEach(function(b){ b.problem = x.problems[b.assetId] || ''; });
   try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
   repaintVisible_();
+  mdTileSub_();
+  var md_ = document.getElementById('view-media');
+  if (md_ && !md_.classList.contains('hidden') && !md.busy) mdPaint_();
   var st = document.getElementById('view-stock');
   if (st && !st.classList.contains('hidden')) document.getElementById('st-today').innerHTML = stTodayHtml_();
+}
+
+/* ===================== v2.1: tour photos & video, full quality ===================== */
+var MD_CHUNK = 4 * 1024 * 1024, MD_MIN = 3, MD_MAX_SECS = 30.5;
+var md = { files: [], busy: false, site: '' };
+function mdMine_() {
+  var me = null;
+  (DB.mediaToday || []).forEach(function(g){ if (g.guide === user) me = g; });
+  return me;
+}
+function mdTileSub_() {
+  var me = mdMine_(), el = document.getElementById('tile-media-sub');
+  if (!el) return;
+  if (me && me.state === 'done') el.innerHTML = '<b style="color:#1B7A3D">\u2713 Sent today \u2014 thank you!</b>';
+  else if (me && me.state === 'due') el.innerHTML = '<b style="color:#D2141B">Your 3 tour photos / videos \u2014 don\u2019t forget' + (me.files ? ' (' + me.files + ' of 3)' : '') + '</b>';
+  else el.innerHTML = 'After your tour: 3 photos or short videos, full quality';
+}
+function mdBoardHtml_() {
+  var g = DB.mediaToday || [];
+  if (!g.length) return '<p class="note">No tours out yet today.</p>';
+  return g.map(function(x){
+    var fn = escH_(x.guide);
+    if (x.state === 'done') return '<div class="mdb"><span class="ok">\u2713</span> <b>' + fn + '</b> sent ' + x.files + ' \u2014 <span class="ok">thank you!</span></div>';
+    if (x.state === 'out') return '<div class="mdb"><span class="out">\ud83d\udeb2 <b>' + fn + '</b> \u2014 still on tour</span></div>';
+    return '<div class="mdb"><span class="due">\u23f3</span> <b>' + fn + '</b> \u2014 <span class="due">not yet, don\u2019t forget</span>' + (x.files ? ' (' + x.files + ' of 3)' : '') + '</div>';
+  }).join('');
+}
+function openMedia_() {
+  if (md.busy) { show('view-media'); return; }
+  md = { files: [], busy: false, site: '' };
+  var saved = '';
+  try { saved = localStorage.getItem('cab_site') || ''; } catch(e) {}
+  var t = null;
+  (DB.onTour || []).concat([]).some(function(x){ if (x.guide === user) { t = x; return true; } });
+  md.site = (t && t.location) || saved || '';
+  document.getElementById('md-cap').value = '';
+  mdPaint_();
+  show('view-media');
+}
+function mdBack_() {
+  if (md.busy && !confirm('Uploading \u2014 leave this screen? The upload stops.')) return;
+  md.busy = false; go('home');
+}
+function mdPicked_(input) {
+  var list = Array.prototype.slice.call(input.files || []);
+  input.value = '';
+  list.forEach(function(f){
+    var it = { file: f, name: f.name || 'file', size: f.size, mime: f.type || '', video: /^video\//.test(f.type || ''), secs: 0, bad: '', pct: 0, url: '' };
+    if (!/^(image|video)\//.test(it.mime)) it.bad = 'Not a photo or video';
+    try { it.url = URL.createObjectURL(f); } catch(e) {}
+    md.files.push(it);
+    if (it.video && !it.bad) mdDuration_(it);
+  });
+  mdPaint_();
+}
+function mdDuration_(it) {
+  try {
+    var v = document.createElement('video');
+    v.preload = 'metadata';
+    v.onloadedmetadata = function(){ it.secs = v.duration || 0; if (it.secs > MD_MAX_SECS) it.bad = 'Too long (' + Math.round(it.secs) + 's) \u2014 trim it to 30 seconds'; mdPaint_(); };
+    v.onerror = function(){ mdPaint_(); };
+    v.src = it.url;
+  } catch(e) {}
+}
+function mdRemove_(i) { if (md.busy) return; md.files.splice(i, 1); mdPaint_(); }
+function mdSize_(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+function mdGood_() { return md.files.filter(function(f){ return !f.bad; }); }
+function mdPaint_() {
+  var sites = (DB.locations || []).filter(function(l){ return l !== 'Workshop' && l !== 'In Transit'; });
+  pendChips_('md-sites', sites.map(function(s){ return [s, s]; }), md.site, function(v){ if (!md.busy) { md.site = v; mdPaint_(); } });
+  var me = mdMine_();
+  document.getElementById('md-me').innerHTML = me && me.state === 'done' ? '<div class="mdthanks">\u2713 Thanks ' + escH_(firstName_(user)) + ' \u2014 your ' + me.files + ' are in. You can add more.</div>' : '';
+  document.getElementById('md-list').innerHTML = md.files.map(function(f, i){
+    var th = f.video ? '<div class="th">\ud83c\udfac</div>' : '<div class="th" style="background-image:url(\'' + jsq_(f.url) + '\')"></div>';
+    return '<div class="mdf">' + th + '<div class="nm"><b>' + escH_(f.name) + '</b>' +
+      (f.bad ? '<span class="bad">' + escH_(f.bad) + '</span>' : '<span class="note">' + (f.video ? 'Video' + (f.secs ? ' \u00b7 ' + Math.round(f.secs) + 's' : '') : 'Photo') + ' \u00b7 ' + mdSize_(f.size) + (f.pct >= 100 ? ' \u00b7 \u2713 sent' : '') + '</span>') +
+      (md.busy || f.pct ? '<div class="pg"><i style="width:' + Math.min(100, f.pct) + '%"></i></div>' : '') + '</div>' +
+      (md.busy ? '' : '<a href="#" onclick="mdRemove_(' + i + ');return false">remove</a>') + '</div>';
+  }).join('');
+  var good = mdGood_().length, need = Math.max(0, MD_MIN - good);
+  var btn = document.getElementById('md-go');
+  btn.disabled = md.busy || !md.site || good < MD_MIN || !user;
+  btn.textContent = md.busy ? 'Uploading\u2026' : (good ? 'Upload ' + good : 'Upload');
+  if (!md.busy) document.getElementById('md-status').innerHTML = !md.site ? 'Pick the site of your tour.' : need ? 'Add ' + need + ' more (at least 3).' : '';
+  document.getElementById('md-board').innerHTML = mdBoardHtml_();
+  document.getElementById('md-pick').disabled = md.busy;
+}
+function mdB64_(blob, cb, err) {
+  var r = new FileReader();
+  r.onload = function(){ var s = String(r.result || ''); cb(s.slice(s.indexOf(',') + 1)); };
+  r.onerror = function(){ err('Could not read the file'); };
+  r.readAsDataURL(blob);
+}
+function mdUploadOne_(f, done, fail) {
+  MEDIA_CALL('mediastart', { name: f.name, mime: f.mime, size: f.size, site: md.site }, function(r){
+    if (!r || !r.ok) { fail((r && r.error) || 'Could not start the upload'); return; }
+    md.folderUrl = r.folderUrl || md.folderUrl;
+    var session = r.session, tries = 0;
+    var next = function(start){
+      if (!md.busy) { fail('Stopped'); return; }
+      var end = Math.min(start + MD_CHUNK, f.size);
+      mdB64_(f.file.slice(start, end), function(b64){
+        MEDIA_CALL('mediachunk', { session: session, b64: b64, start: start, total: f.size }, function(c){
+          if (c && c.ok && c.done) { f.pct = 100; f.fileId = c.fileId; mdPaint_(); done(); return; }
+          if (c && c.ok) { tries = 0; f.pct = Math.round(c.next / f.size * 100); mdPaint_(); next(c.next); return; }
+          retry(start, (c && c.error) || 'Upload piece failed');
+        }, function(){ retry(start, 'No signal'); });
+      }, fail);
+    };
+    var retry = function(start, why){
+      if (++tries > 4) { fail(why + ' \u2014 try again with better signal'); return; }
+      document.getElementById('md-status').textContent = why + ' \u2014 retrying (' + tries + ')\u2026';
+      setTimeout(function(){
+        MEDIA_CALL('mediastatus', { session: session, total: f.size }, function(s){
+          if (s && s.ok && s.done) { f.pct = 100; f.fileId = s.fileId; mdPaint_(); done(); return; }
+          if (s && s.ok) { next(s.next); return; }
+          fail((s && s.error) || why);
+        }, function(){ retry(start, 'No signal'); });
+      }, 1500 * tries);
+    };
+    next(0);
+  }, function(){ fail('No signal \u2014 try again'); });
+}
+function mdUpload_() {
+  var good = mdGood_();
+  if (md.busy || good.length < MD_MIN || !md.site) return;
+  md.busy = true; md.folderUrl = '';
+  try { localStorage.setItem('cab_site', md.site); } catch(e) {}
+  var i = 0, total = good.reduce(function(a, f){ return a + f.size; }, 0);
+  document.getElementById('md-status').textContent = 'Uploading ' + good.length + ' files (' + mdSize_(total) + ') \u2014 keep this screen open\u2026';
+  mdPaint_();
+  var step = function(){
+    if (i >= good.length) { finish(); return; }
+    var f = good[i];
+    if (f.pct >= 100 && f.fileId) { i++; step(); return; }
+    document.getElementById('md-status').textContent = 'Uploading ' + (i + 1) + ' of ' + good.length + ' \u2014 keep this screen open\u2026';
+    mdUploadOne_(f, function(){ i++; step(); }, function(why){
+      md.busy = false; mdPaint_();
+      document.getElementById('md-status').innerHTML = '<span style="color:#D2141B">' + escH_(why) + '</span> \u2014 tap Upload to carry on (sent files are kept).';
+    });
+  };
+  var finish = function(){
+    MEDIA_CALL('mediadone', { site: md.site, caption: document.getElementById('md-cap').value.trim(), folderUrl: md.folderUrl || '',
+      files: JSON.stringify(good.map(function(f){ return { name: f.name, mime: f.mime, fileId: f.fileId }; })) }, function(r){
+      md.busy = false;
+      if (!r || !r.ok) { mdPaint_(); document.getElementById('md-status').textContent = (r && r.error) || 'Could not finish \u2014 try again'; return; }
+      if (r.today) DB.mediaToday = r.today;
+      try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
+      toast('Thanks ' + firstName_(user) + ' \u2014 ' + r.files + ' sent in full quality \u2713');
+      md.files = []; mdPaint_(); mdTileSub_();
+    }, function(){ md.busy = false; mdPaint_(); document.getElementById('md-status').textContent = 'No signal \u2014 tap Upload to finish'; });
+  };
+  step();
+}
+function mdNudge_() {
+  if (!user || (DB.onTour || []).some(function(t){ return t.guide === user; })) return;
+  var me = mdMine_();
+  if (me && me.state === 'done') return;
+  setTimeout(function(){ toast('All your bikes are back \u2014 don\u2019t forget your 3 tour photos / videos \ud83d\udcf8'); }, 2500);
+}
+
+/* ===================== v2.2: send to workshop next ===================== */
+var wp = { cap: 6, data: null, sel: {} };
+function openWsPlan_() {
+  wp.sel = {};
+  pendChips_('wp-cap', [['4', '4'], ['6', '6'], ['8', '8'], ['10', '10'], ['12', '12']], String(wp.cap), function(v){ wp.cap = Number(v); openWsPlan_(); });
+  document.getElementById('wp-box').innerHTML = '<p class="note">Working out the list\u2026</p>';
+  document.getElementById('wp-go').disabled = true;
+  show('view-wsplan');
+  WS_CALL('wsrank', { cap: wp.cap }, function(r){
+    if (r && r.denied) { document.getElementById('wp-box').innerHTML = '<p class="note">Workshop or management PIN needed.</p>'; return; }
+    if (!r || !r.ok) { document.getElementById('wp-box').innerHTML = '<p class="note">Server is running old code \u2014 redeploy Code.gs (New version).</p>'; return; }
+    wp.data = r; wp.sel = {};
+    r.list.forEach(function(x){ if (x.pick && inWpFleet_(x)) wp.sel[x.aid] = 1; });
+    wpPaint_();
+  }, function(){ document.getElementById('wp-box').innerHTML = '<p class="note">Couldn\u2019t load \u2014 check signal.</p>'; });
+}
+function inWpFleet_(x) { return !brand || (x.fleet || 'BnW') === brandFleet_(); }
+function wpTick_(aid, on) { if (on) wp.sel[aid] = 1; else delete wp.sel[aid]; wpPaint_(); }
+function wpRow_(x, tick) {
+  var cls = x.score >= 40 ? '' : x.score >= 20 ? ' mid' : ' low';
+  return '<div class="wsp">' + (tick ? '<input type="checkbox"' + (wp.sel[x.aid] ? ' checked' : '') + ' onchange="wpTick_(\'' + jsq_(x.aid) + '\', this.checked)">' : '') +
+    '<div class="t"><b>' + escH_(x.aid) + '</b> <span class="note">' + escH_([x.site, x.cat, x.size, x.status === 'On tour' ? 'on tour now' : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' +
+    '<div class="w">' + escH_(x.why.join(' \u00b7 ')) + '</div>' + (x.keep ? '<div class="keep">Needed out there \u2014 ' + escH_(x.keep) + '</div>' : '') +
+    (x.planned ? '<div class="pl">\ud83d\udd27 Planned \u2014 waiting for collection</div>' : '') + '</div><span class="sc' + cls + '">' + x.score + '</span></div>';
+}
+function wpPaint_() {
+  var r = wp.data; if (!r) return;
+  var list = r.list.filter(inWpFleet_), sel = list.filter(function(x){ return wp.sel[x.aid]; });
+  var h = '';
+  if (sel.length) {
+    var bySite = {};
+    sel.forEach(function(x){ bySite[x.site] = (bySite[x.site] || 0) + 1; });
+    h += '<div class="wssum"><b>Collection:</b> ' + Object.keys(bySite).sort(function(a, b){ return a === 'Cape Town' ? -1 : b === 'Cape Town' ? 1 : a < b ? -1 : 1; })
+      .map(function(s){ return escH_(s) + ' ' + bySite[s] + (s === 'Cape Town' ? ' (already here)' : ''); }).join(' \u00b7 ') +
+      (r.fcOk ? '<br><span class="note">Checked against the bike forecast for the next 7 days.</span>' : '<br><span class="note">No forecast linked \u2014 check the manifest before pulling bikes.</span>') + '</div>';
+  }
+  var planned = list.filter(function(x){ return x.planned; });
+  if (planned.length) h += '<div class="wsgrp">Planned \u2014 waiting for collection (' + planned.length + ')</div>' + planned.map(function(x){
+    return wpRow_(x, false).replace('</div><span class="sc', '<a href="#" class="note" onclick="wpUnplan_(\'' + jsq_(x.aid) + '\');return false">cancel plan</a></div><span class="sc'); }).join('');
+  var open = list.filter(function(x){ return !x.planned; });
+  h += '<div class="wsgrp">Bring in next \u2014 most urgent first</div>' + (open.length ? open.map(function(x){ return wpRow_(x, true); }).join('') : '<p class="note">Nothing urgent \u2014 the fleet is in good shape.</p>');
+  document.getElementById('wp-box').innerHTML = h;
+  var btn = document.getElementById('wp-go');
+  btn.disabled = !sel.length;
+  btn.textContent = sel.length ? 'Plan these ' + sel.length : 'Plan these';
+}
+function wpPlan_() {
+  var ids = Object.keys(wp.sel); if (!ids.length) return;
+  document.getElementById('wp-go').disabled = true;
+  WS_CALL('wsplan', { ids: JSON.stringify(ids) }, function(r){
+    if (!r || !r.ok) { toast((r && r.error) || 'Not saved', true); wpPaint_(); return; }
+    toast(r.planned + ' bike' + (r.planned === 1 ? '' : 's') + ' planned for the workshop \u2014 they stay bookable until collected');
+    DB.planned = (DB.planned || []).concat(ids);
+    wp.data = r.rank; wp.sel = {}; wpPaint_();
+  }, function(){ toast('No signal \u2014 not saved', true); wpPaint_(); });
+}
+function wpUnplan_(aid) {
+  WS_CALL('wsunplan', { aid: aid }, function(){ DB.planned = (DB.planned || []).filter(function(a){ return a !== aid; }); openWsPlan_(); }, function(){ toast('No signal', true); });
 }
 
 /* ---- Faults & heads-ups quick view (B49) ---- */
@@ -3145,6 +3429,7 @@ function openArea_(a) {
   if (a === 'rent') { unlockIride_(function(){ go('hub-rent'); }); return; }
   if (a === 'ws') { requireRole('workshop', 'hub-ws'); return; }
   if (a === 'office') { requireRole('admin', 'hub-office'); return; }
+  if (a === 'guide') mdTileSub_();
   go('hub-' + a);
 }
 function openHub_(h) { go('hub-' + h); }
@@ -3155,10 +3440,10 @@ function paintProgress_(html) {
   ['progress2', 'progress3'].forEach(function(id){ var el = document.getElementById(id); if (el) el.innerHTML = warn; });
 }
 var AREA_TILES = {
-  guide: ['tile-tour', 'tile-gdash', 'tile-gflist', 'tile-fc', 'tile-stock', 'tile-move'],
+  guide: ['tile-tour', 'tile-media', 'tile-gdash', 'tile-gflist', 'tile-fc', 'tile-stock', 'tile-move'],
   rent: ['sc-rent', 'sc-rentals', 'sc-ifleet'],
-  ws: ['tile-wq', 'tile-wflist', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
-  office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-checks', 'of-app', 'of-setup', 'tile-assign']
+  ws: ['tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
+  office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-setup', 'tile-assign']
 };
 var BNW_ONLY = { 'mg-fc': 1 }, IRIDE_ONLY = { 'of-rentals': 1 };
 function paintHome_() {
@@ -3561,6 +3846,10 @@ function go(view) {
     rpMode_(view === 'note' ? 'note' : 'problem');
     rpReset_();
     show('view-rp');
+  } else if (view === 'media') {
+    openMedia_();
+  } else if (view === 'wsplan') {
+    openWsPlan_();
   } else if (view === 'adm-checks' || view === 'adm-app' || view === 'adm-setup') {
     openAdm_(view.slice(4));
   } else if (view === 'hpick') {
@@ -3811,7 +4100,9 @@ function renderWq_() {
   var faulty = {};
   (DB.faults || []).forEach(function(f){ faulty[f.assetId] = 1; });
   var KIND = { ready: [0, 'Ready to fix \u2014 parts in'], bench: [1, 'On the bench'], pending: [2, 'Pending check'],
-               fault: [3, 'Fault reported'], waiting: [4, 'Waiting for parts'] };
+               fault: [3, 'Fault reported'], waiting: [4, 'Waiting for parts'], planned: [5, 'Planned \u2014 to collect'] };
+  var plannedSet = {};
+  (DB.planned || []).forEach(function(a){ plannedSet[a] = 1; });
   var items = [];
   bikes.forEach(function(b){
     var k = '';
@@ -3819,6 +4110,7 @@ function renderWq_() {
     else if (b.status === 'Workshop') k = 'bench';
     else if (b.status === 'Pending') k = 'pending';
     else if (faulty[b.assetId]) k = 'fault';
+    else if (plannedSet[b.assetId] && b.status !== 'Retired') k = 'planned';
     if (k) items.push({ b: b, k: k, p: ragOf_(b.priority) });
   });
   items.sort(function(x, y){
@@ -4287,7 +4579,7 @@ function confirmAssign(bike, force) {
 }
 
 /* ---------- lookup / move ---------- */
-var FAULT_CHIPS = ['Puncture','Brakes','Gears','Derailleur','Shifter','Hanger','Chain','Seat clamp','Wheel / spokes','Battery / motor','Error code 10','Error code 13','Error code 20','Other'];
+var FAULT_CHIPS = ['Puncture','Brakes','Gears','Stiff shocks / fork','Derailleur','Shifter','Hanger','Chain','Seat clamp','Wheel / spokes','Battery / motor','Error code 10','Error code 13','Error code 20','Other'];
 var faultSel = [];
 function renderFaults_(id, faults, forWorkshop) {
   var el = document.getElementById(id);
@@ -4723,7 +5015,9 @@ function renderDash() {
   var bits = [total + ' active bikes', tagged + ' tagged'];
   if (transit) bits.push(transit + ' in transit');
   if (noLoc) bits.push(noLoc + ' with no location set');
-  if (elsewhere.length) bits.push(elsewhere.length + ' at unlisted locations');
+  if (elsewhere.length) bits.push(elsewhere.length + ' at unlisted locations (' + elsewhere.slice(0, 6).map(function(b){ return b.assetId + ': \u201c' + b.location + '\u201d'; }).join(', ') + ')');
+  var inactive = (DB.bikes || []).filter(function(b){ return b.active === 'No' && fleetOf_(b) === dashFleet && b.status !== 'Retired'; });
+  if (inactive.length) bits.push('not in the table: ' + inactive.slice(0, 8).map(function(b){ return b.assetId; }).join(', ') + (inactive.length > 8 ? '\u2026' : '') + ' (Active = No on the Register, column J)');
   document.getElementById('dash-note').textContent = bits.join(' \u00b7 ');
 }
 
@@ -4968,6 +5262,8 @@ function PARTDONE_CALL(row, ok, err) { apiPost({ action: 'partdone', row: row, u
 function PARTSDONE_CALL(rows, ok, err) { apiPost({ action: 'partsdone', rows: rows, user: user, pin: pin }, ok, err); }
 function REFRESH_DATA(done) { apiGet(function(d){ DB = carryExtras_(d); if (staffCheck_()) return; if (done) done(); }, function(){}); }
 function RETCHK_CALL(p, ok, err) { apiPost({ action: 'retcheck', code: p.code, result: p.result, user: user }, ok, err); }
+function MEDIA_CALL(action, p, ok, err) { var q = { action: action, user: user }; for (var k in p) q[k] = p[k]; apiPost(q, ok, err); }
+function WS_CALL(action, p, ok, err) { var q = { action: action, user: user, pin: pin }; for (var k in p) q[k] = p[k]; apiPost(q, ok, err); }
 function SEEN_CALL(p, ok, err) { apiPost({ action: 'seen', user: user, role: role, where: p.where }, ok, err); }
 function ADM_CALL(action, p, ok, err) { var q = { action: action, user: user, pin: pin }; for (var k in p) q[k] = p[k]; apiPost(q, ok, err); }
 function apiExtras(cb, err) { fetch(EXEC_URL + '?api=extras').then(function(r){ return r.json(); }).then(cb).catch(err || function(){}); }
