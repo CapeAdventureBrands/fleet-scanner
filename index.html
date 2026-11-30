@@ -409,6 +409,15 @@
   .eccard ol { margin:6px 0 10px 20px; padding:0; font-size:15px; } .eccard ol li { margin:4px 0; }
   .ecride { display:inline-block; font-size:13px; font-weight:700; padding:5px 10px; border-radius:12px; }
   .ecride.Yes { background:#EAF3DE; color:#27500A; } .ecride.Care { background:#FAEEDA; color:#633806; } .ecride.Stop { background:#D2141B; color:#fff; }
+  .askbox { position:fixed; left:0; right:0; top:0; bottom:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; z-index:9999; }
+  .askbox.hidden { display:none; }
+  .askcard { background:#fff; width:100%; max-width:560px; padding:18px 16px 22px; border-top:5px solid var(--red); }
+  #ask-msg { white-space:pre-line; font-size:16px; margin:0 0 14px; line-height:1.45; }
+  .askcard .bar { position:static; padding:0; margin:0; box-shadow:none; }
+  .fresh { font-size:12px; color:var(--grey); text-align:right; margin:4px 0 0; min-height:14px; }
+  .fresh.off { color:#D2141B; font-weight:700; }
+  .hubh { font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--grey); margin:14px 0 -2px; font-weight:700; }
+  .ecgrp { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 8px; } .ecgrp button { margin:0; flex:1 1 30%; padding:10px 6px; font-size:13px; background:#fff; border:1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -417,6 +426,7 @@
     <h1>CAB Fleet Scanner</h1>
     <span class="who" id="whoami"></span>
   </header>
+  <div class="fresh" id="fresh"></div>
 
   <!-- WHO -->
   <section id="view-who">
@@ -560,7 +570,7 @@
       </button>
       <button class="tile" onclick="fl.fleet=brandFleet_();go('flist')" id="tile-wflist">
         <div class="big">Faults &amp; bike notes</div>
-        <div class="sub">Every open fault and heads-up &mdash; who logged it, when, photos</div>
+        <div class="sub">Every open fault and bike note &mdash; who logged it, when, photos</div>
       </button>
       <button class="tile" onclick="requireRole('workshop','workshop')" id="tile-workshop">
         <div class="big">Log workshop work <span class="lock">&#128274;</span></div>
@@ -599,7 +609,7 @@
       </button>
       <button class="tile" onclick="fl.fleet=brandFleet_();go('flist')" id="tile-flist">
         <div class="big">Faults &amp; bike notes</div>
-        <div class="sub">Every open fault and heads-up &mdash; who logged it, when, photos</div>
+        <div class="sub">Every open fault and bike note &mdash; who logged it, when, photos</div>
       </button>
       <button class="tile" onclick="go('rentals')" id="of-rentals">
         <div class="big">Rentals out &amp; returns </div>
@@ -1062,6 +1072,7 @@
     <p class="note" id="ec-for"></p>
     <p class="note">Type the code on the display &mdash; or tap one of the usual ones.</p>
     <div class="ecpin" id="ec-pins"></div>
+    <div class="ecgrp" id="ec-grp"></div>
     <input type="text" id="ec-q" placeholder="Code on the display, e.g. 10, W011, 503" autocomplete="off" oninput="ecSearch_()" inputmode="text">
     <div id="ec-res"></div>
     <p class="note" style="margin-top:14px"><b>Battery hot, swollen, smoking or smelling?</b> Stop. Don&rsquo;t ride, don&rsquo;t charge, keep guests away and call the workshop.</p>
@@ -1285,7 +1296,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbymtoV5M6CHh3i9m2iHsWA9DCEH2CbdpSllWLgL5CRxQuRBbzE_WC11ZTuy1h_Q23Sq/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbz9Kz5O4lUtzn_8Vb3v1T9sI1x8jscbLoajFYeszUqqBsvAyIReD0V_8NIikQmVAkMA/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1298,7 +1309,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.5';
+var UI_VERSION = 'v2.6';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1417,7 +1428,8 @@ function show(id) {
   ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
-  if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { decorateTiles_(); } catch(e) {} }
+  if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
+  if (typeof paintFresh_ === 'function') paintFresh_();
 }
 
 function paintPeople_() {
@@ -1434,7 +1446,7 @@ function paintPeople_() {
   });
 }
 function landing_() {
-  if (user) { seen_('open'); go('home'); } else show('view-who');
+  if (user) { seen_('open'); if (!restoreLast_()) go('home'); paintFresh_(); } else show('view-who');
 }
 /* ---- Staff list lockout (B31) ---- */
 /* ---- Home greetings, birthdays and Hennie (B32) ---- */
@@ -1910,7 +1922,7 @@ function renderGd_() {
   // heads-ups: rides fine, but be aware
   var hb = bikes.filter(function(b){ return here(b) && notesFor_(b.assetId).length; });
   if (hb.length) {
-    h += '<h2 style="color:#8A6510">\u26a0 Heads-ups (' + hb.length + ')</h2><p class="note">These ride fine \u2014 just know about it before the tour.</p>';
+    h += '<h2 style="color:#8A6510">\ud83d\udcdd Bike notes (' + hb.length + ')</h2><p class="note">These ride fine \u2014 just know about it before the tour.</p>';
     hb.forEach(function(b){
       var code = b.barcode || b.assetId;
       h += '<div class="move" style="cursor:pointer" onclick="openBikeByBarcode(\'' + jsq_(code) + '\', \'gd\')"><b>' + b.assetId + '</b>' +
@@ -2200,7 +2212,7 @@ function clearNote_(row, toFault) {
   if (!n) return;
   NOTE_CALL({ row: row, assetId: n.assetId, toFault: !!toFault }, function(r){
     if (!r || (r.error && !r.denied)) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); return; }
-    if (r.denied) { toast('Only the workshop, or whoever added it, can clear a heads-up', true); return; }
+    if (r.denied) { toast('Only the workshop, or whoever added it, can clear a bike note', true); return; }
     DB.notes = (DB.notes || []).filter(function(x){ return x.row !== row; });
     if (toFault) {
       var f = { assetId: n.assetId, fault: n.note, by: user, when: new Date().toISOString(), photo: n.photo || '' };
@@ -2217,7 +2229,7 @@ function clearNote_(row, toFault) {
 var rp = { bike: null, sel: [], ride: '' };
 var RP_RIDE = [['soon', 'Yes, with care'], ['no', 'No \u2014 not for guests']];
 var RP_WHAT = {
-  fine: '<b>Rides fine</b> \u2014 saved as a heads-up note (e.g. front wheel squeaks). The bike stays Ready to ride and guides see the note when they scan it out.',
+  fine: '<b>Rides fine</b> \u2014 saved as a bike note (e.g. front wheel squeaks). The bike stays Ready to ride and guides see the note when they scan it out.',
   soon: '<b>Rides, but with care</b> \u2014 logged as a fault for the workshop. The bike stays Ready to ride until it\u2019s fixed.',
   no: '<b>Not for guests</b> \u2014 logged as a fault and the bike goes to Pending check, so it can\u2019t go out on a tour.'
 };
@@ -2449,13 +2461,13 @@ function stType_(i, val) {
   stReady_();
 }
 function stMore_(i, on) { st.more[DB.stockItems[i].item] = !!on; }
-function stSend_() {
+function stSend_(sure) {
   var counts = st.recount ? [] : (DB.stockItems || []).filter(function(it){ var v = st.counts[it.item]; return v !== undefined && v !== ''; })
     .map(function(it){ return { item: it.item, count: Number(st.counts[it.item]), more: !!st.more[it.item] }; });
   var bikes = st.groups.filter(function(g){ var v = st.bikes[g]; return v !== undefined && v !== ''; })
     .map(function(g){ return { group: g, count: Number(st.bikes[g]) }; });
   var missing = (st.recount ? 0 : (DB.stockItems || []).length - counts.length) + st.groups.length - bikes.length;
-  if (missing > 0 && !confirm(missing + ' line' + (missing > 1 ? 's' : '') + ' not counted (leave blank = not counted, 0 = none here) \u2014 send anyway?')) return;
+  if (missing > 0 && sure !== true) { ask_(missing + ' line' + (missing > 1 ? 's' : '') + ' not counted.\nLeave blank = not counted, 0 = none here.', 'Send anyway', function(){ stSend_(true); }, 'Go back'); return; }
   var btn = document.getElementById('st-send');
   btn.disabled = true; btn.textContent = 'Sending\u2026';
   STOCK_CALL({ site: st.site, counts: counts, bikes: bikes, recount: st.recount, note: st.recount ? '' : document.getElementById('st-note').value.trim() }, function(r){
@@ -2757,7 +2769,7 @@ function seen_(where) {
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') seen_('back'); });
 
 /* ---- v2.0: faster start - the app opens on the core data, the slower extras follow ---- */
-var EXTRA_KEYS = ['moves', 'hennie', 'cheers', 'todayTours', 'specialDays', 'scores', 'countsToday', 'mediaToday'];
+var EXTRA_KEYS = ['moves', 'hennie', 'cheers', 'todayTours', 'specialDays', 'scores', 'countsToday', 'mediaToday', 'setupIssues'];
 function carryExtras_(d) {
   if (!d || !DB) return d;
   EXTRA_KEYS.forEach(function(k){
@@ -2821,8 +2833,8 @@ function openMedia_() {
   mdPaint_();
   show('view-media');
 }
-function mdBack_() {
-  if (md.busy && !confirm('Uploading \u2014 leave this screen? The upload stops.')) return;
+function mdBack_(sure) {
+  if (md.busy && sure !== true) { ask_('Still uploading \u2014 leave this screen? The upload stops.', 'Leave', function(){ mdBack_(true); }, 'Keep uploading'); return; }
   md.busy = false; go('home');
 }
 function mdPicked_(input) {
@@ -3049,6 +3061,7 @@ function tileBadges_() {
     tileBadge_('tile-wq', todo ? 'warn' : 'ok', todo ? todo + ' to do' : 'All clear');
     var pl = (DB.planned || []).length;
     tileBadge_('tile-wsplan', 'info', pl ? pl + ' planned' : ''); tileBadge_('of-wsplan', 'info', pl ? pl + ' planned' : '');
+    if (DB.setupIssues !== undefined) tileBadge_('of-setup', DB.setupIssues ? 'due' : 'ok', DB.setupIssues ? DB.setupIssues + ' to fix' : 'All set');
   } catch(e) {}
 }
 
@@ -3061,9 +3074,11 @@ function openEcode_(bike, from) {
   ec = { bike: bike || null, from: from || '' };
   var sys = bike ? ecSysOf_(bike) : '';
   document.getElementById('ec-for').textContent = bike ? 'For ' + bike.assetId + (sys ? ' (' + sys + ')' : '') : '';
-  var pins = (DB.ebikeCodes || []).filter(function(x){ return x.common; });
+  var pins = (DB.ebikeCodes || []).filter(function(x){ return x.common; }).sort(function(a, b){ return (b.sys === sys) - (a.sys === sys); });
   document.getElementById('ec-pins').innerHTML = pins.map(function(x){
-    return '<button onclick="ecShowCode_(\'' + jsq_(x.sys) + '\',\'' + jsq_(x.code) + '\')">' + escH_(ecLabel_(x)) + '<small>' + escH_(x.sys) + '</small></button>'; }).join('');
+    return '<button onclick="ecShowCode_(\'' + jsq_(x.sys) + '\',\'' + jsq_(x.code) + '\')">' + escH_(ecLabel_(x)) + '<small>' + escH_(x.sys) + '</small></button>'; }).join('') +
+    '';
+  document.getElementById('ec-grp').innerHTML = (sys === 'Bosch' ? EC_GRP_B + EC_GRP_S : EC_GRP_S + EC_GRP_B);
   document.getElementById('ec-q').value = '';
   document.getElementById('ec-res').innerHTML = (DB.ebikeCodes || []).length ? '' : '<p class="note">The code list hasn\u2019t loaded yet \u2014 open the app once with signal.</p>';
   show('view-ecode');
@@ -3111,6 +3126,78 @@ function ecReport_(sys, code) {
   else { ecPending = txt; ecPendingRide = x.ride === 'Stop' ? 'no' : ''; show('view-rp'); }
 }
 var ecPendingRide = '';
+var EC_GRP_B = '<button onclick="ecGroup_(\'4\')">Bosch 4xx<br>display / connection</button><button onclick="ecGroup_(\'5\')">Bosch 5xx<br>motor / sensors</button><button onclick="ecGroup_(\'6\')">Bosch 6xx<br>battery / charger</button>';
+var EC_GRP_S = '<button onclick="ecGroup_(\'W\')">Shimano W<br>warnings</button>';
+
+/* ===================== v2.6: small improvements ===================== */
+/* In-app confirm instead of the phone's grey pop-ups. onYes runs on the yes button; no=false hides the second button. */
+function ask_(msg, yes, onYes, no, onNo) {
+  var o = document.getElementById('askbox'), y = document.getElementById('ask-yes'), n = document.getElementById('ask-no');
+  document.getElementById('ask-msg').textContent = msg;
+  y.textContent = yes || 'Yes';
+  n.textContent = no || 'Cancel';
+  n.style.display = no === false ? 'none' : '';
+  y.onclick = function(){ o.classList.add('hidden'); if (onYes) onYes(); };
+  n.onclick = function(){ o.classList.add('hidden'); if (onNo) onNo(); };
+  o.classList.remove('hidden');
+}
+/* Freshness line: when the data was last updated, and a clear warning with no signal. */
+var FRESH = { off: false };
+function markFresh_(ok) {
+  if (ok) { FRESH.off = false; DB._at = Date.now(); try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {} }
+  else FRESH.off = true;
+  paintFresh_();
+}
+function paintFresh_() {
+  var el = document.getElementById('fresh'); if (!el) return;
+  var at = DB && DB._at ? new Date(DB._at) : null, hm = at ? ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2) : '';
+  el.className = 'fresh' + (FRESH.off ? ' off' : '');
+  el.textContent = FRESH.off ? '\u26a0 No signal \u2014 showing data from ' + (hm || 'earlier') : hm ? 'Updated ' + hm : '';
+}
+window.addEventListener('offline', function(){ markFresh_(false); });
+window.addEventListener('online', function(){ if (typeof REFRESH_DATA === 'function') REFRESH_DATA(function(){ markFresh_(true); }); });
+/* Reopen where you left off */
+function saveLast_(b, a) { try { localStorage.setItem('cab_last', JSON.stringify({ u: user, brand: b || '', area: a || '' })); } catch(e) {} }
+function restoreLast_() {
+  var L = null; try { L = JSON.parse(localStorage.getItem('cab_last') || 'null'); } catch(e) {}
+  if (!L || L.u !== user || !L.brand) return false;
+  if (L.brand === 'iride' && !(canIride_() && irideUnlocked_())) return false;
+  var need = { ws: 1, office: 2 }[L.area] || 0;
+  if (L.area === 'rent' && !irideUnlocked_()) return false;
+  if (need && roleRank_(role) < need) { brand = L.brand; hub = ''; go('home'); return true; }
+  brand = L.brand; hub = '';
+  if (L.area) openArea_(L.area); else go('home');
+  return true;
+}
+/* Tile order per screen (daily jobs first) and Office headings */
+var HUB_ORDER = {
+  'tile-tour': ['tile-tour', 'tile-media', 'tile-stock', 'tile-gdash', 'tile-gflist', 'tile-ecode', 'tile-fc', 'tile-move'],
+  'tile-wq': ['tile-wq', 'tile-workshop', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
+  'tile-dash': ['#Today', 'tile-dash', 'tile-flist', 'of-app', 'of-rentals', '#Fleet and workshop', 'tile-report', 'of-wsplan', 'of-checks', 'mg-fc', 'of-hist',
+                '#Stock', 'of-inv', 'of-order', '#Setup', 'tile-assign', 'of-setup']
+};
+function orderTiles_() {
+  Object.keys(HUB_ORDER).forEach(function(first){
+    var f = document.getElementById(first), box = f && f.parentNode;
+    if (!box || !box.appendChild) return;
+    HUB_ORDER[first].forEach(function(id){
+      var el;
+      if (id.charAt(0) === '#') {
+        var hid = 'hh-' + id.slice(1).replace(/\W+/g, '-').toLowerCase();
+        el = document.getElementById(hid);
+        if (!el || !el.className) { el = document.createElement('div'); el.id = hid; el.className = 'hubh'; el.textContent = id.slice(1); }
+      } else el = document.getElementById(id);
+      if (el) box.appendChild(el);
+    });
+  });
+}
+/* E-bike help: Bosch number groups + Shimano warnings */
+function ecGroup_(g) {
+  var all = DB.ebikeCodes || [], list = g === 'W' ? all.filter(function(x){ return x.sys === 'Shimano' && /^W/.test(x.code); })
+    : all.filter(function(x){ return x.sys === 'Bosch' && x.code.charAt(0) === g && x.code.length === 3; });
+  document.getElementById('ec-q').value = '';
+  document.getElementById('ec-res').innerHTML = list.length ? list.map(ecCard_).join('') : '<p class="note">No codes in this group yet.</p>';
+}
 
 /* ---- Faults & heads-ups quick view (B49) ---- */
 var fl = { kind: 'all', who: '' };
@@ -3124,7 +3211,7 @@ function flItems_() {
 function renderFlist_() {
   var all = flItems_();
   var nF = all.filter(function(x){ return x.k === 'fault'; }).length, nN = all.length - nF;
-  pendChips_('fl-kind', [['all', 'All (' + all.length + ')'], ['fault', 'Faults (' + nF + ')'], ['note', 'Heads-ups (' + nN + ')']], fl.kind,
+  pendChips_('fl-kind', [['all', 'All (' + all.length + ')'], ['fault', 'Faults (' + nF + ')'], ['note', 'Bike notes (' + nN + ')']], fl.kind,
     function(v){ fl.kind = v; renderFlist_(); });
   var people = {};
   all.forEach(function(x){ if (x.by) people[x.by] = (people[x.by] || 0) + 1; });
@@ -3365,9 +3452,9 @@ function paintTq_() {
   document.getElementById('j-tq').style.display = on ? '' : 'none';
   jobSaveState();
 }
-function clockOp_(op) {
+function clockOp_(op, sure) {
   var b = current.bike, t = myTimer_(b.assetId);
-  if (op === 'cancel' && !confirm('Cancel this clock? Nothing gets logged for it.')) return;
+  if (op === 'cancel' && sure !== true) { ask_('Cancel this clock? Nothing gets logged for it.', 'Cancel the clock', function(){ clockOp_(op, true); }, 'Keep it'); return; }
   TIMER_CALL({ op: op, code: b.barcode || current.code, row: t ? t.row : '' }, function(r){
     if (r && r.denied) { toast('Workshop PIN needed \u2014 unlock on the home screen', true); return; }
     if (!r || !r.ok) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); return; }
@@ -3484,9 +3571,9 @@ function vehState_() {
   var fOk = !vehFuelAdd || (Number((document.getElementById('veh-fr') || {}).value) > 0 && photoBuf.fs);
   document.getElementById('veh-save').disabled = !(km > 0 && vehPlace && vehFuel && fOk);
 }
-function vehSave_() {
+function vehSave_(sure) {
   var out = vehSel.status === 'Out', km = Number(document.getElementById('veh-km').value), note = document.getElementById('veh-note').value.trim();
-  if (out && km - vehSel.km > 600 && !confirm((km - vehSel.km) + ' km for one trip \u2014 is the km right?')) return;
+  if (out && km - vehSel.km > 600 && sure !== true) { ask_((km - vehSel.km) + ' km for one trip \u2014 is the km right?', 'Yes, save it', function(){ vehSave_(true); }, 'Fix the km'); return; }
   var btn = document.getElementById('veh-save');
   btn.disabled = true;
   VEH_CALL({ op: out ? 'in' : 'out', name: vehSel.name, km: km, place: vehPlace, note: note, fuel: vehFuel,
@@ -3572,11 +3659,12 @@ function fleetOf_(b) { return (b && b.fleet) || 'BnW'; }
 function inBrand_(b) { return !brand || fleetOf_(b) === brandFleet_(); }
 function openBrand_(b) {
   if (b === 'iride' && !canIride_()) { toast('iRide is for the warehouse team and office', true); return; }
-  if (b === 'iride') { unlockIride_(function(){ brand = 'iride'; hub = ''; go('home'); }); return; }
-  brand = b; hub = '';
+  if (b === 'iride') { unlockIride_(function(){ brand = 'iride'; hub = ''; saveLast_('iride', ''); go('home'); }); return; }
+  brand = b; hub = ''; saveLast_(b, '');
   go('home');
 }
 function openArea_(a) {
+  saveLast_(brand, a);
   if (a === 'veh') { go('veh'); return; }
   if (a === 'guide' && brand === 'iride') a = 'rent';
   if (a === 'rent') { unlockIride_(function(){ go('hub-rent'); }); return; }
@@ -3586,7 +3674,7 @@ function openArea_(a) {
   go('hub-' + a);
 }
 function openHub_(h) { go('hub-' + h); }
-function hubBack_() { hub = ''; go('home'); }
+function hubBack_() { hub = ''; saveLast_(brand, ''); go('home'); }
 function paintProgress_(html) {
   var warn = html.indexOf('<br>') !== -1 ? html.slice(html.indexOf('<br>') + 4) : '';
   var a = document.getElementById('progress'); if (a) a.innerHTML = html;
@@ -3908,6 +3996,7 @@ function staffCheck_() {
 function gotFresh_(d, hadCache) {
   carryExtras_(d);
   DB = d;
+  markFresh_(true);
   try { localStorage.setItem('cab_db', JSON.stringify(d)); } catch(e) {}
   paintPeople_();
   if (staffCheck_()) return;
@@ -3928,7 +4017,7 @@ function boot() {
   var hadCache = !!(cached && cached.bikes && cached.bikes.length);
   if (hadCache) { DB = cached; paintPeople_(); landing_(); }
   apiGet(function(d){ gotFresh_(d, hadCache); },
-    function(){ if (!hadCache) toast('Could not load register \u2014 check signal and reload', true); });
+    function(){ markFresh_(false); if (!hadCache) toast('Could not load register \u2014 check signal and reload', true); });
 }
 
 function go(view) {
@@ -3940,8 +4029,8 @@ function go(view) {
     var mine = (DB.onTour || []).filter(function(t){ return t.guide === user && !notDueYet_(t); });
     paintProgress_(
       tagged + ' of ' + DB.bikes.length + ' bikes tagged' +
-      (mine.length ? '<br><b style="color:var(--red)">⚠ You still have ' + mine.length + ' bike' +
-        (mine.length > 1 ? 's' : '') + ' out on tour — scan them back in</b>' : ''));
+      (mine.length ? '<br><a href="#" onclick="go(\'tour-in\');return false" style="color:var(--red);font-weight:700">⚠ You still have ' + mine.length + ' bike' +
+        (mine.length > 1 ? 's' : '') + ' out on tour — tap to scan them back in ›</a>' : ''));
     if (!side) { side = 'guide'; }
     paintHome_();
   } else if (view === 'dash') {
@@ -3957,7 +4046,7 @@ function go(view) {
     openGtask_();
     show('view-gtask');
   } else if (view === 'welcome') {
-    brand = ''; hub = '';
+    brand = ''; hub = ''; saveLast_('', '');
     go('home');
   } else if (view.indexOf('hub-') === 0) {
     hub = view.slice(4);
@@ -4294,7 +4383,7 @@ function renderWq_() {
         (ticked[b.assetId] ? ' checked' : '') + ' onchange="wqChanged_()">' +
         ragDot_(p, isAdmin ? 'cycleBikePrio_(\'' + jsq_(b.assetId) + '\')' : '') +
         '<div onclick="wqOpen_(\'' + jsq_(code) + '\')" style="cursor:pointer"><b>' + b.assetId + '</b> \u00b7 ' +
-        KIND[it.k][1] + auto + '<div class="meta">' + (b.location || '?') + (t ? ' \u00b7 ' + t : '') + '</div>' + pendTag_(b) + problemTag_(b) +
+        KIND[it.k][1] + auto + '<div class="meta">' + (b.location || '?') + (t ? ' \u00b7 ' + ((Date.now() - tms_(b.statusChanged)) > 7 * 864e5 && it.k !== 'fault' ? '<b style="color:var(--red)">' + t + ' \u2014 stuck?</b>' : t) : '') + '</div>' + pendTag_(b) + problemTag_(b) +
         extra + faultLine_(b.assetId) + headsLine_(b.assetId) + clockLine_(b.assetId) + '</div></div>';
     });
   });
@@ -4607,10 +4696,8 @@ function onCode(code) {
         (DB.bikes || []).some(function(b){ if (b.assetId === r.assetId) { b.status = 'Pending'; return true; } }); goTour_(); return; }
       if (r.faultFlag) { rfOpen_(code, r); return; }
       if (r.blocked && r.rideable) {
-        if (confirm(r.assetId + ' is on Pending check' + (r.fault ? ': ' + r.fault : '') + '.\n' +
-                    'Marked rideable' + (r.by ? ' by ' + r.by : '') + '.\n\nTake it out on this tour?')) {
-          tourConfirm = code; onCode(code);
-        } else { goTour_(); }
+        ask_(r.assetId + ' is on Pending check' + (r.fault ? ': ' + r.fault : '') + '.\nMarked rideable' + (r.by ? ' by ' + r.by : '') + '.\n\nTake it out on this tour?',
+             'Take it out', function(){ tourConfirm = code; onCode(code); }, 'Pick another', function(){ goTour_(); });
         return;
       }
       if (r.blocked && r.iride) { toast(r.assetId + ' is an iRide bike \u2014 not for Bikes \u2019n Wines tours', true); goTour_(); return; }
@@ -4631,7 +4718,7 @@ function onCode(code) {
       try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
       if (dir === 'out') {
         var hn = notesFor_(r.assetId);
-        if (hn.length) alert('\ud83d\udcdd Bike note on ' + r.assetId + ':\n\n' + hn.map(function(n){ return '\u2022 ' + n.note; }).join('\n'));
+        if (hn.length) ask_('\ud83d\udcdd Bike note on ' + r.assetId + ':\n\n' + hn.map(function(n){ return '\u2022 ' + n.note; }).join('\n'), 'Got it', null, false);
       }
       tourSession.push(r.assetId);
       if (dir === 'out') mcS = { code: '' };
@@ -4716,13 +4803,11 @@ function confirmAssign(bike, force) {
     if (r.denied) { toast('Management PIN needed — unlock on the home screen', true); return; }
     if (r.error) { toast(r.error, true); return; }
     if (r.conflict === 'barcode-taken') {
-      if (confirm('Barcode ' + current.code + ' is already on ' + r.holder +
-                  '.\nMove it to ' + bike.assetId + '?')) confirmAssign(bike, true);
+      ask_('Barcode ' + current.code + ' is already on ' + r.holder + '.\nMove it to ' + bike.assetId + '?', 'Move it', function(){ confirmAssign(bike, true); });
       return;
     }
     if (r.conflict === 'asset-tagged') {
-      if (confirm(bike.assetId + ' already has barcode ' + r.existing +
-                  '.\nReplace it with ' + current.code + '?')) confirmAssign(bike, true);
+      ask_(bike.assetId + ' already has barcode ' + r.existing + '.\nReplace it with ' + current.code + '?', 'Replace it', function(){ confirmAssign(bike, true); });
       return;
     }
     bike.barcode = current.code;
@@ -5414,7 +5499,7 @@ function GTASK_CALL(p, ok, err) { p.action = 'gtask'; p.pin = pin; apiPost(p, ok
 function ORDER_CALL(o, ok, err) { apiPost({ action: 'orderpart', part: o.part, qty: o.qty, priority: o.priority, brand: o.brand, notes: o.notes, user: user, pin: pin, photo: o.photo || '', photoType: 'image/jpeg' }, ok, err); }
 function PARTDONE_CALL(row, ok, err) { apiPost({ action: 'partdone', row: row, user: user, pin: pin }, ok, err); }
 function PARTSDONE_CALL(rows, ok, err) { apiPost({ action: 'partsdone', rows: rows, user: user, pin: pin }, ok, err); }
-function REFRESH_DATA(done) { apiGet(function(d){ DB = carryExtras_(d); if (staffCheck_()) return; if (done) done(); }, function(){}); }
+function REFRESH_DATA(done) { apiGet(function(d){ DB = carryExtras_(d); markFresh_(true); if (staffCheck_()) return; if (done) done(); }, function(){ markFresh_(false); }); }
 function RETCHK_CALL(p, ok, err) { apiPost({ action: 'retcheck', code: p.code, result: p.result, user: user }, ok, err); }
 function MEDIA_CALL(action, p, ok, err) { var q = { action: action, user: user }; for (var k in p) q[k] = p[k]; apiPost(q, ok, err); }
 function WS_CALL(action, p, ok, err) { var q = { action: action, user: user, pin: pin }; for (var k in p) q[k] = p[k]; apiPost(q, ok, err); }
@@ -5708,11 +5793,11 @@ function orderTickChanged_() {
   btn.disabled = n === 0;
   btn.textContent = n === 0 ? 'Tick parts as they arrive' : 'Mark ' + n + ' part' + (n === 1 ? '' : 's') + ' received';
 }
-function batchPartsDone_() {
+function batchPartsDone_(sure) {
   var rows = [];
   document.querySelectorAll('#o-list input.o-tick').forEach(function(b){ if (b.checked) rows.push(Number(b.getAttribute('data-row'))); });
   if (!rows.length) return;
-  if (!confirm('Mark ' + rows.length + ' part' + (rows.length === 1 ? '' : 's') + ' as received / no longer needed?')) return;
+  if (sure !== true) { ask_('Mark ' + rows.length + ' part' + (rows.length === 1 ? '' : 's') + ' as received / no longer needed?', 'Mark received', function(){ batchPartsDone_(true); }); return; }
   var btn = document.getElementById('o-done');
   btn.disabled = true; btn.textContent = 'Saving\u2026';
   PARTSDONE_CALL(rows, function(r){
@@ -5725,9 +5810,9 @@ function batchPartsDone_() {
   }, function(){ toast('Save failed \u2014 check signal', true); orderTickChanged_(); });
 }
 
-function doneOrder(row, label) {
+function doneOrder(row, label, sure) {
   if (row < 2) { toast('Just added \u2014 give it a second, then refresh', true); return; }
-  if (!confirm('Mark "' + label + '" as received / no longer needed?')) return;
+  if (sure !== true) { ask_('Mark "' + label + '" as received / no longer needed?', 'Mark received', function(){ doneOrder(row, label, true); }); return; }
   PARTDONE_CALL(row, function(r){
     if (r.denied) { toast('Workshop PIN needed', true); return; }
     if (r.error) { toast(r.error, true); return; }
@@ -5818,5 +5903,8 @@ document.getElementById('g-notes').addEventListener('input', gtaskState_);
 
 boot();
 </script>
+  <!-- IN-APP CONFIRM (v2.6) - replaces the phone's grey pop-ups -->
+  <div id="askbox" class="askbox hidden"><div class="askcard"><p id="ask-msg"></p>
+    <div class="bar"><button class="quiet" id="ask-no">Cancel</button><button class="primary" id="ask-yes">Yes</button></div></div></div>
 </body>
 </html>
