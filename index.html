@@ -392,6 +392,23 @@
   .wsp .keep { font-size:12px; color:#B87A0E; margin-top:2px; } .wsp .pl { font-size:12px; color:#1D5FBF; font-weight:700; }
   .wsgrp { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--grey); margin:14px 0 0; }
   .wssum { background:#F6F6F6; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:14px; }
+  .tile.tk { display:flex; align-items:center; gap:14px; }
+  .tile.tk.k-daily { border-left:7px solid #1D9E75; } .tile.tk.k-prob { border-left:7px solid #BA7517; } .tile.tk.k-look { border-left:7px solid #9A9890; }
+  .tile.tk .tic { flex:none; width:28px; height:28px; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tile.tk.k-daily .tic { stroke:#0F6E56; } .tile.tk.k-prob .tic { stroke:#854F0B; } .tile.tk.k-look .tic { stroke:#5F5E5A; }
+  .tile.tk .tbody { flex:1; min-width:0; }
+  .tile.tk .tbadge { flex:none; font-size:12px; font-weight:700; padding:4px 10px; border-radius:12px; white-space:nowrap; }
+  .tbadge.due { background:#FCEBEB; color:#791F1F; } .tbadge.warn { background:#FAEEDA; color:#633806; } .tbadge.ok { background:#EAF3DE; color:#27500A; } .tbadge.info { background:#EEEEEE; color:#444441; }
+  .ecpin { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:10px 0; }
+  .ecpin button { margin:0; padding:14px 6px; font-weight:800; font-size:16px; background:#fff; border:2px solid var(--black); }
+  .ecpin button small { display:block; font-weight:400; font-size:11px; color:var(--grey); }
+  .eccard { border:2px solid var(--black); border-left:7px solid #BA7517; padding:14px; margin:10px 0; background:#fff; }
+  .eccard.r-Yes { border-left-color:#1D9E75; } .eccard.r-Stop { border-left-color:#D2141B; }
+  .eccard h3 { margin:0; font-size:18px; } .eccard .sy { color:var(--grey); font-size:13px; }
+  .eccard .mn { font-size:15px; margin:6px 0 8px; }
+  .eccard ol { margin:6px 0 10px 20px; padding:0; font-size:15px; } .eccard ol li { margin:4px 0; }
+  .ecride { display:inline-block; font-size:13px; font-weight:700; padding:5px 10px; border-radius:12px; }
+  .ecride.Yes { background:#EAF3DE; color:#27500A; } .ecride.Care { background:#FAEEDA; color:#633806; } .ecride.Stop { background:#D2141B; color:#fff; }
 </style>
 </head>
 <body>
@@ -468,7 +485,7 @@
         <div class="sub">Scan bikes out for your tour &mdash; and back in after</div>
       </button>
       <button class="tile" onclick="go('media')" id="tile-media">
-        <div class="big">&#128248; Tour photos &amp; video</div>
+        <div class="big">Tour photos &amp; video</div>
         <div class="sub" id="tile-media-sub">After your tour: 3 photos or short videos, full quality</div>
       </button>
       <button class="tile" onclick="go('gd')" id="tile-gdash">
@@ -478,6 +495,10 @@
       <button class="tile" onclick="fl.fleet=brandFleet_();go('flist')" id="tile-gflist">
         <div class="big">Faults &amp; bike notes</div>
         <div class="sub">Open faults and things to be aware of on the bikes &mdash; check before you ride</div>
+      </button>
+      <button class="tile" onclick="openEcode_(null, '')" id="tile-ecode">
+        <div class="big">E-bike error help</div>
+        <div class="sub">Error 10, 13, 20 and the rest &mdash; what it means and what to do</div>
       </button>
       <button class="tile" onclick="go('fc')" id="tile-fc">
         <div class="big">Bike forecast</div>
@@ -526,12 +547,16 @@
     </div>
     <div class="tiles" style="margin-top:10px">
       <button class="tile" onclick="requireRole('workshop','wsplan')" id="tile-wsplan">
-        <div class="big">&#128295; Send to workshop next <span class="lock">&#128274;</span></div>
+        <div class="big">Send to workshop next <span class="lock">&#128274;</span></div>
         <div class="sub">Which bikes to bring in first &mdash; service due, faults, stiff shocks. Plan a slow week.</div>
       </button>
       <button class="tile" onclick="requireRole('workshop','wq')" id="tile-wq">
         <div class="big">To do &mdash; bikes needing attention <span class="lock">&#128274;</span></div>
         <div class="sub">The work queue &mdash; what to pick up next</div>
+      </button>
+      <button class="tile" onclick="openEcode_(null, '')" id="tile-wecode">
+        <div class="big">E-bike error help</div>
+        <div class="sub">Look up a Bosch or Shimano code &mdash; what it means and what to do</div>
       </button>
       <button class="tile" onclick="fl.fleet=brandFleet_();go('flist')" id="tile-wflist">
         <div class="big">Faults &amp; bike notes</div>
@@ -601,7 +626,7 @@
         <div class="sub">Parts the workshop needs &mdash; emailed daily until received</div>
       </button>
       <button class="tile" onclick="requireRole('workshop','wsplan')" id="of-wsplan">
-        <div class="big">&#128295; Send to workshop next <span class="lock">&#128274;</span></div>
+        <div class="big">Send to workshop next <span class="lock">&#128274;</span></div>
         <div class="sub">Ranked list of bikes to bring in &mdash; plan the workshop&rsquo;s week</div>
       </button>
       <button class="tile" onclick="requireRole('workshop','adm-checks')" id="of-checks">
@@ -1030,6 +1055,18 @@
     </div>
   </section>
 
+  <!-- E-BIKE ERROR HELP (v2.5) -->
+  <section id="view-ecode" class="hidden">
+    <button class="back" onclick="ecBack_()">&#8249; Back</button>
+    <h2>E-bike error help</h2>
+    <p class="note" id="ec-for"></p>
+    <p class="note">Type the code on the display &mdash; or tap one of the usual ones.</p>
+    <div class="ecpin" id="ec-pins"></div>
+    <input type="text" id="ec-q" placeholder="Code on the display, e.g. 10, W011, 503" autocomplete="off" oninput="ecSearch_()" inputmode="text">
+    <div id="ec-res"></div>
+    <p class="note" style="margin-top:14px"><b>Battery hot, swollen, smoking or smelling?</b> Stop. Don&rsquo;t ride, don&rsquo;t charge, keep guests away and call the workshop.</p>
+  </section>
+
   <!-- SEND TO WORKSHOP NEXT (v2.2) -->
   <section id="view-wsplan" class="hidden">
     <button class="back" onclick="go('home')">&#8249; Back</button>
@@ -1221,6 +1258,7 @@
     <div id="b-faults"></div>
     <button class="quiet" style="width:100%;margin-top:14px;border-color:var(--red);color:var(--red);font-weight:600" onclick="rpMode_('problem');rpOpenFor_()">&#9888; Report a problem with this bike</button>
     <button class="quiet notebtn" style="width:100%;margin-top:8px;font-weight:600" onclick="rpNoteFor_()">&#128221; Bike note &mdash; know before you ride</button>
+    <button class="quiet" id="b-ecode" style="width:100%;margin-top:8px;font-weight:600;display:none" onclick="openEcode_(current.bike, 'bike')">&#9889; E-bike error help</button>
     <h2>Move to</h2>
     <div class="chips" id="locs"></div>
     <h2>Set status</h2>
@@ -1247,7 +1285,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyNjKKdMrVFMi_2YGY5YJj-ycSf-LraTmh0CqaXcRU5h09ZJ6ZVpGIdia62DU4rjPlq/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbymtoV5M6CHh3i9m2iHsWA9DCEH2CbdpSllWLgL5CRxQuRBbzE_WC11ZTuy1h_Q23Sq/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1260,7 +1298,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.2';
+var UI_VERSION = 'v2.5';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1376,9 +1414,10 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan'].forEach(function(v){
+  ['view-who','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
+  if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { decorateTiles_(); } catch(e) {} }
 }
 
 function paintPeople_() {
@@ -2218,6 +2257,7 @@ function rpPick_(b) {
   renderFaults_('rp-faults', faultsFor_(b.assetId), false);
   multiChips('rp-chips', rpKind === 'note' ? NOTE_CHIPS : FAULT_CHIPS, function(sel){ rp.sel = sel; rpPaint_(); });
   document.getElementById('rp-text').value = '';
+  if (ecPending) { document.getElementById('rp-text').value = ecPending; if (ecPendingRide) rp.ride = ecPendingRide; ecPending = ''; ecPendingRide = ''; }
   document.getElementById('rp-find').style.display = 'none';
   document.getElementById('rp-form').style.display = '';
   rpPaint_();
@@ -2460,7 +2500,9 @@ function stGroups_() {
 function stBikesHtml_() {
   return st.groups.map(function(g, i){
     var v = st.bikes[g];
-    return '<div class="stk"><div class="nm"><b>' + escH_(g) + '</b><small>' + (v === undefined || v === '' ? 'bikes' : v + (Number(v) === 1 ? ' bike' : ' bikes')) + '</small></div>' +
+    var nows = g.indexOf('(no wheel size)') !== -1 ? (DB.bikes || []).filter(function(b){ return b.active !== 'No' && b.status !== 'Retired' && b.status !== 'Guide bike' && fleetOf_(b) !== 'iRide' && bikeGroup_(b.category, b.wheelSize) === g; }).map(function(b){ return b.assetId; }) : [];
+    return '<div class="stk"><div class="nm"><b>' + escH_(g) + '</b><small>' + (v === undefined || v === '' ? 'bikes' : v + (Number(v) === 1 ? ' bike' : ' bikes')) +
+      (nows.length ? ' \u00b7 <span style="color:#B87A0E">add the wheel size on the Register: ' + escH_(nows.slice(0, 6).join(', ')) + (nows.length > 6 ? '\u2026' : '') + '</span>' : '') + '</small></div>' +
       '<div class="step"><button class="quiet" onclick="stBStep_(' + i + ', -1)">\u2212</button>' +
       '<input type="number" inputmode="numeric" min="0" id="st-b' + i + '" value="' + (v === undefined ? '' : v) + '" oninput="stBType_(' + i + ', this.value)">' +
       '<button class="quiet" onclick="stBStep_(' + i + ', 1)">+</button></div></div>';
@@ -2734,6 +2776,7 @@ function mergeExtras_(x) {
   try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
   repaintVisible_();
   mdTileSub_();
+  try { decorateTiles_(); } catch(e) {}
   var md_ = document.getElementById('view-media');
   if (md_ && !md_.classList.contains('hidden') && !md.busy) mdPaint_();
   var st = document.getElementById('view-stock');
@@ -2751,9 +2794,10 @@ function mdMine_() {
 function mdTileSub_() {
   var me = mdMine_(), el = document.getElementById('tile-media-sub');
   if (!el) return;
-  if (me && me.state === 'done') el.innerHTML = '<b style="color:#1B7A3D">\u2713 Sent today \u2014 thank you!</b>';
-  else if (me && me.state === 'due') el.innerHTML = '<b style="color:#D2141B">Your 3 tour photos / videos \u2014 don\u2019t forget' + (me.files ? ' (' + me.files + ' of 3)' : '') + '</b>';
-  else el.innerHTML = 'After your tour: 3 photos or short videos, full quality';
+  if (me && me.state === 'done') el.innerHTML = 'Sent today \u2014 thank you!';
+  else if (me && me.state === 'due') el.innerHTML = 'Your 3 tour photos / videos \u2014 don\u2019t forget' + (me.files ? ' (' + me.files + ' of 3)' : '');
+  else el.innerHTML = '3 photos or short videos after every tour';
+  if (typeof tileBadges_ === 'function') tileBadges_();
 }
 function mdBoardHtml_() {
   var g = DB.mediaToday || [];
@@ -2958,6 +3002,115 @@ function wpPlan_() {
 function wpUnplan_(aid) {
   WS_CALL('wsunplan', { aid: aid }, function(){ DB.planned = (DB.planned || []).filter(function(a){ return a !== aid; }); openWsPlan_(); }, function(){ toast('No signal', true); });
 }
+
+/* ===================== v2.4: tile colours, icons and live badges =====================
+   Edge colour = kind of tile: green = your daily jobs, amber = problems, grey = look things up. Badges show what's still to do. */
+var TILE_IC = {"bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11M6 17l4-8h7M10 9 8 5H6\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17v.5\"/>", "pin": "<path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "clip": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 13l2 2 4-4\"/>", "move": "<path d=\"M4 8h14l-3-3M20 16H6l3 3\"/>", "tools": "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.7-.4-.4-2.7z\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>", "box": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6.2\"/>", "shield": "<path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M15 8l2 2\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "doc": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>"};
+var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-rentals": ["look", "list"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
+function decorateTiles_() {
+  Object.keys(TILE_KIND).forEach(function(id){
+    var t = document.getElementById(id);
+    if (!t) return;
+    var k = TILE_KIND[id], done = false;
+    Array.prototype.forEach.call(t.children || [], function(c){ if (String(c.className || '').indexOf('tbody') !== -1) done = true; });
+    t.classList.add('tk', 'k-' + k[0]);
+    if (done) return;
+    var body = document.createElement('div'); body.className = 'tbody';
+    while (t.firstChild) body.appendChild(t.firstChild);
+    var svg = document.createElementNS ? document.createElementNS('http://www.w3.org/2000/svg', 'svg') : document.createElement('svg');
+    svg.setAttribute('class', 'tic'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = TILE_IC[k[1]];
+    t.appendChild(svg); t.appendChild(body);
+  });
+  tileBadges_();
+}
+function tileBadge_(id, cls, txt) {
+  var t = document.getElementById(id); if (!t) return;
+  var b = null;
+  Array.prototype.forEach.call(t.querySelectorAll ? t.querySelectorAll('.tbadge') : [], function(c){ if (!b) b = c; else if (c.parentNode) c.parentNode.removeChild(c); });
+  if (b && b.parentNode !== t) { b.parentNode.removeChild(b); b = null; }
+  if (!txt) { if (b && b.parentNode) b.parentNode.removeChild(b); return; }
+  if (!b) { b = document.createElement('span'); t.appendChild(b); }
+  b.className = 'tbadge ' + cls; b.textContent = txt;
+}
+function tileBadges_() {
+  try {
+    var fl = brandFleet_ ? brandFleet_() : 'BnW', inB = function(aid){ var b = null; (DB.bikes || []).some(function(x){ if (x.assetId === aid) { b = x; return true; } }); return !b || fleetOf_(b) === fl; };
+    var mineOut = (DB.onTour || []).filter(function(t){ return t.guide === user; }).length;
+    tileBadge_('tile-tour', 'warn', mineOut ? mineOut + ' out' : '');
+    var me = mdMine_();
+    tileBadge_('tile-media', me && me.state === 'done' ? 'ok' : 'due', me && me.state === 'done' ? 'Sent' : me && me.state === 'due' ? 'Due' : '');
+    var nf = (DB.faults || []).filter(function(f){ return inB(f.assetId); }).length, nn = (DB.notes || []).filter(function(n){ return inB(n.assetId); }).length;
+    var ftxt = nf ? nf + ' open' : nn ? nn + ' note' + (nn === 1 ? '' : 's') : '';
+    ['tile-gflist', 'tile-wflist', 'tile-flist'].forEach(function(id){ tileBadge_(id, nf ? 'warn' : 'info', ftxt); });
+    var site = ''; try { site = localStorage.getItem('cab_site') || ''; } catch(e) {}
+    tileBadge_('tile-stock', 'ok', site && (DB.countsToday || {})[site] ? 'Sent' : '');
+    var todo = (DB.bikes || []).filter(function(b){ return b.active !== 'No' && fleetOf_(b) === fl && (b.status === 'Workshop' || b.status === 'Pending' || b.status === 'Waiting for parts'); }).length;
+    tileBadge_('tile-wq', todo ? 'warn' : 'ok', todo ? todo + ' to do' : 'All clear');
+    var pl = (DB.planned || []).length;
+    tileBadge_('tile-wsplan', 'info', pl ? pl + ' planned' : ''); tileBadge_('of-wsplan', 'info', pl ? pl + ' planned' : '');
+  } catch(e) {}
+}
+
+/* ===================== v2.5: e-bike error help (works offline - codes come with the bike list) ===================== */
+var ec = { bike: null, from: '' }, ecPending = '';
+var EC_RIDE = { Yes: 'Rides normally', Care: 'Rides \u2014 less or no assist. Swap the bike if you can', Stop: 'STOP \u2014 don\u2019t ride it' };
+function ecDigits_(c) { return String(c || '').replace(/\D/g, '').replace(/^0+/, ''); }
+function ecLabel_(x) { return x.sys === 'Shimano' && /^E0\d\d$/.test(x.code) ? 'Error ' + ecDigits_(x.code) : x.code; }
+function openEcode_(bike, from) {
+  ec = { bike: bike || null, from: from || '' };
+  var sys = bike ? ecSysOf_(bike) : '';
+  document.getElementById('ec-for').textContent = bike ? 'For ' + bike.assetId + (sys ? ' (' + sys + ')' : '') : '';
+  var pins = (DB.ebikeCodes || []).filter(function(x){ return x.common; });
+  document.getElementById('ec-pins').innerHTML = pins.map(function(x){
+    return '<button onclick="ecShowCode_(\'' + jsq_(x.sys) + '\',\'' + jsq_(x.code) + '\')">' + escH_(ecLabel_(x)) + '<small>' + escH_(x.sys) + '</small></button>'; }).join('');
+  document.getElementById('ec-q').value = '';
+  document.getElementById('ec-res').innerHTML = (DB.ebikeCodes || []).length ? '' : '<p class="note">The code list hasn\u2019t loaded yet \u2014 open the app once with signal.</p>';
+  show('view-ecode');
+}
+function ecSysOf_(b) {
+  var s = String([b.brand, b.category, b.bikeNumber].join(' '));
+  return /shimano|steps/i.test(s) ? 'Shimano' : /bosch/i.test(s) ? 'Bosch' : '';
+}
+function ecBack_() { if (ec.from === 'bike' && current.bike) openBike(current.bike, cachedFaults_(current.bike.assetId)); else go('home'); }
+function ecMatch_(q) {
+  var raw = String(q || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), dg = ecDigits_(raw), all = DB.ebikeCodes || [];
+  if (!raw) return [];
+  var exact = all.filter(function(x){ return x.code === raw || (dg && !/[A-Z]/.test(raw) && ecDigits_(x.code) === dg); });
+  if (exact.length) return exact;
+  return all.filter(function(x){ return x.code.indexOf(raw) !== -1 || (dg && ecDigits_(x.code).indexOf(dg) === 0); }).slice(0, 8);
+}
+function ecSort_(list) {
+  var sys = ec.bike ? ecSysOf_(ec.bike) : '';
+  return list.slice().sort(function(a, b){ return (b.sys === sys) - (a.sys === sys) || (b.common - a.common); });
+}
+function ecCard_(x) {
+  return '<div class="eccard r-' + x.ride + '"><h3>' + escH_(ecLabel_(x)) + (ecLabel_(x) !== x.code ? ' <span class="sy">(' + escH_(x.code) + ')</span>' : '') + '</h3>' +
+    '<div class="sy">' + escH_(x.sys) + ' \u00b7 ' + escH_(x.type || 'Error') + '</div>' +
+    '<div class="mn">' + escH_(x.meaning) + '</div>' +
+    '<span class="ecride ' + x.ride + '">' + escH_(EC_RIDE[x.ride]) + '</span>' +
+    '<div style="margin-top:10px;font-weight:700;font-size:14px">What to do</div><ol>' + x.steps.map(function(s){ return '<li>' + escH_(s) + '</li>'; }).join('') + '</ol>' +
+    '<button class="quiet" style="width:100%;border-color:var(--red);color:var(--red)" onclick="ecReport_(\'' + jsq_(x.sys) + '\',\'' + jsq_(x.code) + '\')">Still showing? Report it</button></div>';
+}
+function ecSearch_() {
+  var q = document.getElementById('ec-q').value, hits = ecSort_(ecMatch_(q));
+  document.getElementById('ec-res').innerHTML = !q.trim() ? '' : hits.length ? hits.map(ecCard_).join('')
+    : '<p class="note">No match for \u201c' + escH_(q) + '\u201d. Write down the exact code and use Report a problem \u2014 the workshop can add it to the list.</p>';
+}
+function ecShowCode_(sys, code) {
+  var x = (DB.ebikeCodes || []).filter(function(c){ return c.sys === sys && c.code === code; })[0];
+  if (!x) return;
+  document.getElementById('ec-q').value = ecLabel_(x).replace(/^Error /, '');
+  document.getElementById('ec-res').innerHTML = ecCard_(x);
+}
+function ecReport_(sys, code) {
+  var x = (DB.ebikeCodes || []).filter(function(c){ return c.sys === sys && c.code === code; })[0] || { code: code, sys: sys, meaning: '' };
+  var txt = 'E-bike error ' + x.code + ' (' + x.sys + ') \u2014 ' + x.meaning + ' \u2014 still showing after the steps';
+  rpMode_('problem'); rpReset_();
+  if (ec.bike) { rpPick_(ec.bike); rpFrom = 'bike'; document.getElementById('rp-text').value = txt; if (x.ride === 'Stop') rp.ride = 'no'; rpPaint_(); }
+  else { ecPending = txt; ecPendingRide = x.ride === 'Stop' ? 'no' : ''; show('view-rp'); }
+}
+var ecPendingRide = '';
 
 /* ---- Faults & heads-ups quick view (B49) ---- */
 var fl = { kind: 'all', who: '' };
@@ -3440,9 +3593,9 @@ function paintProgress_(html) {
   ['progress2', 'progress3'].forEach(function(id){ var el = document.getElementById(id); if (el) el.innerHTML = warn; });
 }
 var AREA_TILES = {
-  guide: ['tile-tour', 'tile-media', 'tile-gdash', 'tile-gflist', 'tile-fc', 'tile-stock', 'tile-move'],
+  guide: ['tile-tour', 'tile-media', 'tile-gdash', 'tile-gflist', 'tile-ecode', 'tile-fc', 'tile-stock', 'tile-move'],
   rent: ['sc-rent', 'sc-rentals', 'sc-ifleet'],
-  ws: ['tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
+  ws: ['tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
   office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-setup', 'tile-assign']
 };
 var BNW_ONLY = { 'mg-fc': 1 }, IRIDE_ONLY = { 'of-rentals': 1 };
@@ -4650,6 +4803,7 @@ function openBikeByBarcode(bc, from) {
   }, function(){ toast('Lookup failed — check signal', true); });
 }
 function openBike(b, faults) {
+  var ecb = document.getElementById('b-ecode'); if (ecb) ecb.style.display = mcIsE_(b) ? '' : 'none';
   current.bike = b; current.newLoc = ''; current.newStatus = '';
   current.faults = faults || [];
   current.pendRide = b.pendRide || ''; current.pendBy = b.pendBy || ''; current.gbWho = b.guideHolder || '';
