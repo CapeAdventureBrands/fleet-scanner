@@ -1349,7 +1349,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzzZ5JqMxai0lX9PNGpsOjmuNJt8IknN0-ePB5D1Bkr4fVsTkDaweJZ1vQshytWzis/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbx1eAJIiqx_fjLKG1AyfKAV_6_mrhFsjMTL7JzKeGINlwlntYyAEB08ejyvFkozWYE/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1362,7 +1362,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.10';
+var UI_VERSION = 'v2.11';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -2784,7 +2784,7 @@ function openAdm_(kind) {
     pendChips_('adm-chips', [['7', 'Last 7 days'], ['14', '14 days'], ['30', '30 days']], String(adm.days), function(v){ adm.days = Number(v); openAdm_('checks'); });
     ADM_CALL('checkstats', { days: adm.days }, function(r){ if (!deny(r)) admChecks_(r); }, fail);
   } else if (kind === 'sched') {
-    sch.status = null; sch.upd = null; schPaint_(); schStatus_();
+    sch.status = null; sch.upd = null; sch.fc = null; schPaint_(); schStatus_();
   } else if (kind === 'app') {
     ADM_CALL('apptoday', {}, function(r){ if (!deny(r)) admApp_(r); }, fail);
   } else {
@@ -3404,9 +3404,11 @@ function schPaint_() {
       '<a class="quiet schbtn" href="' + escH_(r.url) + '" target="_blank" rel="noopener">Open the draft \u203a</a>' +
       li('Not allocated', r.unallocated, 'var(--red)') + li('Flags \u2014 rostered, but check', r.flags, '#8A6510') +
       li('New tours added to Schedule_Setup \u2014 check the codes', r.added, 'var(--black)') + li('Schedule names not found on the Guide Register (left out)', r.unmatched, 'var(--grey)') +
-      '<button class="primary" style="width:100%;margin-top:14px" onclick="schPublishAsk_()"' + (sch.busy ? ' disabled' : '') + '>Publish to ' + escH_(r.live) + '</button>' +
-      '<p class="note">Publish only fills cells that are still empty on the live schedule \u2014 anything already there stays.</p>';
-    if (r.published) h += '<p class="note" style="color:#1B7A3D;font-weight:700">\u2713 Published: ' + r.published.filled + ' cells filled on ' + escH_(r.published.live) +
+      (r.sources ? '<p class="note">Manifest until ' + (r.sources.manifestUntil ? schDay_(r.sources.manifestUntil) : '\u2014') + ' (' + r.sources.fromManifest + ' tours)' +
+        (r.sources.bookings ? ' \u00b7 booking data after that (' + r.sources.fromBookings + ' tours, start = usual start)' : ' \u00b7 no booking data linked') + '</p>' : '') +
+      '<button class="primary" style="width:100%;margin-top:14px" onclick="schPublishAsk_()"' + (sch.busy ? ' disabled' : '') + '>Sign off &amp; publish to ' + escH_(r.live) + '</button>' +
+      '<p class="note">Check the draft first (open it above). Signing off copies it into the live schedule \u2014 only cells that are still empty are filled, and your name is recorded.</p>';
+    if (r.published) h += '<p class="note" style="color:#1B7A3D;font-weight:700">\u2713 Signed off' + (r.published.by ? ' by ' + escH_(r.published.by) : '') + ' and published: ' + r.published.filled + ' cells filled on ' + escH_(r.published.live) +
       (r.published.kept ? ' \u00b7 ' + r.published.kept + ' cell' + (r.published.kept > 1 ? 's' : '') + ' kept as they were (changed on the live tab)' : '') + '</p>';
   }
   document.getElementById('adm-box').innerHTML = h;
@@ -3421,7 +3423,7 @@ function schBuild_() {
   }, function(){ sch.busy = false; sch.res = { error: 'Couldn\u2019t build \u2014 check signal and try again.' }; schPaint_(); });
 }
 function schPublishAsk_() {
-  ask_('Copy the draft into ' + sch.res.live + '?\nOnly empty cells are filled \u2014 anything already on the schedule stays.', 'Publish', schPublish_);
+  ask_('Sign off the ' + sch.res.draft + ' and publish it to ' + sch.res.live + '?\nYou\u2019re confirming a person has checked it. Only empty cells are filled \u2014 anything already on the schedule stays.', 'Sign off & publish', schPublish_);
 }
 function schPublish_() {
   sch.busy = true; schPaint_();
@@ -3471,7 +3473,7 @@ function schLiveHtml_() {
   var h = '<div class="schlive"><h3>Live updates</h3>';
   if (!st) return h + '<p class="note">Loading\u2026</p></div>';
   if (st.error) return h + '<p class="note" style="color:var(--red)">' + escH_(st.error) + '</p></div>';
-  h += '<p class="note" style="margin:0">' + (st.auto ? '<b style="color:#1B7A3D">\u2713 Automatic:</b> Mon/Wed/Fri 7am (rest of the month + next) and every day 4pm (tomorrow)'
+  h += '<p class="note" style="margin:0">' + (st.auto ? '<b style="color:#1B7A3D">\u2713 Automatic:</b> Mon/Wed/Fri 7am (the next 3 months) and every day 4pm (tomorrow)'
     : '<b style="color:var(--red)">Automatic updates are off.</b>') + '</p>' +
     (st.emails && st.emails.length ? '<p class="note" style="margin:4px 0 0">Emails to: ' + escH_(st.emails.join(', ')) + '</p>'
       : '<p class="note" style="margin:4px 0 0;color:var(--red)">No update emails yet \u2014 Settings tab, row \u201cSchedule update emails\u201d: addresses with a comma between.</p>') +
@@ -3494,7 +3496,7 @@ function schLiveHtml_() {
   h += '<h3 style="margin:12px 0 4px;font-size:14px;color:' + (names.length ? 'var(--red)' : '#1B7A3D') + '">' + (names.length ? 'Not acknowledged yet (' + names.length + ' guide' + (names.length > 1 ? 's' : '') + ')' : '\u2713 Every guide has acknowledged') + '</h3>';
   if (names.length) h += '<ul class="schl">' + names.map(function(g){ var l = pend[g].filter(function(p){ return p.wa; })[0];
     return '<li><b>' + escH_(g) + '</b>: ' + pend[g].map(function(p){ return escH_(schLine_(p)); }).join('; ') + (l ? '<a class="wa" href="' + escH_(l.wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</li>'; }).join('') + '</ul>';
-  return h + '</div><h3 style="margin:4px 0 0;font-size:16px">Monthly draft</h3>';
+  return h + '</div>' + schFcHtml_() + '<h3 style="margin:4px 0 0;font-size:16px">Monthly draft</h3>';
 }
 function schUpdNow_() {
   sch.busy = 'upd'; sch.upd = null; schPaint_();
@@ -3508,6 +3510,34 @@ function schAuto_(on) {
   sch.busy = 'auto'; schPaint_();
   ADM_CALL('schedauto', { on: on }, function(r){ sch.busy = false; if (r && r.ok) { sch.status = r; toast(on ? 'Automatic updates on' : 'Automatic updates off'); } else toast('Couldn\u2019t change it', true); schPaint_(); },
     function(){ sch.busy = false; toast('Check signal', true); schPaint_(); });
+}
+
+/* ===================== v2.11: 3-month forecast (booked) + sign-off ===================== */
+function schFcHtml_() {
+  var f = sch.fc;
+  var h = '<div class="schlive"><h3>3-month forecast \u2014 booked</h3>' +
+    '<p class="note" style="margin:0">Guide places already booked per day (manifest for its two weeks, the CAB booking data after that \u2014 kayak left out) against guides available (Active / Casual on the Guide Register, minus the Off tab).</p>' +
+    '<button class="quiet" style="width:100%;margin-top:8px" onclick="schFc_()"' + (sch.busy ? ' disabled' : '') + '>' + (sch.busy === 'fc' ? 'Working\u2026' : f && f.ok ? 'Refresh the forecast' : 'Show the forecast') + '</button>';
+  if (f && f.error) h += '<p class="note" style="color:var(--red);font-weight:700">' + escH_(f.error) + '</p>';
+  if (f && f.ok) {
+    h += '<p class="note" style="margin:8px 0 4px">' + f.guides + ' guides available \u00b7 manifest until ' + (f.manifestUntil ? schDay_(f.manifestUntil) : '\u2014') +
+      (f.bookings ? ' \u00b7 booking data after that' : ' \u00b7 <b style="color:var(--red)">no booking data linked</b> (Schedule_Setup, Bookings sheet link)') + '</p>' +
+      '<table class="cr-t" style="width:100%"><tr><th>Week of</th><th>Booked places</th><th>Busiest day</th><th>Short days</th></tr>' +
+      f.weeks.map(function(w){ return '<tr><td>' + schDay_(w.week) + '</td><td>' + w.need + ' <small style="color:var(--grey)">(' + w.guests + ' guests)</small></td><td>' +
+        (w.busiest ? schDay_(w.busiest.day) + ': ' + w.busiest.need + ' of ' + w.busiest.avail : '') + '</td><td' + (w.short ? ' class="neg"' : '') + '>' + (w.short || '\u2014') + '</td></tr>'; }).join('') + '</table>';
+    var short = f.days.filter(function(d){ return d.short; });
+    if (short.length) h += '<h3 style="margin:12px 0 4px;font-size:14px;color:var(--red)">Short days (' + short.length + ')</h3><ul class="schl">' + short.slice(0, 30).map(function(d){
+      return '<li><b>' + schDay_(d.day) + '</b>: ' + d.need + ' guide places booked, ' + d.avail + ' guides available \u2014 short ' + d.short + ' (' +
+        Object.keys(d.areas).map(function(a){ return a + ' ' + d.areas[a]; }).join(', ') + ')</li>'; }).join('') + '</ul>';
+    if (f.flags.length) h += '<h3 style="margin:12px 0 4px;font-size:14px;color:#8A6510">Not enough signed-off guides (' + f.flags.length + ')</h3><ul class="schl">' + f.flags.map(function(x){ return '<li>' + escH_(x) + '</li>'; }).join('') + '</ul>';
+    if (f.unmapped.length) h += '<h3 style="margin:12px 0 4px;font-size:14px">Tours without a code on Schedule_Setup (not counted)</h3><ul class="schl">' + f.unmapped.map(function(x){ return '<li>' + escH_(x) + '</li>'; }).join('') + '</ul>';
+  }
+  return h + '</div>';
+}
+function schFc_() {
+  sch.busy = 'fc'; schPaint_();
+  ADM_CALL('schedforecast', {}, function(r){ sch.busy = false; sch.fc = r && r.ok ? r : { error: (r && r.denied) ? 'Management PIN needed.' : (r && r.error) || 'No answer \u2014 redeploy Code.gs (New version)' }; schPaint_(); },
+    function(){ sch.busy = false; sch.fc = { error: 'Couldn\u2019t load \u2014 check signal.' }; schPaint_(); });
 }
 
 /* ---- Faults & heads-ups quick view (B49) ---- */
