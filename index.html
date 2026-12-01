@@ -224,6 +224,8 @@
   .stk .step input { width:48px; text-align:center; margin:0; padding:8px 2px; font-size:16px; }
   .stk label.more { font-size:12px; display:flex; flex-direction:column; align-items:center; color:var(--red); min-width:48px; }
   .stk label.more input { width:22px; height:22px; margin:0 0 2px; }
+  .stk label.lo { font-size:11px; display:flex; flex-direction:column; align-items:center; color:var(--grey); max-width:58px; text-align:center; line-height:1.1; }
+  .stk label.lo input { width:50px; text-align:center; margin:0 0 2px; padding:8px 2px; font-size:16px; }
   .fl { padding:12px 4px; border-bottom:1px solid var(--line); cursor:pointer; }
   .fl .t { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
   .fl .t span { font-size:12px; color:var(--grey); text-align:right; flex-shrink:0; }
@@ -426,6 +428,11 @@
   .ric .chips { margin-top:6px; } .ric .chip { padding:8px 18px; } .ric input { margin-top:6px; }
   .schsum { margin:12px 0 8px; font-size:15px; } .schl { margin:0; padding-left:18px; font-size:13px; } .schl li { margin:3px 0; }
   .schbtn { display:block; text-align:center; padding:12px; text-decoration:none; color:var(--black); border:2px solid var(--black); font-weight:700; }
+  .schack { background:#FFF6D6; border:2px solid #8A6510; padding:10px 12px; margin:6px 0 8px; font-size:14px; }
+  .schack ul { margin:6px 0 8px; padding-left:18px; } .schack button { width:100%; margin:0; }
+  .schlive { border:1px solid var(--line); padding:10px 12px; margin:0 0 14px; } .schlive h3 { margin:0 0 6px; font-size:16px; }
+  .schlive .row { display:flex; gap:8px; margin-top:8px; } .schlive .row button { flex:1; margin:0; }
+  .wa { display:inline-block; margin-left:6px; padding:2px 8px; background:#25D366; color:#fff; text-decoration:none; font-weight:700; font-size:12px; }
 </style>
 </head>
 <body>
@@ -435,6 +442,7 @@
     <span class="who" id="whoami"></span>
   </header>
   <div class="fresh" id="fresh"></div>
+  <div id="schack"></div>
 
   <!-- WHO -->
   <section id="view-who">
@@ -544,6 +552,10 @@
       <button class="tile" onclick="openRent_()" id="sc-rent">
         <div class="big">Rent a bike out</div>
         <div class="sub">Pre-rental checklist, client &amp; contract &mdash; then the bike goes out</div>
+      </button>
+      <button class="tile" onclick="go('rent-ret')" id="sc-return">
+        <div class="big">Bike returned</div>
+        <div class="sub">Scan the bike &mdash; straight into its return check</div>
       </button>
       <button class="tile" onclick="go('rentals')" id="sc-rentals">
         <div class="big">Rentals out &amp; returns <span id="sc-rentals-n" style="font-size:14px"></span></div>
@@ -1337,7 +1349,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbx386dEYr_ELP3TdsH2gYGqBT4eDJSn1rej-slhMqnbIyiZu6kkDsOuFcF6-1c895NH/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzzZ5JqMxai0lX9PNGpsOjmuNJt8IknN0-ePB5D1Bkr4fVsTkDaweJZ1vQshytWzis/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1350,7 +1362,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.7';
+var UI_VERSION = 'v2.10';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1471,6 +1483,7 @@ function show(id) {
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
   if (typeof paintFresh_ === 'function') paintFresh_();
+  if (typeof paintSchAck_ === 'function') paintSchAck_();
 }
 
 function paintPeople_() {
@@ -2460,7 +2473,7 @@ function renderStock_() {
   var saved = '';
   try { saved = localStorage.getItem('cab_site') || ''; } catch(e) {}
   var sites = stSites_();
-  st = { site: sites.indexOf(saved) !== -1 ? saved : (sites.length === 1 ? sites[0] : ''), counts: {}, more: {}, bikes: {}, groups: stGroups_(), recount: false };
+  st = { site: sites.indexOf(saved) !== -1 ? saved : (sites.length === 1 ? sites[0] : ''), counts: {}, loose: {}, more: {}, bikes: {}, groups: stGroups_(), recount: false };
   document.getElementById('st-note').value = '';
   stPaint_();
 }
@@ -2479,17 +2492,20 @@ function stPaint_() {
     : items.map(function(it, i){
         var v = st.counts[it.item], prev = last && last.items[it.item];
         return '<div class="stk"><div class="nm"><b>' + escH_(it.item) + '</b><small>' +
-          (v === undefined || v === '' ? escH_(it.unit) : v + ' ' + escH_(stUnit_(v, it.unit))) +
-          (prev ? ' \u00b7 last time ' + prev.count : '') + '</small></div>' +
+          (v === undefined || v === '' ? (st.loose[it.item] ? '0 ' + escH_(it.unit) : escH_(it.unit)) : v + ' ' + escH_(stUnit_(v, it.unit))) +
+          (st.loose[it.item] ? ' + ' + st.loose[it.item] + ' ' + escH_(it.loose || 'loose') : '') +
+          (prev ? ' \u00b7 last time ' + prev.count + (prev.loose ? ' + ' + prev.loose : '') : '') + '</small></div>' +
           '<div class="step"><button class="quiet" onclick="stStep_(' + i + ', -1)">\u2212</button>' +
           '<input type="number" inputmode="numeric" min="0" id="st-n' + i + '" value="' + (v === undefined ? '' : v) + '" oninput="stType_(' + i + ', this.value)">' +
           '<button class="quiet" onclick="stStep_(' + i + ', 1)">+</button></div>' +
+          '<label class="lo"><input type="number" inputmode="numeric" min="0" id="st-l' + i + '" value="' + (st.loose[it.item] === undefined ? '' : st.loose[it.item]) +
+          '" oninput="stLoose_(' + i + ', this.value)" placeholder="0">' + escH_(it.loose || 'loose') + '</label>' +
           '<label class="more"><input type="checkbox" ' + (st.more[it.item] ? 'checked ' : '') + 'onchange="stMore_(' + i + ', this.checked)">Need more</label></div>';
       }).join('');
   stReady_();
 }
 function stReady_() {
-  var any = !st.recount && (DB.stockItems || []).some(function(it){ var v = st.counts[it.item]; return v !== undefined && v !== ''; });
+  var any = !st.recount && (DB.stockItems || []).some(function(it){ var v = st.counts[it.item]; return (v !== undefined && v !== '') || Number(st.loose[it.item]) > 0; });
   var anyB = (st.groups || []).some(function(g){ var v = st.bikes[g]; return v !== undefined && v !== ''; });
   document.getElementById('st-send').disabled = !(st.site && (any || anyB));
 }
@@ -2504,9 +2520,14 @@ function stType_(i, val) {
   stReady_();
 }
 function stMore_(i, on) { st.more[DB.stockItems[i].item] = !!on; }
+function stLoose_(i, val) {
+  var it = DB.stockItems[i];
+  st.loose[it.item] = val === '' ? '' : Math.max(0, Math.floor(Number(val) || 0));
+  stReady_();
+}
 function stSend_(sure) {
-  var counts = st.recount ? [] : (DB.stockItems || []).filter(function(it){ var v = st.counts[it.item]; return v !== undefined && v !== ''; })
-    .map(function(it){ return { item: it.item, count: Number(st.counts[it.item]), more: !!st.more[it.item] }; });
+  var counts = st.recount ? [] : (DB.stockItems || []).filter(function(it){ var v = st.counts[it.item]; return (v !== undefined && v !== '') || Number(st.loose[it.item]) > 0; })
+    .map(function(it){ return { item: it.item, count: Number(st.counts[it.item]) || 0, loose: Number(st.loose[it.item]) || 0, more: !!st.more[it.item] }; });
   var bikes = st.groups.filter(function(g){ var v = st.bikes[g]; return v !== undefined && v !== ''; })
     .map(function(g){ return { group: g, count: Number(st.bikes[g]) }; });
   var missing = (st.recount ? 0 : (DB.stockItems || []).length - counts.length) + st.groups.length - bikes.length;
@@ -2525,7 +2546,7 @@ function stSend_(sure) {
     var ct = (DB.countsToday = DB.countsToday || {}), prev = ct[st.site] || {}, nowIso = new Date().toISOString();
     ct[st.site] = { by: user, when: r.bikes ? nowIso : (prev.when || nowIso), tries: (prev.tries || 0) + (r.bikes ? 1 : 0),
       bikes: r.bikes ? r.bikes.groups.map(function(g){ return { group: g.group, counted: g.counted, expected: g.expected, diff: g.diff }; }) : (prev.bikes || []),
-      items: counts.length ? counts.map(function(c){ return { item: c.item, count: c.count, more: !!c.more }; }) : (prev.items || []) };
+      items: counts.length ? counts.map(function(c){ return { item: c.item, count: c.count, loose: c.loose, more: !!c.more }; }) : (prev.items || []) };
     try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
     if (r.bikes) { stResult_(r.bikes); return; }
     if (bikes.length) toast('Server is running old code \u2014 redeploy Code.gs (New version)', true);
@@ -2744,7 +2765,7 @@ function stTodayHtml_() {
       return '<tr><td>' + escH_(g.group) + '</td><td>' + g.counted + '</td><td>' + g.expected + '</td><td class="' + (g.diff < 0 ? 'neg' : g.diff > 0 ? 'pos' : 'zero') + '">' +
         (g.diff ? (g.diff > 0 ? '+' : '\u2212') + Math.abs(g.diff) : '\u2713') + '</td></tr>'; }).join('') + '</table>';
     if ((x.items || []).length) body += '<p style="margin:8px 0 0;font-size:14px">' + x.items.map(function(i){
-      return escH_(i.item) + ' <b>' + i.count + '</b>' + (i.more ? ' <span class="cr-bad">need more</span>' : ''); }).join(' \u00b7 ') + '</p>';
+      return escH_(i.item) + ' <b>' + i.count + (i.loose ? ' + ' + i.loose : '') + '</b>' + (i.more ? ' <span class="cr-bad">need more</span>' : ''); }).join(' \u00b7 ') + '</p>';
     return '<details class="ctd"><summary>' + head + '</summary>' + body + '</details>';
   }).join('');
 }
@@ -2763,7 +2784,7 @@ function openAdm_(kind) {
     pendChips_('adm-chips', [['7', 'Last 7 days'], ['14', '14 days'], ['30', '30 days']], String(adm.days), function(v){ adm.days = Number(v); openAdm_('checks'); });
     ADM_CALL('checkstats', { days: adm.days }, function(r){ if (!deny(r)) admChecks_(r); }, fail);
   } else if (kind === 'sched') {
-    schPaint_();
+    sch.status = null; sch.upd = null; schPaint_(); schStatus_();
   } else if (kind === 'app') {
     ADM_CALL('apptoday', {}, function(r){ if (!deny(r)) admApp_(r); }, fail);
   } else {
@@ -2814,7 +2835,7 @@ function seen_(where) {
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') seen_('back'); });
 
 /* ---- v2.0: faster start - the app opens on the core data, the slower extras follow ---- */
-var EXTRA_KEYS = ['moves', 'hennie', 'cheers', 'todayTours', 'specialDays', 'scores', 'countsToday', 'mediaToday', 'setupIssues'];
+var EXTRA_KEYS = ['moves', 'hennie', 'cheers', 'todayTours', 'specialDays', 'scores', 'countsToday', 'mediaToday', 'setupIssues', 'schedAcks'];
 function carryExtras_(d) {
   if (!d || !DB) return d;
   EXTRA_KEYS.forEach(function(k){
@@ -2833,6 +2854,7 @@ function mergeExtras_(x) {
   try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
   repaintVisible_();
   mdTileSub_();
+  try { paintSchAck_(); } catch(e) {}
   try { decorateTiles_(); } catch(e) {}
   var md_ = document.getElementById('view-media');
   if (md_ && !md_.classList.contains('hidden') && !md.busy) mdPaint_();
@@ -3063,7 +3085,7 @@ function wpUnplan_(aid) {
 /* ===================== v2.4: tile colours, icons and live badges =====================
    Edge colour = kind of tile: green = your daily jobs, amber = problems, grey = look things up. Badges show what's still to do. */
 var TILE_IC = {"bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11M6 17l4-8h7M10 9 8 5H6\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17v.5\"/>", "pin": "<path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "clip": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 13l2 2 4-4\"/>", "move": "<path d=\"M4 8h14l-3-3M20 16H6l3 3\"/>", "tools": "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.7-.4-.4-2.7z\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>", "box": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6.2\"/>", "shield": "<path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M15 8l2 2\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "doc": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>"};
-var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-rentals": ["look", "list"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
+var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
 function decorateTiles_() {
   Object.keys(TILE_KIND).forEach(function(id){
     var t = document.getElementById(id);
@@ -3106,6 +3128,7 @@ function tileBadges_() {
     tileBadge_('tile-wq', todo ? 'warn' : 'ok', todo ? todo + ' to do' : 'All clear');
     var pl = (DB.planned || []).length;
     tileBadge_('tile-wsplan', 'info', pl ? pl + ' planned' : ''); tileBadge_('of-wsplan', 'info', pl ? pl + ' planned' : '');
+    var sAck = (DB.schedAcks || []).length; tileBadge_('of-sched', sAck ? 'due' : 'ok', sAck ? sAck + ' not seen' : '');
     if (DB.setupIssues !== undefined) tileBadge_('of-setup', DB.setupIssues ? 'due' : 'ok', DB.setupIssues ? DB.setupIssues + ' to fix' : 'All set');
   } catch(e) {}
 }
@@ -3370,7 +3393,7 @@ function schPaint_() {
   if (!sch.month) sch.month = new Date().getDate() >= 15 ? ml[1][0] : ml[0][0];
   pendChips_('adm-chips', ml, sch.month, function(v){ sch.month = v; sch.res = null; schPaint_(); });
   var lab = ml.filter(function(m){ return m[0] === sch.month; })[0][1], r = sch.res;
-  var h = '<p class="note">Builds a <b>Draft</b> tab in the guide schedule from the manifest: only signed-off guides, days off from the Off tab, ' +
+  var h = schLiveHtml_() + '<p class="note">Builds a <b>Draft</b> tab in the guide schedule from the manifest: only signed-off guides, days off from the Off tab, ' +
     'Yaseen on BITES and Marco Polo (+ a driver), a fair share of tours. Your own cells (OPS, standby, shoots) are kept. The live schedule is not touched until you publish.</p>' +
     '<button class="primary" style="width:100%" onclick="schBuild_()"' + (sch.busy ? ' disabled' : '') + '>' + (sch.busy ? 'Working\u2026' : (r && r.ok ? 'Rebuild' : 'Build') + ' the draft for ' + lab) + '</button>';
   if (r && r.error) h += '<p class="note" style="color:var(--red);font-weight:700">' + escH_(r.error) + '</p>';
@@ -3408,6 +3431,83 @@ function schPublish_() {
     else toast((r && r.error) || 'Publish failed', true);
     schPaint_();
   }, function(){ sch.busy = false; toast('Publish failed \u2014 check signal', true); schPaint_(); });
+}
+
+/* ===================== v2.8: schedule updates - guides acknowledge, admin controls ===================== */
+function schMe_(a, b) {
+  var n = function(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }, x = n(a), y = n(b);
+  if (!x || !y) return false;
+  if (x === y || x.indexOf(y) === 0 || y.indexOf(x) === 0) return true;
+  var wa = String(a).trim().split(/\s+/), wb = String(b).trim().split(/\s+/);
+  return (wa.length === 1 || wb.length === 1) && wa[0].toLowerCase() === wb[0].toLowerCase();
+}
+function schDay_(d) { var x = new Date(d + 'T12:00:00'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getDay()] + ' ' + x.getDate() + ' ' + MONTHS_[x.getMonth()].slice(0, 3); }
+function schLine_(a) { return (/schedule is out/.test(a.change) ? '' : schDay_(a.day) + ' \u2014 ') + a.change; }
+function schMine_() { return (DB.schedAcks || []).filter(function(a){ return user && schMe_(user, a.guide); }); }
+function paintSchAck_() {
+  var el = document.getElementById('schack'); if (!el) return;
+  var mine = schMine_();
+  if (!mine.length) { el.innerHTML = ''; el.className = ''; return; }
+  el.className = 'schack';
+  el.innerHTML = '<b>\ud83d\udcc5 Your schedule has changed</b><ul>' + mine.map(function(a){ return '<li>' + escH_(schLine_(a)) + '</li>'; }).join('') +
+    '</ul><button class="primary" onclick="schAckDo_()">Got it \u2014 I\u2019ve seen my schedule</button>';
+}
+function schAckDo_() {
+  var rows = schMine_().map(function(a){ return a.row; });
+  SCHACK_CALL({ rows: rows }, function(r){
+    if (r && r.ok) {
+      DB.schedAcks = r.acks || (DB.schedAcks || []).filter(function(a){ return rows.indexOf(a.row) === -1; });
+      try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
+      paintSchAck_(); toast('Thanks \u2014 noted');
+    } else toast((r && r.error) || 'Could not save \u2014 redeploy Code.gs (New version)', true);
+  }, function(){ toast('No signal \u2014 try again', true); });
+}
+function schStatus_() {
+  ADM_CALL('schedstatus', {}, function(r){ sch.status = r && r.ok ? r : { error: (r && r.denied) ? 'Management PIN needed.' : 'Couldn\u2019t load the update status \u2014 redeploy Code.gs (New version)' }; schPaint_(); },
+    function(){ sch.status = { error: 'Couldn\u2019t load \u2014 check signal.' }; schPaint_(); });
+}
+function schLiveHtml_() {
+  var st = sch.status, u = sch.upd;
+  var h = '<div class="schlive"><h3>Live updates</h3>';
+  if (!st) return h + '<p class="note">Loading\u2026</p></div>';
+  if (st.error) return h + '<p class="note" style="color:var(--red)">' + escH_(st.error) + '</p></div>';
+  h += '<p class="note" style="margin:0">' + (st.auto ? '<b style="color:#1B7A3D">\u2713 Automatic:</b> Mon/Wed/Fri 7am (rest of the month + next) and every day 4pm (tomorrow)'
+    : '<b style="color:var(--red)">Automatic updates are off.</b>') + '</p>' +
+    (st.emails && st.emails.length ? '<p class="note" style="margin:4px 0 0">Emails to: ' + escH_(st.emails.join(', ')) + '</p>'
+      : '<p class="note" style="margin:4px 0 0;color:var(--red)">No update emails yet \u2014 Settings tab, row \u201cSchedule update emails\u201d: addresses with a comma between.</p>') +
+    (st.last ? '<p class="note" style="margin:4px 0 0">Last run: ' + escH_(st.last.label) + ' \u00b7 ' + fmtWhen_(st.last.when) + ' \u00b7 ' + st.last.added + ' added, ' + st.last.unalloc + ' unallocated, ' + st.last.flags + ' to check</p>' : '') +
+    '<div class="row"><button class="primary" onclick="schUpdNow_()"' + (sch.busy ? ' disabled' : '') + '>' + (sch.busy === 'upd' ? 'Updating\u2026' : 'Update now') + '</button>' +
+    '<button class="quiet" onclick="schAuto_(' + (st.auto ? 'false' : 'true') + ')"' + (sch.busy ? ' disabled' : '') + '>' + (st.auto ? 'Turn automatic off' : 'Turn automatic on') + '</button></div>';
+  if (u) {
+    var li = function(title, list, color){ return list && list.length ? '<h3 style="margin:12px 0 4px;font-size:14px;color:' + color + '">' + title + ' (' + list.length + ')</h3><ul class="schl">' +
+      list.map(function(x){ return '<li>' + escH_(x) + '</li>'; }).join('') + '</ul>' : ''; };
+    h += u.error ? '<p class="note" style="color:var(--red);font-weight:700">' + escH_(u.error) + '</p>' :
+      '<p class="note" style="margin:10px 0 0"><b>' + escH_(u.stamp || '') + ':</b> ' + (u.added.length + u.guests.length) + ' change' + ((u.added.length + u.guests.length) === 1 ? '' : 's') + (u.mailed ? ' \u00b7 emailed' : '') + '</p>' +
+      li('Added', u.added, '#1B7A3D') + li('Guest numbers updated', u.guests, '#1B7A3D') + li('Not allocated', u.unallocated, 'var(--red)') + li('To check', u.flags, '#8A6510') +
+      li('New tours on Schedule_Setup \u2014 check the codes', u.newTours, 'var(--black)') +
+      (u.wa && u.wa.length ? '<h3 style="margin:12px 0 4px;font-size:14px">Tell the guides</h3><ul class="schl">' + u.wa.map(function(w){ return '<li>' + escH_(w.guide) + ' \u2014 ' + w.changes + ' change' + (w.changes > 1 ? 's' : '') +
+        (w.link ? '<a class="wa" href="' + escH_(w.link) + '" target="_blank" rel="noopener">WhatsApp</a>' : ' <i>(no mobile on the Guide Register)</i>') + '</li>'; }).join('') + '</ul>' : '');
+  }
+  var pend = {};
+  (st.pending || []).forEach(function(p){ (pend[p.guide] = pend[p.guide] || []).push(p); });
+  var names = Object.keys(pend);
+  h += '<h3 style="margin:12px 0 4px;font-size:14px;color:' + (names.length ? 'var(--red)' : '#1B7A3D') + '">' + (names.length ? 'Not acknowledged yet (' + names.length + ' guide' + (names.length > 1 ? 's' : '') + ')' : '\u2713 Every guide has acknowledged') + '</h3>';
+  if (names.length) h += '<ul class="schl">' + names.map(function(g){ var l = pend[g].filter(function(p){ return p.wa; })[0];
+    return '<li><b>' + escH_(g) + '</b>: ' + pend[g].map(function(p){ return escH_(schLine_(p)); }).join('; ') + (l ? '<a class="wa" href="' + escH_(l.wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</li>'; }).join('') + '</ul>';
+  return h + '</div><h3 style="margin:4px 0 0;font-size:16px">Monthly draft</h3>';
+}
+function schUpdNow_() {
+  sch.busy = 'upd'; sch.upd = null; schPaint_();
+  ADM_CALL('schedupdate', {}, function(r){
+    sch.busy = false;
+    sch.upd = r && r.ok ? r : { error: (r && r.denied) ? 'Management PIN needed.' : (r && r.error) || 'No answer \u2014 redeploy Code.gs (New version)' };
+    schStatus_(); schPaint_();
+  }, function(){ sch.busy = false; sch.upd = { error: 'Couldn\u2019t update \u2014 check signal.' }; schPaint_(); });
+}
+function schAuto_(on) {
+  sch.busy = 'auto'; schPaint_();
+  ADM_CALL('schedauto', { on: on }, function(r){ sch.busy = false; if (r && r.ok) { sch.status = r; toast(on ? 'Automatic updates on' : 'Automatic updates off'); } else toast('Couldn\u2019t change it', true); schPaint_(); },
+    function(){ sch.busy = false; toast('Check signal', true); schPaint_(); });
 }
 
 /* ---- Faults & heads-ups quick view (B49) ---- */
@@ -3893,7 +3993,7 @@ function paintProgress_(html) {
 }
 var AREA_TILES = {
   guide: ['tile-tour', 'tile-media', 'tile-gdash', 'tile-gflist', 'tile-ecode', 'tile-fc', 'tile-stock', 'tile-move'],
-  rent: ['sc-rent', 'sc-rentals', 'sc-ifleet'],
+  rent: ['sc-rent', 'sc-return', 'sc-rentals', 'sc-ifleet'],
   ws: ['tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
   office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-sched', 'of-setup', 'tile-assign']
 };
@@ -3972,12 +4072,24 @@ function openRent_() {
 }
 function rentList_() {
   var q = normCode_(document.getElementById('rent-q').value.trim());
-  var bikes = (DB.bikes || []).filter(function(b){ return b.active !== 'No' && fleetOf_(b) === 'iRide' && b.status === 'Available' &&
-    (!q || normCode_(b.assetId).indexOf(q) !== -1 || String(b.barcode || '').indexOf(q) === 0); });
-  document.getElementById('rent-list').innerHTML = bikes.length ? bikes.map(function(b){
+  var ok = function(b){ return b.active !== 'No' && fleetOf_(b) === 'iRide' && b.status === 'Available'; };
+  var why = function(b){
+    if (fleetOf_(b) !== 'iRide') return 'Bikes \u2019n Wines fleet on the Register \u2014 set Fleet (column P) to iRide';
+    if (b.active === 'No') return 'marked inactive on the Register';
+    if (b.status === 'On tour') return 'out on rental';
+    return (STATUS_LABELS[b.status] || b.status || 'no status') + ' \u2014 not ready to ride yet';
+  };
+  var hit = function(b){ return !q || normCode_(b.assetId).indexOf(q) !== -1 || String(b.barcode || '').indexOf(q) === 0; };
+  var all = DB.bikes || [], bikes = all.filter(function(b){ return ok(b) && hit(b); });
+  var not = q ? all.filter(function(b){ return !ok(b) && hit(b) && (fleetOf_(b) === 'iRide' || /^i\s*-?ride/i.test(b.assetId)); }).slice(0, 12) : [];
+  var waiting = all.filter(function(b){ return fleetOf_(b) === 'iRide' && b.active !== 'No' && !ok(b); }).length;
+  document.getElementById('rent-list').innerHTML = (bikes.length ? bikes.map(function(b){
     return '<div class="mres" style="display:flex;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer" onclick="rentPick_(\'' + jsq_(b.assetId) + '\')"><b>' +
       escH_(b.assetId) + '</b><span style="font-size:12px;color:var(--grey)">' + escH_([b.category, b.frameSize, setupLabel_(b), b.location].filter(Boolean).join(' \u00b7 ')) + '</span></div>';
-  }).join('') : '<p class="note">No ready-to-ride iRide bikes match.</p>';
+  }).join('') : '<p class="note">No ready-to-ride iRide bikes match.</p>') +
+  (not.length ? '<p class="note" style="margin-top:10px;font-weight:700">Can\u2019t be rented right now:</p>' + not.map(function(b){
+    return '<div style="padding:8px 4px;border-bottom:1px solid var(--line);opacity:.75"><b>' + escH_(b.assetId) + '</b><br><small style="color:var(--red)">' + escH_(why(b)) + '</small></div>';
+  }).join('') : (!q && waiting ? '<p class="note">' + waiting + ' iRide bike' + (waiting > 1 ? 's are' : ' is') + ' not ready to ride \u2014 type a number to see why.</p>' : ''));
 }
 function rentPick_(aid) {
   (DB.bikes || []).forEach(function(b){ if (b.assetId === aid) rentB = b; });
@@ -4363,7 +4475,7 @@ function go(view) {
   } else if (view === 'tour-in') {
     renderTourIn_();
     show('view-tourin');
-  } else if (view === 'assign' || view === 'lookup' || view === 'workshop' || view === 'tour-out' || view === 'tour-in-scan' || view === 'move-scan' || view === 'hist-scan' || view === 'rp-scan' || view === 'rent-scan') {
+  } else if (view === 'assign' || view === 'lookup' || view === 'workshop' || view === 'tour-out' || view === 'tour-in-scan' || view === 'move-scan' || view === 'hist-scan' || view === 'rp-scan' || view === 'rent-scan' || view === 'rent-ret') {
     mode = (view === 'tour-in-scan') ? 'tour-in' : view;
     document.getElementById('scan-title').textContent =
       view === 'assign' ? 'Scan the sticker on the bike'
@@ -4373,7 +4485,8 @@ function go(view) {
       : view === 'move-scan' ? 'Scan each bike going to ' + mvLoc
       : view === 'hist-scan' ? 'Scan a bike to see its history'
       : view === 'rp-scan' ? 'Scan the bike with the problem'
-      : view === 'rent-scan' ? 'Scan the iRide bike going out' : 'Scan a bike';
+      : view === 'rent-scan' ? 'Scan the iRide bike going out'
+      : view === 'rent-ret' ? 'Scan the iRide bike coming back' : 'Scan a bike';
     document.getElementById('manual').value = '';
     var mr = document.getElementById('m-results'); if (mr) mr.innerHTML = '';
     var sb = document.getElementById('snapbtn');
@@ -4939,6 +5052,13 @@ function onCode(code) {
       if (dir === 'in') { rqOpen_(code, r.assetId); return; }
       goTour_();            // straight back to the scanner \u2014 next bike
     }, function(){ toast('Save failed \u2014 check signal', true); goTour_(); });
+  } else if (mode === 'rent-ret') {
+    var xb = findBikeLocal_(code);
+    if (!xb) { toast('No bike carries ' + code + ' \u2014 try the name', true); go('rent-ret'); return; }
+    var openR = function(){ return (DB.rentals || []).filter(function(r){ return r.status === 'Out' && r.assetId === xb.assetId; })[0]; };
+    if (openR()) { openRentIn_(openR().row); return; }
+    toast('Checking ' + xb.assetId + '\u2026');
+    REFRESH_DATA(function(){ if (openR()) openRentIn_(openR().row); else { toast(xb.assetId + ' has no open rental \u2014 it isn\u2019t out with a client', true); go('rentals'); } });
   } else if (mode === 'rent-scan') {
     var ib = findBikeLocal_(code);
     if (!ib) { toast('No bike carries ' + code + ' \u2014 try the name', true); go('rent-scan'); return; }
@@ -5729,6 +5849,7 @@ function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, er
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function IAUTH_CALL(p, ok, err) { apiPost({ action: 'iauth', ipin: p, pin: pin }, ok, err); }
 function SETIPIN_CALL(p, ok, err) { apiPost({ action: 'setipin', newPin: p, pin: pin, user: user }, ok, err); }
+function SCHACK_CALL(p, ok, err) { apiPost({ action: 'schedack', rows: JSON.stringify(p.rows), user: user }, ok, err); }
 function RENTIN_CALL(p, ok, err) { apiPost({ action: 'rentin', row: p.row, condition: p.condition, notes: p.notes, user: user, pin: pin, ipin: ipin, ret: p.ret || '' }, ok, err); }
 function FUEL_CALL(p, ok, err) { apiPost({ action: 'fuel', name: p.name, fuelR: p.fuelR, slip: p.slip, fuel: p.fuel, user: user }, ok, err); }
 function TIMER_CALL(p, ok, err) { apiPost({ action: 'timer', op: p.op, code: p.code, row: p.row, user: user, pin: pin }, ok, err); }
