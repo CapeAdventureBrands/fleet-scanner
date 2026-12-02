@@ -430,9 +430,20 @@
   .schbtn { display:block; text-align:center; padding:12px; text-decoration:none; color:var(--black); border:2px solid var(--black); font-weight:700; }
   .schack { background:#FFF6D6; border:2px solid #8A6510; padding:10px 12px; margin:6px 0 8px; font-size:14px; }
   .schack ul { margin:6px 0 8px; padding-left:18px; } .schack button { width:100%; margin:0; }
+  .fuq { margin-top:10px; font-size:14px; } .fuq .chips { margin-top:4px; } .fuq .req { color:var(--red); font-size:12px; font-weight:700; }
+  .sftag { background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:0 4px; border-radius:3px; }
+  .planbtn { margin:0 0 0 6px; padding:3px 10px; font-size:12px; width:auto; display:inline-block; }
+  .wqplan { margin-top:8px; padding:8px 10px; border:2px solid var(--ink, #111); background:#fff; cursor:default; }
+  .wqplan .row { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; } .wqplan .row button { margin:0; width:auto; flex:1 1 auto; padding:8px 12px; }
   .schlive { border:1px solid var(--line); padding:10px 12px; margin:0 0 14px; } .schlive h3 { margin:0 0 6px; font-size:16px; }
   .schlive .row { display:flex; gap:8px; margin-top:8px; } .schlive .row button { flex:1; margin:0; }
   .wa { display:inline-block; margin-left:6px; padding:2px 8px; background:#25D366; color:#fff; text-decoration:none; font-weight:700; font-size:12px; }
+  #shiftbar .shiftgo { width:100%; margin:6px 0 4px; }
+  .shiftrow { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#EEF7F1; border-left:4px solid #1B7A3D; padding:6px 10px; margin:6px 0; font-size:14px; }
+  .shiftrow button { margin:0; padding:8px 12px; width:auto; } .shiftrow.done { background:#F2F2F2; border-left-color:var(--grey); }
+  .shiftrow .warn { color:#D2141B; font-weight:700; }
+  .shi { padding:10px 0; border-bottom:1px solid var(--line); } .shi b { display:block; } .shi small { display:block; color:var(--grey); }
+  .shi.no b { color:#D2141B; } .shi.ok b { color:#1B7A3D; } .shi button { margin:6px 0 0; padding:8px 12px; width:auto; }
 </style>
 </head>
 <body>
@@ -443,6 +454,7 @@
   </header>
   <div class="fresh" id="fresh"></div>
   <div id="schack"></div>
+  <div id="shiftbar"></div>
 
   <!-- WHO -->
   <section id="view-who">
@@ -735,6 +747,25 @@
     <div id="rentals-out"></div>
     <h2 style="margin-top:18px">Recently returned</h2>
     <div id="rentals-done"></div>
+  </section>
+
+  <!-- START MY DAY / END MY DAY (v2.12) -->
+  <section id="view-shift" class="hidden">
+    <button class="back" onclick="go('home')">&#8249; Back</button>
+    <h2 id="sh-hi">Start my day</h2>
+    <p class="note">Where are you working today?</p>
+    <div class="chips" id="sh-site"></div>
+    <p class="note" id="sh-duty"></p>
+    <p class="note" style="margin:14px 0 4px"><b>Your personal code</b></p>
+    <input type="password" inputmode="numeric" id="sh-code" autocomplete="off" placeholder="Your code" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:12px">
+    <div class="bar"><button class="quiet" onclick="go('home')">Cancel</button><button class="primary" id="sh-go" onclick="shiftInGo_()">Start my day</button></div>
+  </section>
+  <section id="view-shiftout" class="hidden">
+    <button class="back" onclick="go('home')">&#8249; Back</button>
+    <h2>End my day</h2>
+    <p class="note">Everything below must be done before you can check out.</p>
+    <div id="sho-list"><p class="note">Checking&hellip;</p></div>
+    <div class="bar"><button class="quiet" onclick="go('home')">Not yet</button><button class="primary" id="sho-go" onclick="shiftOutGo_()" disabled>End my day</button></div>
   </section>
 
   <!-- RENTAL RETURN CHECK (v2.7) -->
@@ -1049,7 +1080,9 @@
       <div id="rp-faults"></div>
       <h2>What&rsquo;s wrong?</h2>
       <div class="chips" id="rp-chips"></div>
-      <input type="text" id="rp-text" placeholder="Describe it &mdash; e.g. screen connector comes loose" style="margin-top:10px" autocomplete="off" oninput="rpPaint_()">
+      <div id="rp-fu"></div>
+      <input type="text" id="rp-text" placeholder="Describe what the bike does &mdash; e.g. screen connector comes loose" style="margin-top:10px" autocomplete="off" oninput="rpPaint_()">
+      <p class="note" style="margin:4px 0 0">Say what the bike <b>does</b> &mdash; the workshop decides which parts it needs.</p>
     <input type="file" id="rp-photo" accept="image/*" multiple class="hidden" onchange="photoPicked_('rp', this)">
     <button class="quiet" style="width:100%;margin-top:10px" onclick="document.getElementById('rp-photo').click()">&#128247; Add photos (optional, up to 4)</button>
     <p class="note" id="rp-photo-note"></p>
@@ -1058,7 +1091,7 @@
       <div class="chips" id="rp-ride"></div>
       <p class="note" style="margin:6px 0 0">Rides fine? <a href="#" onclick="rpSwitchNote_();return false">Make it a &#128221; bike note instead</a></p>
       </div>
-      <p class="note" id="rp-lock" style="display:none;color:var(--red);margin:6px 0 0">Brakes or steering &mdash; it can&rsquo;t go out until the workshop has checked it.</p>
+      <p class="note" id="rp-lock" style="display:none;color:var(--red);margin:6px 0 0">Brakes, steering, wheels, cranks, pedals or seat post &mdash; it can&rsquo;t go out until the workshop has checked it.</p>
       <p class="note" id="rp-what" style="margin-top:8px"></p>
       <div class="bar">
         <button class="quiet" onclick="rpExit_()">Cancel</button>
@@ -1349,7 +1382,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbx1eAJIiqx_fjLKG1AyfKAV_6_mrhFsjMTL7JzKeGINlwlntYyAEB08ejyvFkozWYE/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbywiE4wMs6WpLgY5MImCOgTO1AkeOV1q1CDjyoC3C4u0yuP1Kpc2KEBwsRSTEld7cI/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1362,7 +1395,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.11';
+var UI_VERSION = 'v2.16';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1443,6 +1476,7 @@ function pickPerson_(nm, needs) {
   var done = function(){
     user = nm; localStorage.setItem('cab_user', nm);
     go('home');
+    try { SHIFT.st = null; SHIFT.auto = false; shiftLoad_(); } catch(e) {}
   };
   if (!needs) { done(); return; }
   var c = window.prompt('Code for ' + nm + ':');
@@ -1478,12 +1512,13 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
   if (typeof paintFresh_ === 'function') paintFresh_();
   if (typeof paintSchAck_ === 'function') paintSchAck_();
+  if (typeof paintShiftBar_ === 'function') paintShiftBar_();
 }
 
 function paintPeople_() {
@@ -1500,7 +1535,7 @@ function paintPeople_() {
   });
 }
 function landing_() {
-  if (user) { seen_('open'); if (!restoreLast_()) go('home'); paintFresh_(); } else show('view-who');
+  if (user) { seen_('open'); if (!restoreLast_()) go('home'); paintFresh_(); try { shiftLoad_(); } catch(e) {} } else show('view-who');
 }
 /* ---- Staff list lockout (B31) ---- */
 /* ---- Home greetings, birthdays and Hennie (B32) ---- */
@@ -1712,7 +1747,7 @@ function closedTomorrowHtml_() {
     'Every bike scanned in, shed locked. See you ' + (i === 1 ? 'tomorrow' : whenLabel_(d, i)) + '.</div>';
 }
 /* ---- Pending check: rideable + ready by (B35) ---- */
-var RIDE_LOCK_RE = /brake|steer|headset/i;
+var RIDE_LOCK_RE = /brake|steer|headset|crank.{0,30}(loose|play|fell|off|broke|wobbl|miss)|(loose|play|fell|broke|wobbl).{0,20}crank|seat ?post.{0,30}(slip|slid|down|drop|sink|loose|move|twist)|seat clamp|axle|wheel.{0,25}loose|loose.{0,25}wheel|pedal.{0,25}loose|loose.{0,25}pedal|frame|crack/i;
 var tourConfirm = '';
 var dashStat = '';
 function pendTag_(b) {
@@ -2290,7 +2325,7 @@ var RP_WHAT = {
   no: '<b>Not for guests</b> \u2014 logged as a fault and the bike goes to Pending check, so it can\u2019t go out on a tour.'
 };
 function rpReset_() {
-  rp = { bike: null, sel: [], ride: '' };
+  rp = { bike: null, sel: [], ride: '', fu: {} };
   photoBuf.rp = ''; paintPhotoNote_('rp');
   document.getElementById('rp-q').value = '';
   document.getElementById('rp-res').innerHTML = '';
@@ -2316,7 +2351,7 @@ function rpPickAid_(aid) {
   if (b) rpPick_(b);
 }
 function rpPick_(b) {
-  rp = { bike: b, sel: [], ride: '' };
+  rp = { bike: b, sel: [], ride: '', fu: {} };
   current.bike = b; current.faults = null;
   photoBuf.rp = ''; paintPhotoNote_('rp');
   document.getElementById('rp-num').textContent = b.assetId;
@@ -2332,12 +2367,13 @@ function rpPick_(b) {
   show('view-rp');
 }
 function rpText_() {
-  var t = document.getElementById('rp-text').value.trim(), p = rp.sel.slice();
+  var t = document.getElementById('rp-text').value.trim(), p = rp.sel.slice().concat(fuText_());
   if (t) p.push(t);
   return p.join(' \u2014 ');
 }
 function rpPaint_() {
   var txt = rpText_(), locked = RIDE_LOCK_RE.test(txt);
+  fuPaint_();
   document.getElementById('rp-ridewrap').style.display = rpKind === 'note' ? 'none' : '';
   if (rpKind === 'note') {
     rp.ride = locked ? 'no' : 'fine';
@@ -2352,8 +2388,9 @@ function rpPaint_() {
   pendChips_('rp-ride', locked ? RP_RIDE.filter(function(o){ return o[0] === 'no'; }) : RP_RIDE, rp.ride,
     function(v){ rp.ride = v; rpPaint_(); });
   document.getElementById('rp-lock').style.display = locked ? '' : 'none';
-  document.getElementById('rp-what').innerHTML = rp.ride ? RP_WHAT[rp.ride] : '';
-  document.getElementById('rp-send').disabled = !(txt && rp.ride);
+  var fm = fuMissing_();
+  document.getElementById('rp-what').innerHTML = (rp.ride ? RP_WHAT[rp.ride] : '') + (fm ? '<br><span style="color:var(--red)">Answer the ' + (fm === 1 ? 'question' : fm + ' questions') + ' above so the workshop knows what to look for.</span>' : '');
+  document.getElementById('rp-send').disabled = !(txt && rp.ride) || fm > 0;
 }
 var rpFrom = '';
 function rpOpenFor_() {
@@ -2808,11 +2845,11 @@ function admChecks_(r) {
 }
 function admApp_(r) {
   var p = r.people || [];
-  document.getElementById('adm-box').innerHTML = p.length
+  document.getElementById('adm-box').innerHTML = admShiftHtml_(r) + '<h3 class="sth">On the app</h3>' + (p.length
     ? '<table class="admt"><tr><th>Name</th><th>Opened</th><th>First action</th><th>Last</th><th>Actions</th></tr>' + p.map(function(x){
         return '<tr><td><b>' + escH_(x.name) + '</b></td><td>' + (x.firstOpen || '\u2014') + '</td><td class="' + (x.firstAction ? '' : 'warn') + '">' + (x.firstAction || 'none') + '</td><td>' + (x.lastSeen || '') + '</td><td>' + x.actions + '</td></tr>';
       }).join('') + '</table><p class="note" style="margin-top:8px">Opening the app isn\u2019t the same as working \u2014 <b>first action</b> is the honest number.</p>'
-    : '<p class="note">Nobody has used the app yet today.</p>';
+    : '<p class="note">Nobody has used the app yet today.</p>');
 }
 function admSetup_(r) {
   var it = r.items || [], bad = it.filter(function(x){ return !x.ok; }).length;
@@ -3538,6 +3575,266 @@ function schFc_() {
   sch.busy = 'fc'; schPaint_();
   ADM_CALL('schedforecast', {}, function(r){ sch.busy = false; sch.fc = r && r.ok ? r : { error: (r && r.denied) ? 'Management PIN needed.' : (r && r.error) || 'No answer \u2014 redeploy Code.gs (New version)' }; schPaint_(); },
     function(){ sch.busy = false; sch.fc = { error: 'Couldn\u2019t load \u2014 check signal.' }; schPaint_(); });
+}
+
+/* ===================== v2.12: start my day / end my day ===================== */
+/* ===================== v2.16: follow-up questions when reporting + workshop plans ===================== */
+var DANGER_RE = /brake|steer|headset|crank.{0,30}(loose|play|fell|off|broke|wobbl|miss)|(loose|play|fell|broke|wobbl).{0,20}crank|seat ?post.{0,30}(slip|slid|down|drop|sink|loose|move|twist)|seat clamp|axle|wheel.{0,25}loose|loose.{0,25}wheel|pedal.{0,25}loose|loose.{0,25}pedal|frame|crack|buggy|baby seat|child seat/i;
+var FU_Q = {
+  gears: ['Gears', [['Which gears?', ['Light (easy) gears', 'Middle gears', 'Heavy (hard) gears', 'All gears']],
+                    ['What happens?', ['Won\u2019t go into the light gears', 'Won\u2019t go into the heavy gears', 'Jumps / slips when pedalling hard',
+                                       'Lever clicks but nothing changes', 'Lever loose or broken', 'Chain rubs or noisy', 'Chain falls off']]]],
+  brakes: ['Brakes', [['Which brake?', ['Front', 'Rear', 'Both']],
+                      ['What happens?', ['Weak \u2014 lever pulls to the bar', 'Doesn\u2019t stop the bike', 'Squeals', 'Rubs while riding', 'Lever loose or broken']]]],
+  battery: ['Battery', [['What happens?', ['Won\u2019t turn on', 'Cuts out during the ride', 'Won\u2019t charge', 'Error code on the screen', 'Weak assist']],
+                        ['Was the battery fully charged?', ['Yes', 'No / not sure']]]],
+  wheel: ['Wheel', [['Which wheel?', ['Front', 'Rear']], ['What happens?', ['Wheel is loose', 'Wobbles', 'Broken spoke', 'Noise']]]],
+  seat: ['Seat', [['What happens?', ['Seat post slides down', 'Saddle twists / loose', 'Clamp broken']]]],
+  pedals: ['Pedals', [['Which side?', ['Left', 'Right', 'Both']], ['What happens?', ['Pedal loose', 'Crank arm loose', 'Pedal broken / bent']]]]
+};
+var FU_FOR = { 'Gears': 'gears', 'Shifter': 'gears', 'Derailleur': 'gears', 'Brakes': 'brakes', 'Battery / motor': 'battery',
+               'Wheel / spokes': 'wheel', 'Seat clamp': 'seat', 'Pedals': 'pedals' };
+function fuKeys_() {
+  if (rpKind === 'note') return [];
+  var out = [];
+  (rp.sel || []).forEach(function(c){ var k = FU_FOR[c]; if (k && out.indexOf(k) === -1) out.push(k); });
+  return out;
+}
+function fuTap_(k, qi, ai) {
+  rp.fu = rp.fu || {};
+  var id = k + '|' + qi, a = FU_Q[k][1][qi][1][ai], cur = rp.fu[id] || [], i = cur.indexOf(a);
+  if (i === -1) cur.push(a); else cur.splice(i, 1);
+  rp.fu[id] = cur; rpPaint_();
+}
+function fuMissing_() {
+  var n = 0; rp.fu = rp.fu || {};
+  fuKeys_().forEach(function(k){ FU_Q[k][1].forEach(function(q, qi){ if (!(rp.fu[k + '|' + qi] || []).length) n++; }); });
+  return n;
+}
+function fuText_() {
+  rp.fu = rp.fu || {};
+  return fuKeys_().map(function(k){
+    var parts = FU_Q[k][1].map(function(q, qi){ return (rp.fu[k + '|' + qi] || []).join(', '); }).filter(Boolean);
+    return parts.length ? FU_Q[k][0] + ': ' + parts.join('; ') : '';
+  }).filter(Boolean);
+}
+function fuPaint_() {
+  var el = document.getElementById('rp-fu'); if (!el) return;
+  rp.fu = rp.fu || {};
+  var keys = fuKeys_();
+  el.innerHTML = keys.map(function(k){
+    return FU_Q[k][1].map(function(q, qi){
+      var cur = rp.fu[k + '|' + qi] || [];
+      return '<div class="fuq"><b>' + FU_Q[k][0] + ' \u2014 ' + q[0].charAt(0).toLowerCase() + q[0].slice(1) + '</b>' + (cur.length ? '' : ' <span class="req">needed</span>') +
+        '<div class="chips">' + q[1].map(function(a, ai){
+          return '<button class="chip' + (cur.indexOf(a) !== -1 ? ' on' : '') + '" onclick="fuTap_(\'' + k + '\',' + qi + ',' + ai + ')">' + escH_(a) + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+  }).join('');
+}
+
+/* Work queue: every problem on the bike, and the workshop's dated plan */
+var WQP = { aid: '', plan: '', date: '', note: '', busy: false };
+var PLAN_KINDS = [['Fix by', 'Fix by', 'Fixed by when?'], ['Waiting for parts', 'Waiting for parts', 'Parts expected'], ['At supplier', 'At supplier', 'Back from the supplier']];
+function wqFaults_(aid) {
+  var ff = faultsFor_(aid);
+  if (!ff.length) return '';
+  ff = ff.slice().sort(function(a, b){ return (DANGER_RE.test(b.fault) || b.ride === 'No' ? 1 : 0) - (DANGER_RE.test(a.fault) || a.ride === 'No' ? 1 : 0); });
+  return ff.map(function(f){
+    var d = DANGER_RE.test(f.fault) || f.ride === 'No', age = openDays_(f.when);
+    return '<div class="meta" style="color:var(--red)">' + (d ? '<span class="sftag">SAFETY</span> ' : '\u26a0 ') + escH_(f.fault) + (age ? ' \u00b7 ' + age : '') + '</div>';
+  }).join('');
+}
+function planText_(p) {
+  if (!p) return '';
+  return (p.plan === 'Fix by' ? 'Fix by ' : p.plan === 'Waiting for parts' ? 'Parts expected ' : 'Back from supplier ') + niceDay_(p.date);
+}
+function planLine_(b) {
+  var aid = jsq_(b.assetId), today = isoDay_(new Date());
+  if (WQP.aid === b.assetId) {
+    var now = new Date(), d = function(n){ return isoDay_(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n)); };
+    var k = PLAN_KINDS.filter(function(x){ return x[0] === WQP.plan; })[0];
+    return '<div class="wqplan" onclick="event.stopPropagation()"><b>Plan for ' + escH_(b.assetId) + '</b><div class="chips">' +
+      PLAN_KINDS.map(function(x){ return '<button class="chip' + (WQP.plan === x[0] ? ' on' : '') + '" onclick="WQP.plan=\'' + x[0] + '\';renderWq_()">' + x[1] + '</button>'; }).join('') + '</div>' +
+      (k ? '<div class="note" style="margin:6px 0 0">' + k[2] + '</div><div class="chips">' +
+        [[d(1), 'Tomorrow'], [d(2), 'In 2 days'], [d(7), 'In a week']].map(function(x){
+          return '<button class="chip' + (WQP.date === x[0] ? ' on' : '') + '" onclick="WQP.date=\'' + x[0] + '\';renderWq_()">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<input type="date" min="' + today + '" value="' + (WQP.date || '') + '" onchange="WQP.date=this.value;renderWq_()" style="margin-top:6px">' +
+        '<input type="text" placeholder="Note (optional) &mdash; e.g. Bosch dealer, part ordered Tue" value="' + escH_(WQP.note || '').replace(/"/g, '&quot;') + '" oninput="WQP.note=this.value" style="margin-top:6px">' : '') +
+      '<div class="row">' + (WQP.busy ? '<span class="note">Saving\u2026</span>' :
+        '<button class="primary" onclick="wqPlanSave_()"' + (WQP.plan && WQP.date ? '' : ' disabled') + '>Save plan</button>' +
+        '<button class="quiet" onclick="WQP.aid=\'\';renderWq_()">Cancel</button>' +
+        (b.plan ? '<button class="quiet" onclick="wqPlanSave_(true)">Clear plan</button>' : '')) + '</div></div>';
+  }
+  var btn = function(t){ return ' <button class="planbtn" onclick="event.stopPropagation();wqPlanOpen_(\'' + aid + '\')">' + t + '</button>'; };
+  if (b.plan) {
+    var missed = b.plan.date < today;
+    return '<div class="meta" style="color:' + (missed ? 'var(--red)' : '#1B7A2D') + '">\ud83d\udcc5 ' + (missed ? '<b>Missed \u2014 ' : '') + planText_(b.plan) + (missed ? '</b>' : '') +
+      (b.plan.by ? ' \u00b7 ' + escH_(b.plan.by) : '') + (b.plan.note ? ' \u00b7 ' + escH_(b.plan.note) : '') + btn('Change') + '</div>';
+  }
+  if (b.faultDays >= 7) return '<div class="meta" style="color:var(--red)"><b>Needs a plan \u2014 open ' + b.faultDays + ' days</b>' + btn('Set plan') + '</div>';
+  return '<div class="meta">' + btn('Set plan').trim() + '</div>';
+}
+function wqPlanOpen_(aid) {
+  var b = null; (DB.bikes || []).some(function(x){ if (x.assetId === aid) { b = x; return true; } });
+  WQP = { aid: aid, plan: b && b.plan ? b.plan.plan : '', date: b && b.plan ? b.plan.date : '', note: b && b.plan ? b.plan.note : '', busy: false };
+  renderWq_();
+}
+function wqPlanSave_(clear) {
+  var aid = WQP.aid; if (!aid) return;
+  if (!clear && !(WQP.plan && WQP.date)) return;
+  WQP.busy = true; renderWq_();
+  PLAN_CALL({ assetId: aid, plan: clear ? '' : WQP.plan, date: clear ? '' : WQP.date, note: clear ? '' : WQP.note }, function(r){
+    WQP.busy = false;
+    if (r && r.ok) {
+      (DB.bikes || []).forEach(function(x){ if (x.assetId === aid) x.plan = r.plan || undefined; });
+      try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
+      WQP = { aid: '', plan: '', date: '', note: '', busy: false };
+      toast(clear ? aid + ' \u2014 plan cleared' : aid + ' \u2014 plan saved');
+    } else toast(r && r.denied ? 'Workshop PIN needed to set a plan' : (r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true);
+    renderWq_();
+  }, function(){ WQP.busy = false; renderWq_(); toast('No signal \u2014 plan not saved', true); });
+}
+var SHIFT = { st: null, site: '', ans: {}, busy: false };
+function shiftKind_() { return role === 'workshop' ? 'workshop' : 'guide'; }
+function shiftOn_() { return !!user && role !== 'admin'; }
+function shiftLoad_(cb, full) {
+  if (!shiftOn_()) { paintShiftBar_(); if (cb) cb(null); return; }
+  SHIFT_CALL('shiftstatus', { kind: shiftKind_(), full: !!full }, function(r){
+    if (r && r.ok) {
+      SHIFT.st = r; paintShiftBar_();
+      var cv = (document.querySelector('section:not(.hidden)') || {}).id;
+      if (!cb && !r.shift && !SHIFT.auto && cv !== 'view-who' && cv !== 'view-shift') { SHIFT.auto = true; openShiftIn_(); }
+    }
+    if (cb) cb(r);
+  }, function(){ if (cb) cb(null); });
+}
+function shiftMyDuty_() { var d = (SHIFT.st && SHIFT.st.duty) || {}; return Object.keys(d).filter(function(s){ return d[s] && schMe_(user, d[s]); }); }
+function paintShiftBar_() {
+  var el = document.getElementById('shiftbar'); if (!el) return;
+  var cv = (document.querySelector('section:not(.hidden)') || {}).id;
+  if (!shiftOn_() || !SHIFT.st || cv === 'view-shift' || cv === 'view-shiftout' || cv === 'view-who') { el.innerHTML = ''; return; }
+  var s = SHIFT.st.shift, duty = shiftMyDuty_(), off = function(z){ return z && !/^at /.test(z); };
+  el.innerHTML = !s ? '<button class="primary shiftgo" onclick="openShiftIn_()">\u25b6 Start my day</button>'
+    : !s.outAt ? '<div class="shiftrow"><span>Checked in ' + s.inAt + (s.site ? ' \u00b7 ' + escH_(s.site) : '') + (off(s.inZone) ? ' <span class="warn">(' + escH_(s.inZone) + ')</span>' : '') +
+        (duty.length ? '<br><b>You\u2019re on the end-of-day count: ' + escH_(duty.join(', ')) + '</b>' : '') + '</span><button class="quiet" onclick="openShiftOut_()">End my day \u203a</button></div>'
+    : '<div class="shiftrow done">\u2713 Day done ' + s.outAt + '</div>';
+}
+function geo_(cb) {
+  var done = false, fin = function(p){ if (done) return; done = true; cb(p); };
+  if (!navigator.geolocation) return fin(null);
+  try {
+    navigator.geolocation.getCurrentPosition(function(p){ fin({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }); },
+      function(){ fin(null); }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 });
+  } catch (e) { fin(null); }
+  setTimeout(function(){ fin(null); }, 11000);
+}
+function openShiftIn_() {
+  var sites = (DB.locations || ['Cape Town', 'Stellenbosch', 'Franschhoek']).filter(function(l){ return !/transit/i.test(l); });
+  if (!SHIFT.site) { try { SHIFT.site = localStorage.getItem('cab_site') || ''; } catch(e) {} }
+  if (sites.indexOf(SHIFT.site) === -1) SHIFT.site = '';
+  var paintSites = function(){ pendChips_('sh-site', sites.map(function(s){ return [s, s]; }), SHIFT.site, function(v){ SHIFT.site = v; paintSites(); }); };
+  paintSites();
+  var duty = shiftMyDuty_();
+  document.getElementById('sh-duty').innerHTML = duty.length ? '<b>You\u2019re on the end-of-day count today: ' + escH_(duty.join(', ')) + '</b>' : '';
+  document.getElementById('sh-code').value = '';
+  var hr = new Date().getHours();
+  document.getElementById('sh-hi').textContent = (hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening') + ', ' + String(user).split(' ')[0];
+  show('view-shift');
+}
+function shiftInGo_() {
+  if (!SHIFT.site) { toast('Pick where you\u2019re working', true); return; }
+  var btn = document.getElementById('sh-go'), code = document.getElementById('sh-code').value.trim();
+  btn.disabled = true; btn.textContent = 'Finding your location\u2026';
+  try { localStorage.setItem('cab_site', SHIFT.site); } catch(e) {}
+  geo_(function(p){
+    btn.textContent = 'Saving\u2026';
+    SHIFT_CALL('shiftin', { kind: shiftKind_(), code: code, site: SHIFT.site, lat: p ? p.lat : '', lng: p ? p.lng : '', acc: p ? p.acc : '' }, function(r){
+      btn.disabled = false; btn.textContent = 'Start my day';
+      if (r && r.bad) { toast('That code isn\u2019t right', true); return; }
+      if (!r || !r.ok) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); return; }
+      SHIFT.st = r; paintShiftBar_(); toast('Day started \u2014 have a good one'); go('home');
+    }, function(){ btn.disabled = false; btn.textContent = 'Start my day'; toast('No signal \u2014 try again', true); });
+  });
+}
+function openShiftOut_() {
+  SHIFT.ans = {};
+  document.getElementById('sho-list').innerHTML = '<p class="note">Checking\u2026</p>';
+  document.getElementById('sho-go').disabled = true;
+  show('view-shiftout');
+  shiftLoad_(function(){ shiftOutPaint_(); }, true);
+}
+function shiftOutPaint_(items) {
+  var it = items || (SHIFT.st && SHIFT.st.items) || [];
+  var h = it.map(function(x, i){
+    if (x.question) return '<div class="shi"><b style="color:var(--black)">' + escH_(x.label) + '</b><div class="chips" id="shq-' + i + '"></div>' +
+      (x.key === 'q-problems' ? '<a href="#" onclick="go(\'rp\');return false">Report a problem now \u203a</a>' : '') + '</div>';
+    return '<div class="shi ' + (x.done ? 'ok' : 'no') + '"><b>' + (x.done ? '\u2713 ' : '\u2717 ') + escH_(x.label) + '</b><small>' + escH_(x.detail || '') + '</small>' +
+      (!x.done && x.action ? '<button class="quiet" onclick="shiftGo_(\'' + x.action + '\')">Go there \u203a</button>' : '') + '</div>';
+  }).join('');
+  document.getElementById('sho-list').innerHTML = h || '<p class="note">Nothing to do \u2014 you can check out.</p>';
+  it.forEach(function(x, i){
+    if (!x.question) return;
+    var opts = x.key === 'q-parts' ? [['No', 'No'], ['Logged', 'Yes \u2014 I\u2019ve logged them']] : [['No', 'No'], ['Reported', 'Yes \u2014 I\u2019ve reported them']];
+    pendChips_('shq-' + i, opts, SHIFT.ans[x.key] || '', function(v){ SHIFT.ans[x.key] = v; shiftOutState_(it); });
+  });
+  shiftOutState_(it);
+}
+function shiftOutState_(it) {
+  var hard = it.filter(function(x){ return x.hard && !x.done; }).length, q = it.filter(function(x){ return x.question && !SHIFT.ans[x.key]; }).length;
+  var btn = document.getElementById('sho-go');
+  btn.disabled = !!(hard || q);
+  btn.textContent = hard ? hard + ' thing' + (hard > 1 ? 's' : '') + ' left to do' : q ? 'Answer the question' + (q > 1 ? 's' : '') : 'End my day';
+}
+function shiftGo_(a) {
+  if (a === 'wq') { requireRole('workshop', 'wq'); return; }
+  if (a === 'acks') { go('home'); window.scrollTo(0, 0); return; }
+  go(a);
+}
+function shiftOutGo_() {
+  var btn = document.getElementById('sho-go');
+  btn.disabled = true; btn.textContent = 'Finding your location\u2026';
+  geo_(function(p){
+    btn.textContent = 'Saving\u2026';
+    SHIFT_CALL('shiftout', { kind: shiftKind_(), answers: JSON.stringify(SHIFT.ans), lat: p ? p.lat : '', lng: p ? p.lng : '', acc: p ? p.acc : '' }, function(r){
+      if (r && r.blocked) { toast('Not everything is done yet', true); shiftOutPaint_(r.items); return; }
+      if (!r || !r.ok) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); shiftOutState_((SHIFT.st && SHIFT.st.items) || []); return; }
+      SHIFT.st = r; paintShiftBar_(); toast('Day done \u2014 thank you!'); go('home');
+    }, function(){ toast('No signal \u2014 try again', true); shiftOutState_((SHIFT.st && SHIFT.st.items) || []); });
+  });
+}
+/* admin: shifts, count duty, zones (on "Today on the app") */
+function admShiftHtml_(r) {
+  var sh = r.shifts || [], duty = r.duty || {}, zones = r.zones || [], off = function(z){ return z && !/^at /.test(z); };
+  var people = (DB.people || []).map(function(p){ return p.name; });
+  var h = '<h3 class="sth">Start / end of day</h3>' + (sh.length ? '<table class="admt"><tr><th>Name</th><th>Site</th><th>In</th><th>Out</th></tr>' + sh.map(function(x, i){
+      return '<tr><td><b>' + escH_(x.person) + '</b>' + (x.role === 'workshop' ? ' <small>(workshop)</small>' : '') + '</td><td>' + escH_(x.site || '?') + '</td>' +
+        '<td class="' + (off(x.inZone) ? 'warn' : '') + '">' + x.inAt + (off(x.inZone) ? '<br><small>' + escH_(x.inZone) + '</small>' : '') + '</td>' +
+        '<td class="' + (!x.outAt || off(x.outZone) || x.exceptions ? 'warn' : '') + '">' + (x.outAt ? x.outAt + (off(x.outZone) ? '<br><small>' + escH_(x.outZone) + '</small>' : '') : 'still in') +
+        (x.exceptions ? '<br><small>' + escH_(x.exceptions) + '</small>' : '') +
+        (!x.outAt ? '<br><input type="text" id="sha-' + i + '" placeholder="Reason" style="margin:4px 0;padding:6px"><button class="quiet" style="margin:0;padding:6px 8px;width:auto" onclick="admShiftOut_(\'' + jsq_(x.person) + '\',' + i + ')">Check out for them</button>' : '') + '</td></tr>';
+    }).join('') + '</table>' : '<p class="note">Nobody has started their day yet.</p>');
+  h += '<h3 class="sth">End-of-day count today</h3>' + ['Cape Town', 'Stellenbosch', 'Franschhoek'].map(function(s){
+    return '<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="flex:0 0 110px">' + s + '</span><select style="margin:0" onchange="admDuty_(\'' + s + '\', this.value)"><option value="">Nobody (last one out)</option>' +
+      people.map(function(p){ return '<option' + (duty[s] === p ? ' selected' : '') + '>' + escH_(p) + '</option>'; }).join('') + '</select></div>';
+  }).join('');
+  h += '<h3 class="sth">Site zones (for the location check)</h3>' + zones.map(function(z){
+    return '<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="flex:1">' + escH_(z.site) + ' \u00b7 ' + (z.lat != null ? '<span style="color:#1B7A3D">set</span> (' + z.r + ' m)' : '<span style="color:var(--red)">not set</span>') + '</span>' +
+      '<button class="quiet" style="margin:0;padding:6px 8px;width:auto" onclick="admZone_(\'' + jsq_(z.site) + '\')">Use my location</button></div>';
+  }).join('') + '<p class="note">Stand at the site and tap \u201cUse my location\u201d once. Radius is on the Zones tab.</p>';
+  return h;
+}
+function admDuty_(site, person) { ADM_CALL('countduty', { site: site, person: person }, function(r){ toast(r && r.ok ? site + ': ' + (person || 'last one out') + ' on the count' : 'Couldn\u2019t save', !(r && r.ok)); }, function(){ toast('Check signal', true); }); }
+function admZone_(site) {
+  toast('Finding your location\u2026');
+  geo_(function(p){
+    if (!p) { toast('No location \u2014 allow location for this site in the browser', true); return; }
+    ADM_CALL('zoneset', { site: site, lat: p.lat, lng: p.lng }, function(r){ if (r && r.ok) { toast(site + ' zone saved (\u00b1' + Math.round(p.acc) + ' m)'); openAdm_('app'); } else toast('Couldn\u2019t save', true); }, function(){ toast('Check signal', true); });
+  });
+}
+function admShiftOut_(person, i) {
+  var reason = (document.getElementById('sha-' + i) || {}).value || '';
+  if (!reason.trim()) { toast('Give a reason', true); return; }
+  ADM_CALL('shiftadminout', { person: person, reason: reason.trim() }, function(r){ if (r && r.ok) { toast(person + ' checked out'); openAdm_('app'); } else toast((r && r.error) || 'Couldn\u2019t save', true); }, function(){ toast('Check signal', true); });
 }
 
 /* ---- Faults & heads-ups quick view (B49) ---- */
@@ -4350,6 +4647,7 @@ function gotFresh_(d, hadCache) {
   carryExtras_(d);
   DB = d;
   markFresh_(true);
+  try { if (!SHIFT.st && user) shiftLoad_(); } catch(e) {}
   try { localStorage.setItem('cab_db', JSON.stringify(d)); } catch(e) {}
   paintPeople_();
   if (staffCheck_()) return;
@@ -4739,7 +5037,7 @@ function renderWq_() {
         ragDot_(p, isAdmin ? 'cycleBikePrio_(\'' + jsq_(b.assetId) + '\')' : '') +
         '<div onclick="wqOpen_(\'' + jsq_(code) + '\')" style="cursor:pointer"><b>' + b.assetId + '</b> \u00b7 ' +
         KIND[it.k][1] + auto + '<div class="meta">' + (b.location || '?') + (t ? ' \u00b7 ' + ((Date.now() - tms_(b.statusChanged)) > 7 * 864e5 && it.k !== 'fault' ? '<b style="color:var(--red)">' + t + ' \u2014 stuck?</b>' : t) : '') + '</div>' + pendTag_(b) + problemTag_(b) +
-        extra + faultLine_(b.assetId) + headsLine_(b.assetId) + clockLine_(b.assetId) + '</div></div>';
+        extra + wqFaults_(b.assetId) + planLine_(b) + headsLine_(b.assetId) + clockLine_(b.assetId) + '</div></div>';
     });
   });
   if (!items.length) h += '<p class="note">Nothing needs attention \u2014 clean bench.</p>';
@@ -4750,7 +5048,7 @@ function renderWq_() {
 }
 /* ---- Tick bikes as sorted (B28) ---- */
 /* ---- RAG priority (B30) ---- */
-var SAFETY_RE = /brake|steer|headset|battery|power|on\/off|on off/i;
+var SAFETY_RE = /brake|steer|headset|battery|power|on\/off|on off|crank.{0,30}(loose|play|fell|off|broke|wobbl|miss)|(loose|play|fell|broke|wobbl).{0,20}crank|seat ?post.{0,30}(slip|slid|down|drop|sink|loose|move|twist)|seat clamp|axle|wheel.{0,25}loose|loose.{0,25}wheel|pedal|frame|crack|buggy|baby seat|child seat/i;
 var RAG_RANK = { Red: 0, Amber: 1, Green: 2 };
 var RAG_NEXT = { Amber: 'Red', Red: 'Green', Green: 'Amber' };
 var prioTimers = {};
@@ -5861,6 +6159,7 @@ function GB_CALL(p, ok, err) { apiPost({ action: 'guidebike', assetId: p.assetId
 function PEND_CALL(p, ok, err) { apiPost({ action: 'pending', assetId: p.assetId, rideable: p.rideable, readyBy: p.readyBy, user: user }, ok, err); }
 function CHEER_CALL(name, ok, err) { apiPost({ action: 'cheer', forName: name, user: user }, ok, err); }
 function PRIO_CALL(p, ok, err) { apiPost({ action: 'setprio', assetId: p.assetId, prio: p.prio, user: user, pin: pin }, ok, err); }
+function PLAN_CALL(p, ok, err) { apiPost({ action: 'bikeplan', assetId: p.assetId, plan: p.plan, date: p.date, note: p.note || '', user: user, pin: pin }, ok, err); }
 function TPRIO_CALL(p, ok, err) { apiPost({ action: 'taskprio', row: p.row, prio: p.prio, user: user, pin: pin }, ok, err); }
 function GTASK_CALL(p, ok, err) { p.action = 'gtask'; p.pin = pin; apiPost(p, ok, err); }
 function ORDER_CALL(o, ok, err) { apiPost({ action: 'orderpart', part: o.part, qty: o.qty, priority: o.priority, brand: o.brand, notes: o.notes, user: user, pin: pin, photo: o.photo || '', photoType: 'image/jpeg' }, ok, err); }
@@ -5879,6 +6178,7 @@ function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, er
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function IAUTH_CALL(p, ok, err) { apiPost({ action: 'iauth', ipin: p, pin: pin }, ok, err); }
 function SETIPIN_CALL(p, ok, err) { apiPost({ action: 'setipin', newPin: p, pin: pin, user: user }, ok, err); }
+function SHIFT_CALL(a, p, ok, err) { var q = { action: a, user: user, pin: pin }; Object.keys(p).forEach(function(k){ q[k] = p[k]; }); apiPost(q, ok, err); }
 function SCHACK_CALL(p, ok, err) { apiPost({ action: 'schedack', rows: JSON.stringify(p.rows), user: user }, ok, err); }
 function RENTIN_CALL(p, ok, err) { apiPost({ action: 'rentin', row: p.row, condition: p.condition, notes: p.notes, user: user, pin: pin, ipin: ipin, ret: p.ret || '' }, ok, err); }
 function FUEL_CALL(p, ok, err) { apiPost({ action: 'fuel', name: p.name, fuelR: p.fuelR, slip: p.slip, fuel: p.fuel, user: user }, ok, err); }
