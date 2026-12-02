@@ -1392,7 +1392,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbze4yV3ohcWwwmok8NFONTFU1VIVaLyYowpo2zh9oC_TX9ZkIC-eb8gnp5JIcShxu0s/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbz8fOAYJEOlj0oYm5x3-EB9Ffd39VLromcKDIBOkyCABTGLyiZyBq8wzMYR05etFkWB/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1405,7 +1405,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.18';
+var UI_VERSION = 'v2.19';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -2619,7 +2619,7 @@ function groupSort_(a, b) {
 function stGroups_() {
   var g = {};
   (DB.bikes || []).forEach(function(b){
-    if (b.active === 'No' || b.status === 'Retired' || b.status === 'Guide bike' || fleetOf_(b) === 'iRide') return;
+    if (b.active === 'No' || b.status === 'Retired' || b.status === 'Guide bike' || fleetOf_(b) === 'iRide' || isAccessory_(b.category)) return;
     g[bikeGroup_(b.category, b.wheelSize)] = 1;
   });
   return Object.keys(g).sort(groupSort_);
@@ -2627,7 +2627,7 @@ function stGroups_() {
 function stBikesHtml_() {
   return st.groups.map(function(g, i){
     var v = st.bikes[g];
-    var nows = g.indexOf('(no wheel size)') !== -1 ? (DB.bikes || []).filter(function(b){ return b.active !== 'No' && b.status !== 'Retired' && b.status !== 'Guide bike' && fleetOf_(b) !== 'iRide' && bikeGroup_(b.category, b.wheelSize) === g; }).map(function(b){ return b.assetId; }) : [];
+    var nows = g.indexOf('(no wheel size)') !== -1 ? (DB.bikes || []).filter(function(b){ return b.active !== 'No' && b.status !== 'Retired' && b.status !== 'Guide bike' && fleetOf_(b) !== 'iRide' && !isAccessory_(b.category) && bikeGroup_(b.category, b.wheelSize) === g; }).map(function(b){ return b.assetId; }) : [];
     return '<div class="stk"><div class="nm"><b>' + escH_(g) + '</b><small>' + (v === undefined || v === '' ? 'bikes' : v + (Number(v) === 1 ? ' bike' : ' bikes')) +
       (nows.length ? ' \u00b7 <span style="color:#B87A0E">add the wheel size on the Register: ' + escH_(nows.slice(0, 6).join(', ')) + (nows.length > 6 ? '\u2026' : '') + '</span>' : '') + '</small></div>' +
       '<div class="step"><button class="quiet" onclick="stBStep_(' + i + ', -1)">\u2212</button>' +
@@ -2709,7 +2709,9 @@ var MC_LVL_NOTE = {
 var mc = null, mcS = { code: '' };
 function mcIsE_(b) { return /\be[\s-]?bike/i.test(String((b && b.category) || '')); }
 function mcItems_(b) { return MC_ITEMS.concat(mcIsE_(b) ? [MC_EBIKE] : []); }
-function mcNeeded_(b) { return !!b && fleetOf_(b) !== 'iRide' && (b.status === 'Available' || b.status === 'Pending'); }
+var ACCESSORY_RE = /baby ?seat|child ?seat|buggy|buggies|trailer|helmet|accessor/i;   // v2.19: baby seats, buggies etc. aren't bikes
+function isAccessory_(cat) { return ACCESSORY_RE.test(String(cat || '')); }
+function mcNeeded_(b) { return !!b && fleetOf_(b) !== 'iRide' && !isAccessory_(b.category) && (b.status === 'Available' || b.status === 'Pending'); }
 function mcProbs_() { return mc ? mcItems_(mc.bike).filter(function(it, i){ return mc.ans[i] === false; }).map(function(it){ return it[0]; }) : []; }
 function mcOpen_(kind, b, code, done) {
   mc = { kind: kind, bike: b, code: code, start: Date.now(), ans: {}, level: '', photoNeed: Math.random() < 0.1, done: done };
