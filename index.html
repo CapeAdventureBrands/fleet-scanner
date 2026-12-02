@@ -1382,7 +1382,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbywiE4wMs6WpLgY5MImCOgTO1AkeOV1q1CDjyoC3C4u0yuP1Kpc2KEBwsRSTEld7cI/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwZOi6fZy1LGxj-Ks6Ng5Fc4YkCcOb_0PvtFji8Bjl28qoh3knRyI2Yv4K-hhbN3i4o/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1395,7 +1395,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.16';
+var UI_VERSION = 'v2.17';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -3696,7 +3696,7 @@ function wqPlanSave_(clear) {
 }
 var SHIFT = { st: null, site: '', ans: {}, busy: false };
 function shiftKind_() { return role === 'workshop' ? 'workshop' : 'guide'; }
-function shiftOn_() { return !!user && role !== 'admin'; }
+function shiftOn_() { return !!user && role !== 'admin' && !(DB.people || []).some(function(p){ return p.name === user && p.office; }); }   // v2.17: Office people (People column F) never start / end a day
 function shiftLoad_(cb, full) {
   if (!shiftOn_()) { paintShiftBar_(); if (cb) cb(null); return; }
   SHIFT_CALL('shiftstatus', { kind: shiftKind_(), full: !!full }, function(r){
