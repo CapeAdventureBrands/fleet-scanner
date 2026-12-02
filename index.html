@@ -432,6 +432,7 @@
   .schack ul { margin:6px 0 8px; padding-left:18px; } .schack button { width:100%; margin:0; }
   .fuq { margin-top:10px; font-size:14px; } .fuq .chips { margin-top:4px; } .fuq .req { color:var(--red); font-size:12px; font-weight:700; }
   .sftag { background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:0 4px; border-radius:3px; }
+  .fdtag { color:var(--grey); font-size:11px; font-weight:600; border:1px solid currentColor; padding:0 4px; border-radius:3px; } .fdtag.tour { color:var(--red); }
   .planbtn { margin:0 0 0 6px; padding:3px 10px; font-size:12px; width:auto; display:inline-block; }
   .wqplan { margin-top:8px; padding:8px 10px; border:2px solid var(--ink, #111); background:#fff; cursor:default; }
   .wqplan .row { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; } .wqplan .row button { margin:0; width:auto; flex:1 1 auto; padding:8px 12px; }
@@ -1086,6 +1087,15 @@
     <input type="file" id="rp-photo" accept="image/*" multiple class="hidden" onchange="photoPicked_('rp', this)">
     <button class="quiet" style="width:100%;margin-top:10px" onclick="document.getElementById('rp-photo').click()">&#128247; Add photos (optional, up to 4)</button>
     <p class="note" id="rp-photo-note"></p>
+      <div id="rp-whenwrap">
+      <h2 id="rp-when-h">When did you notice it?</h2>
+      <div class="chips" id="rp-when"></div>
+      <div id="rp-impwrap" style="display:none">
+      <h2>Did it affect a guest?</h2>
+      <div class="chips" id="rp-imp"></div>
+      <p class="note" id="rp-fell" style="display:none;color:var(--red);margin:6px 0 0"><b>Guest fell &mdash; phone Tim or the office now.</b> This is saved as an incident.</p>
+      </div>
+      </div>
       <div id="rp-ridewrap">
       <h2>Can the bike be ridden?</h2>
       <div class="chips" id="rp-ride"></div>
@@ -1382,7 +1392,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwZOi6fZy1LGxj-Ks6Ng5Fc4YkCcOb_0PvtFji8Bjl28qoh3knRyI2Yv4K-hhbN3i4o/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbze4yV3ohcWwwmok8NFONTFU1VIVaLyYowpo2zh9oC_TX9ZkIC-eb8gnp5JIcShxu0s/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1395,7 +1405,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.17';
+var UI_VERSION = 'v2.18';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -2325,7 +2335,7 @@ var RP_WHAT = {
   no: '<b>Not for guests</b> \u2014 logged as a fault and the bike goes to Pending check, so it can\u2019t go out on a tour.'
 };
 function rpReset_() {
-  rp = { bike: null, sel: [], ride: '', fu: {} };
+  rp = { bike: null, sel: [], ride: '', fu: {}, when: '', imp: '' };
   photoBuf.rp = ''; paintPhotoNote_('rp');
   document.getElementById('rp-q').value = '';
   document.getElementById('rp-res').innerHTML = '';
@@ -2351,7 +2361,7 @@ function rpPickAid_(aid) {
   if (b) rpPick_(b);
 }
 function rpPick_(b) {
-  rp = { bike: b, sel: [], ride: '', fu: {} };
+  rp = { bike: b, sel: [], ride: '', fu: {}, when: '', imp: '' };
   current.bike = b; current.faults = null;
   photoBuf.rp = ''; paintPhotoNote_('rp');
   document.getElementById('rp-num').textContent = b.assetId;
@@ -2374,6 +2384,7 @@ function rpText_() {
 function rpPaint_() {
   var txt = rpText_(), locked = RIDE_LOCK_RE.test(txt);
   fuPaint_();
+  var wm = whenPaint_();
   document.getElementById('rp-ridewrap').style.display = rpKind === 'note' ? 'none' : '';
   if (rpKind === 'note') {
     rp.ride = locked ? 'no' : 'fine';
@@ -2389,8 +2400,9 @@ function rpPaint_() {
     function(v){ rp.ride = v; rpPaint_(); });
   document.getElementById('rp-lock').style.display = locked ? '' : 'none';
   var fm = fuMissing_();
-  document.getElementById('rp-what').innerHTML = (rp.ride ? RP_WHAT[rp.ride] : '') + (fm ? '<br><span style="color:var(--red)">Answer the ' + (fm === 1 ? 'question' : fm + ' questions') + ' above so the workshop knows what to look for.</span>' : '');
-  document.getElementById('rp-send').disabled = !(txt && rp.ride) || fm > 0;
+  document.getElementById('rp-what').innerHTML = (rp.ride ? RP_WHAT[rp.ride] : '') + (fm ? '<br><span style="color:var(--red)">Answer the ' + (fm === 1 ? 'question' : fm + ' questions') + ' above so the workshop knows what to look for.</span>' : '') +
+    (wm ? '<br><span style="color:var(--red)">Say when it happened' + (rp.when === 'During tour' ? ' and whether a guest was affected' : '') + '.</span>' : '');
+  document.getElementById('rp-send').disabled = !(txt && rp.ride) || fm > 0 || wm > 0;
 }
 var rpFrom = '';
 function rpOpenFor_() {
@@ -2415,7 +2427,8 @@ function rpSend_() {
   if (!b || !txt || !ride) return;
   var btn = document.getElementById('rp-send');
   btn.disabled = true; btn.textContent = photoBuf.rp ? 'Sending photo' + (photoList_('rp').length > 1 ? 's' : '') + '\u2026' : 'Sending\u2026';
-  PROBLEM_CALL({ code: b.barcode || b.assetId, fault: txt, ride: ride, photo: photoBuf.rp || '' }, function(r){
+  var found = rpKind === 'note' ? '' : (rp.when || ''), impact = found === 'During tour' ? (rp.imp || '') : '';
+  PROBLEM_CALL({ code: b.barcode || b.assetId, fault: txt, ride: ride, photo: photoBuf.rp || '', found: found, impact: impact }, function(r){
     btn.textContent = 'Send';
     if (r && r.notFound) { toast('Bike not found \u2014 pick it again', true); rpReset_(); return; }
     if (!r || !r.ok) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); rpPaint_(); return; }
@@ -2432,9 +2445,10 @@ function rpSend_() {
       toast(r.assetId + ' \u2014 bike note saved');
     } else {
       DB.faults = DB.faults || [];
-      DB.faults.unshift({ assetId: r.assetId, fault: txt, by: user, when: now, photo: r.photo || '' });
+      DB.faults.unshift({ assetId: r.assetId, fault: txt, by: user, when: now, photo: r.photo || '', found: found });
       if (r.ride === 'no' && (b.status === 'Pending' || b.status === 'On tour')) b.pendRide = 'No';
-      toast(r.assetId + (r.ride === 'no' ? ' \u2014 fault logged, bike on Pending check' : ' \u2014 fault logged for the workshop'));
+      if (impact === 'Guest fell') toast(r.assetId + ' \u2014 saved as an incident. Phone Tim or the office now.', true);
+      else toast(r.assetId + (r.ride === 'no' ? ' \u2014 fault logged, bike on Pending check' : ' \u2014 fault logged for the workshop'));
     }
     try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
     photoBuf.rp = '';
@@ -2764,7 +2778,7 @@ function rqAns_(res) {
   RETCHK_CALL({ code: code, result: res }, function(){}, function(){ toast('Answer not saved \u2014 check signal', true); });
   if (res === 'OK' || !b) { toast(rq.aid + ' \u2014 all good \u2713'); goTour_(); mdNudge_(); return; }
   rpMode_(res === 'Note' ? 'note' : 'problem');
-  rpReset_(); rpPick_(b); rpFrom = 'tour';
+  rpReset_(); rpPick_(b); rpFrom = 'tour'; rpPaint_();
 }
 
 /* ---- v2.0: bike note (know before you ride) - same form as Report a problem, its own button ---- */
@@ -3641,7 +3655,7 @@ function wqFaults_(aid) {
   ff = ff.slice().sort(function(a, b){ return (DANGER_RE.test(b.fault) || b.ride === 'No' ? 1 : 0) - (DANGER_RE.test(a.fault) || a.ride === 'No' ? 1 : 0); });
   return ff.map(function(f){
     var d = DANGER_RE.test(f.fault) || f.ride === 'No', age = openDays_(f.when);
-    return '<div class="meta" style="color:var(--red)">' + (d ? '<span class="sftag">SAFETY</span> ' : '\u26a0 ') + escH_(f.fault) + (age ? ' \u00b7 ' + age : '') + '</div>';
+    return '<div class="meta" style="color:var(--red)">' + (d ? '<span class="sftag">SAFETY</span> ' : '\u26a0 ') + escH_(f.fault) + foundTag_(f) + (age ? ' \u00b7 ' + age : '') + '</div>';
   }).join('');
 }
 function planText_(p) {
@@ -3693,6 +3707,30 @@ function wqPlanSave_(clear) {
     } else toast(r && r.denied ? 'Workshop PIN needed to set a plan' : (r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true);
     renderWq_();
   }, function(){ WQP.busy = false; renderWq_(); toast('No signal \u2014 plan not saved', true); });
+}
+/* ===================== v2.18: when was the problem found ===================== */
+var RP_WHEN_GEN = [['Check', 'At the check before a tour'], ['During tour', 'During a tour'], ['After tour', 'After a tour'], ['At site', 'At the site, no tour']];
+var RP_WHEN_IN = [['During tour', 'During the tour'], ['Missed at check', 'It was already like that when I took it out'], ['After tour', 'Only noticed it now']];
+var RP_IMPACT = [['None', 'No guest affected'], ['Bike swapped', 'Bike swapped'], ['Tour delayed', 'Tour delayed'], ['Guest fell', 'Guest fell']];
+var FOUND_TAG = { 'Check': 'found at check', 'During tour': 'ON TOUR', 'After tour': 'after tour', 'At site': 'at site', 'Missed at check': 'missed at check', 'Rental return': 'rental return' };
+function whenPaint_() {
+  var wrap = document.getElementById('rp-whenwrap'); if (!wrap) return 0;
+  if (rpKind === 'note') { wrap.style.display = 'none'; return 0; }
+  wrap.style.display = '';
+  var opts = rpFrom === 'tour' ? RP_WHEN_IN : RP_WHEN_GEN;
+  if (rp.when && !opts.some(function(o){ return o[0] === rp.when; })) rp.when = '';
+  if (!rp.when && rpFrom !== 'tour' && rp.bike && rp.bike.status === 'On tour') rp.when = 'During tour';
+  document.getElementById('rp-when-h').textContent = rpFrom === 'tour' ? 'When did it start?' : 'When did you notice it?';
+  pendChips_('rp-when', opts, rp.when || '', function(v){ rp.when = v; if (v !== 'During tour') rp.imp = ''; rpPaint_(); });
+  var onTour = rp.when === 'During tour';
+  document.getElementById('rp-impwrap').style.display = onTour ? '' : 'none';
+  if (onTour) pendChips_('rp-imp', RP_IMPACT, rp.imp || '', function(v){ rp.imp = v; rpPaint_(); });
+  document.getElementById('rp-fell').style.display = rp.imp === 'Guest fell' ? '' : 'none';
+  return (rp.when ? 0 : 1) + (onTour && !rp.imp ? 1 : 0);
+}
+function foundTag_(f) {
+  var t = f && FOUND_TAG[f.found]; if (!t) return '';
+  return ' <span class="fdtag' + (f.found === 'During tour' ? ' tour' : '') + '">' + t + '</span>';
 }
 var SHIFT = { st: null, site: '', ans: {}, busy: false };
 function shiftKind_() { return role === 'workshop' ? 'workshop' : 'guide'; }
