@@ -1394,7 +1394,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyzlSc3vIwMRYFnGSf8D6eRvStrAcOK5o-YWJX2P7MBR4mSdPWR9CTXcYJMcLJ6rNWz/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwxzOBYlmwKfbkpKP9s9ibfeR0ichnpnNFg6-mIMRx13qKN87zi6qt7zGfYYX-c1wbJ/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1407,7 +1407,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.20';
+var UI_VERSION = 'v2.21';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -3090,6 +3090,7 @@ function openWsPlan_() {
     if (!r || !r.ok) { document.getElementById('wp-box').innerHTML = '<p class="note">Server is running old code \u2014 redeploy Code.gs (New version).</p>'; return; }
     wp.data = r; wp.sel = {};
     r.list.forEach(function(x){ if (x.pick && inWpFleet_(x)) wp.sel[x.aid] = 1; });
+    (r.off || []).forEach(function(x){ if (x.pick && inWpFleet_(x)) wp.sel[x.aid] = 1; });
     wpPaint_();
   }, function(){ document.getElementById('wp-box').innerHTML = '<p class="note">Couldn\u2019t load \u2014 check signal.</p>'; });
 }
@@ -3098,13 +3099,14 @@ function wpTick_(aid, on) { if (on) wp.sel[aid] = 1; else delete wp.sel[aid]; wp
 function wpRow_(x, tick) {
   var cls = x.score >= 40 ? '' : x.score >= 20 ? ' mid' : ' low';
   return '<div class="wsp">' + (tick ? '<input type="checkbox"' + (wp.sel[x.aid] ? ' checked' : '') + ' onchange="wpTick_(\'' + jsq_(x.aid) + '\', this.checked)">' : '') +
-    '<div class="t"><b>' + escH_(x.aid) + '</b> <span class="note">' + escH_([x.site, x.cat, x.size, x.status === 'On tour' ? 'on tour now' : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' +
+    '<div class="t">' + (x.safety ? '<span class="sftag">SAFETY</span> ' : '') + '<b>' + escH_(x.aid) + '</b> <span class="note">' + escH_([x.site, x.cat, x.size, x.status === 'On tour' ? 'on tour now' : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' +
     '<div class="w">' + escH_(x.why.join(' \u00b7 ')) + '</div>' + (x.keep ? '<div class="keep">Needed out there \u2014 ' + escH_(x.keep) + '</div>' : '') +
-    (x.planned ? '<div class="pl">\ud83d\udd27 Planned \u2014 waiting for collection</div>' : '') + '</div><span class="sc' + cls + '">' + x.score + '</span></div>';
+    (x.planned ? '<div class="pl">\ud83d\udd27 Planned \u2014 waiting for collection</div>' : '') +
+    (x.moving ? '<div class="pl">\ud83d\ude90 On the move list \u2014 collect by ' + niceDay_(x.moving) + '</div>' : '') + '</div><span class="sc' + cls + '">' + x.score + '</span></div>';
 }
 function wpPaint_() {
   var r = wp.data; if (!r) return;
-  var list = r.list.filter(inWpFleet_), sel = list.filter(function(x){ return wp.sel[x.aid]; });
+  var list = r.list.filter(inWpFleet_), off = (r.off || []).filter(inWpFleet_), sel = off.concat(list).filter(function(x){ return wp.sel[x.aid]; });
   var h = '';
   if (sel.length) {
     var bySite = {};
@@ -3113,6 +3115,9 @@ function wpPaint_() {
       .map(function(s){ return escH_(s) + ' ' + bySite[s] + (s === 'Cape Town' ? ' (already here)' : ''); }).join(' \u00b7 ') +
       (r.fcOk ? '<br><span class="note">Checked against the bike forecast for the next 7 days.</span>' : '<br><span class="note">No forecast linked \u2014 check the manifest before pulling bikes.</span>') + '</div>';
   }
+  if (off.length) h += '<div class="wsgrp" style="color:var(--red)">Off the road \u2014 needs collecting (' + off.length + ')</div>' +
+    '<p class="note" style="margin:0 0 6px">Already out of rotation, with a problem, and not at the warehouse. Plan these puts them on the Move bikes list.</p>' +
+    off.map(function(x){ return wpRow_(x, !x.moving); }).join('');
   var planned = list.filter(function(x){ return x.planned; });
   if (planned.length) h += '<div class="wsgrp">Planned \u2014 waiting for collection (' + planned.length + ')</div>' + planned.map(function(x){
     return wpRow_(x, false).replace('</div><span class="sc', '<a href="#" class="note" onclick="wpUnplan_(\'' + jsq_(x.aid) + '\');return false">cancel plan</a></div><span class="sc'); }).join('');
@@ -3128,7 +3133,7 @@ function wpPlan_() {
   document.getElementById('wp-go').disabled = true;
   WS_CALL('wsplan', { ids: JSON.stringify(ids) }, function(r){
     if (!r || !r.ok) { toast((r && r.error) || 'Not saved', true); wpPaint_(); return; }
-    toast(r.planned + ' bike' + (r.planned === 1 ? '' : 's') + ' planned for the workshop \u2014 they stay bookable until collected');
+    toast([r.moved ? r.moved + ' on the Move bikes list (collect tomorrow)' : '', r.planned ? r.planned + ' planned for the workshop \u2014 bookable until collected' : ''].filter(Boolean).join(' \u00b7 ') || 'Nothing new to plan');
     DB.planned = (DB.planned || []).concat(ids);
     wp.data = r.rank; wp.sel = {}; wpPaint_();
   }, function(){ toast('No signal \u2014 not saved', true); wpPaint_(); });
