@@ -435,6 +435,7 @@
   .fdtag { color:var(--grey); font-size:11px; font-weight:600; border:1px solid currentColor; padding:0 4px; border-radius:3px; } .fdtag.tour { color:var(--red); }
   .planbtn { margin:0 0 0 6px; padding:3px 10px; font-size:12px; width:auto; display:inline-block; }
   .wqplan { margin-top:8px; padding:8px 10px; border:2px solid var(--ink, #111); background:#fff; cursor:default; }
+  .mvwh { margin:12px 0 0; padding:8px 10px; border:2px solid #8A6510; background:#FFF6D6; font-size:14px; }
   .wqplan .row { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; } .wqplan .row button { margin:0; width:auto; flex:1 1 auto; padding:8px 12px; }
   .schlive { border:1px solid var(--line); padding:10px 12px; margin:0 0 14px; } .schlive h3 { margin:0 0 6px; font-size:16px; }
   .schlive .row { display:flex; gap:8px; margin-top:8px; } .schlive .row button { flex:1; margin:0; }
@@ -1023,6 +1024,7 @@
     <h2>Where are the bikes going?</h2>
     <p class="note">Pick the destination, then scan bike after bike &mdash; each scan moves one instantly. Status and faults are not touched.</p>
     <div class="chips" id="mv-loc"></div>
+    <div id="mv-wh"></div>
     <div class="tiles" style="margin-top:16px">
       <button class="tile" onclick="go('move-scan')">
         <div class="big">Scan bikes</div>
@@ -1392,7 +1394,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbz8fOAYJEOlj0oYm5x3-EB9Ffd39VLromcKDIBOkyCABTGLyiZyBq8wzMYR05etFkWB/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyzlSc3vIwMRYFnGSf8D6eRvStrAcOK5o-YWJX2P7MBR4mSdPWR9CTXcYJMcLJ6rNWz/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1405,7 +1407,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.19';
+var UI_VERSION = 'v2.20';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -3648,9 +3650,12 @@ function fuPaint_() {
   }).join('');
 }
 
-/* Work queue: every problem on the bike, and the workshop's dated plan */
-var WQP = { aid: '', plan: '', date: '', note: '', busy: false };
-var PLAN_KINDS = [['Fix by', 'Fix by', 'Fixed by when?'], ['Waiting for parts', 'Waiting for parts', 'Parts expected'], ['At supplier', 'At supplier', 'Back from the supplier']];
+/* Work queue: every problem on the bike, and the workshop's dated plan (v2.16; more plans + quote approval v2.20) */
+var WQP = { aid: '', mode: '', plan: '', date: '', note: '', who: '', quote: '', busy: false };
+var PLAN_KINDS = [['Fix by', 'Fix by', 'Fixed by when?'], ['Waiting for parts', 'Waiting for parts', 'Parts expected'],
+                  ['Move to warehouse', 'Move to warehouse', 'Collect by'], ['Other mechanic', 'Other mechanic', 'Quote expected by'],
+                  ['Can\u2019t fix here', 'Can\u2019t fix here', '']];
+var PLAN_MGMT = { 'Quote in': 1, 'Can\u2019t fix here': 1 };
 function wqFaults_(aid) {
   var ff = faultsFor_(aid);
   if (!ff.length) return '';
@@ -3660,56 +3665,128 @@ function wqFaults_(aid) {
     return '<div class="meta" style="color:var(--red)">' + (d ? '<span class="sftag">SAFETY</span> ' : '\u26a0 ') + escH_(f.fault) + foundTag_(f) + (age ? ' \u00b7 ' + age : '') + '</div>';
   }).join('');
 }
+function randTxt_(q) { return 'R' + String(Math.round(Number(q) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function planText_(p) {
   if (!p) return '';
-  return (p.plan === 'Fix by' ? 'Fix by ' : p.plan === 'Waiting for parts' ? 'Parts expected ' : 'Back from supplier ') + niceDay_(p.date);
+  var d = p.date ? niceDay_(p.date) : '', w = escH_(p.who || 'outside mechanic');
+  switch (p.plan) {
+    case 'Fix by': return 'Fix by ' + d;
+    case 'Waiting for parts': return 'Parts expected ' + d;
+    case 'Move to warehouse': return 'Bring to the warehouse by ' + d;
+    case 'At warehouse': return 'At the warehouse \u2014 needs a fix-by date';
+    case 'Other mechanic': return 'Quote from ' + w + ' by ' + d;
+    case 'Quote in': return randTxt_(p.quote) + ' quote from ' + w + ' \u2014 waiting for management OK';
+    case 'At other mechanic': return 'At ' + w + (p.quote ? ' (' + randTxt_(p.quote) + ')' : '') + ' \u2014 back ' + d;
+    case 'Can\u2019t fix here': return 'Can\u2019t fix here \u2014 management to decide';
+    default: return escH_(p.plan) + (d ? ' \u2014 ' + d : '');
+  }
+}
+function wqpNeedsDate_() { return WQP.mode === 'approve' || (WQP.mode === 'pick' && WQP.plan && WQP.plan !== 'Can\u2019t fix here'); }
+function wqpOk_() {
+  if (WQP.mode === 'quote') return Number(String(WQP.quote).replace(/[^\d.]/g, '')) > 0;
+  if (WQP.mode === 'approve') return !!WQP.date;
+  if (!WQP.plan) return false;
+  if (WQP.plan === 'Can\u2019t fix here') return !!String(WQP.note).trim();
+  if (WQP.plan === 'Other mechanic' && !String(WQP.who).trim()) return false;
+  return !!WQP.date;
+}
+function wqpCheck_() { var b = document.getElementById('wqp-save'); if (b) b.disabled = !wqpOk_(); }
+function wqpInput_(id, key, ph, type) {
+  return '<input type="' + (type || 'text') + '" id="' + id + '" placeholder="' + ph + '" value="' + escH_(WQP[key] || '').replace(/"/g, '&quot;') +
+    '" oninput="WQP.' + key + '=this.value;wqpCheck_()" style="margin-top:6px"' + (type === 'number' ? ' inputmode="numeric"' : '') + '>';
+}
+function wqpDates_(label) {
+  var now = new Date(), d = function(n){ return isoDay_(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n)); };
+  return '<div class="note" style="margin:6px 0 0">' + label + '</div><div class="chips">' +
+    [[d(1), 'Tomorrow'], [d(2), 'In 2 days'], [d(7), 'In a week']].map(function(x){
+      return '<button class="chip' + (WQP.date === x[0] ? ' on' : '') + '" onclick="WQP.date=\'' + x[0] + '\';renderWq_()">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<input type="date" min="' + isoDay_(now) + '" value="' + (WQP.date || '') + '" onchange="WQP.date=this.value;renderWq_()" style="margin-top:6px">';
 }
 function planLine_(b) {
-  var aid = jsq_(b.assetId), today = isoDay_(new Date());
+  var aid = jsq_(b.assetId), p = b.plan, today = isoDay_(new Date()), adm = role === 'admin';
   if (WQP.aid === b.assetId) {
-    var now = new Date(), d = function(n){ return isoDay_(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n)); };
-    var k = PLAN_KINDS.filter(function(x){ return x[0] === WQP.plan; })[0];
-    return '<div class="wqplan" onclick="event.stopPropagation()"><b>Plan for ' + escH_(b.assetId) + '</b><div class="chips">' +
-      PLAN_KINDS.map(function(x){ return '<button class="chip' + (WQP.plan === x[0] ? ' on' : '') + '" onclick="WQP.plan=\'' + x[0] + '\';renderWq_()">' + x[1] + '</button>'; }).join('') + '</div>' +
-      (k ? '<div class="note" style="margin:6px 0 0">' + k[2] + '</div><div class="chips">' +
-        [[d(1), 'Tomorrow'], [d(2), 'In 2 days'], [d(7), 'In a week']].map(function(x){
-          return '<button class="chip' + (WQP.date === x[0] ? ' on' : '') + '" onclick="WQP.date=\'' + x[0] + '\';renderWq_()">' + x[1] + '</button>'; }).join('') + '</div>' +
-        '<input type="date" min="' + today + '" value="' + (WQP.date || '') + '" onchange="WQP.date=this.value;renderWq_()" style="margin-top:6px">' +
-        '<input type="text" placeholder="Note (optional) &mdash; e.g. Bosch dealer, part ordered Tue" value="' + escH_(WQP.note || '').replace(/"/g, '&quot;') + '" oninput="WQP.note=this.value" style="margin-top:6px">' : '') +
-      '<div class="row">' + (WQP.busy ? '<span class="note">Saving\u2026</span>' :
-        '<button class="primary" onclick="wqPlanSave_()"' + (WQP.plan && WQP.date ? '' : ' disabled') + '>Save plan</button>' +
-        '<button class="quiet" onclick="WQP.aid=\'\';renderWq_()">Cancel</button>' +
-        (b.plan ? '<button class="quiet" onclick="wqPlanSave_(true)">Clear plan</button>' : '')) + '</div></div>';
+    var h = '<div class="wqplan" onclick="event.stopPropagation()">';
+    if (WQP.mode === 'quote') {
+      h += '<b>Quote in for ' + escH_(b.assetId) + '</b> <span class="note">from ' + escH_((p && p.who) || 'outside mechanic') + '</span>' +
+        wqpInput_('wqp-q', 'quote', 'Quote amount in rand, e.g. 1850', 'number') + wqpInput_('wqp-n', 'note', 'What the quote covers (optional)') +
+        '<p class="note" style="margin:6px 0 0">Management approves it in the app before the bike goes.</p>';
+    } else if (WQP.mode === 'approve') {
+      h += '<b>Approve ' + randTxt_(p && p.quote) + ' from ' + escH_((p && p.who) || 'outside mechanic') + '</b>' + wqpDates_('Back from the mechanic by');
+    } else {
+      var k = PLAN_KINDS.filter(function(x){ return x[0] === WQP.plan; })[0];
+      h += '<b>Plan for ' + escH_(b.assetId) + '</b><div class="chips">' +
+        PLAN_KINDS.map(function(x){ return '<button class="chip' + (WQP.plan === x[0] ? ' on' : '') + '" onclick="WQP.plan=\'' + x[0].replace(/'/g, "\\'") + '\';renderWq_()">' + x[1] + '</button>'; }).join('') + '</div>';
+      if (WQP.plan === 'Can\u2019t fix here') h += wqpInput_('wqp-n', 'note', 'Why can\u2019t the workshop fix it? (needed)') +
+        '<p class="note" style="margin:6px 0 0">Goes to management to decide: another mechanic, strip for parts or retire.</p>';
+      else if (k) h += (WQP.plan === 'Other mechanic' ? wqpInput_('wqp-w', 'who', 'Which mechanic or shop? (needed)') : '') + wqpDates_(k[2]) +
+        wqpInput_('wqp-n', 'note', 'Note (optional) \u2014 e.g. Bosch dealer, part ordered Tue');
+    }
+    return h + '<div class="row">' + (WQP.busy ? '<span class="note">Saving\u2026</span>' :
+      '<button class="primary" id="wqp-save" onclick="wqPlanSave_()"' + (wqpOk_() ? '' : ' disabled') + '>' + (WQP.mode === 'approve' ? 'Approve' : WQP.mode === 'quote' ? 'Save quote' : 'Save plan') + '</button>' +
+      '<button class="quiet" onclick="WQP.aid=\'\';renderWq_()">Cancel</button>' +
+      (WQP.mode === 'pick' && p ? '<button class="quiet" onclick="wqPlanSave_(true)">Clear plan</button>' : '')) + '</div></div>';
   }
-  var btn = function(t){ return ' <button class="planbtn" onclick="event.stopPropagation();wqPlanOpen_(\'' + aid + '\')">' + t + '</button>'; };
-  if (b.plan) {
-    var missed = b.plan.date < today;
-    return '<div class="meta" style="color:' + (missed ? 'var(--red)' : '#1B7A2D') + '">\ud83d\udcc5 ' + (missed ? '<b>Missed \u2014 ' : '') + planText_(b.plan) + (missed ? '</b>' : '') +
-      (b.plan.by ? ' \u00b7 ' + escH_(b.plan.by) : '') + (b.plan.note ? ' \u00b7 ' + escH_(b.plan.note) : '') + btn('Change') + '</div>';
+  var btn = function(t, fn){ return ' <button class="planbtn" onclick="event.stopPropagation();' + fn + '">' + t + '</button>'; };
+  var open = function(mode, plan){ return "wqPlanOpen_('" + aid + "','" + mode + "'" + (plan ? ",'" + plan + "'" : '') + ')'; };
+  if (p) {
+    var missed = p.date && p.date < today, red = missed || p.plan === 'At warehouse', mg = PLAN_MGMT[p.plan];
+    var col = red ? 'var(--red)' : mg ? '#8A6510' : '#1B7A2D', acts = '';
+    if (p.plan === 'Move to warehouse') acts = btn('It\u2019s at the warehouse', "wqPlanQuick_('" + aid + "','At warehouse')") + btn('Change', open('pick'));
+    else if (p.plan === 'At warehouse') acts = btn('Set fix-by date', open('pick', 'Fix by'));
+    else if (p.plan === 'Other mechanic') acts = btn('Quote in', open('quote')) + btn('Change', open('pick'));
+    else if (p.plan === 'Quote in') acts = adm ? btn('Approve', open('approve')) + btn('Decline', open('pick')) : btn('Change', open('pick'));
+    else if (p.plan === 'Can\u2019t fix here') acts = adm ? btn('Decide', open('pick', 'Other mechanic')) : '';
+    else acts = btn('Change', open('pick'));
+    return '<div class="meta" style="color:' + col + '">\ud83d\udcc5 ' + (missed ? '<b>' + (mg ? 'Decision overdue \u2014 ' : 'Missed \u2014 ') : '') + planText_(p) + (missed ? '</b>' : '') +
+      (p.by ? ' \u00b7 ' + escH_(p.by) : '') + (p.note ? ' \u00b7 ' + escH_(p.note) : '') + acts + '</div>';
   }
-  if (b.faultDays >= 7) return '<div class="meta" style="color:var(--red)"><b>Needs a plan \u2014 open ' + b.faultDays + ' days</b>' + btn('Set plan') + '</div>';
-  return '<div class="meta">' + btn('Set plan').trim() + '</div>';
+  if (b.faultDays >= 7) return '<div class="meta" style="color:var(--red)"><b>Needs a plan \u2014 open ' + b.faultDays + ' days</b>' + btn('Set plan', open('pick')) + '</div>';
+  return '<div class="meta">' + btn('Set plan', open('pick')).trim() + '</div>';
 }
-function wqPlanOpen_(aid) {
-  var b = null; (DB.bikes || []).some(function(x){ if (x.assetId === aid) { b = x; return true; } });
-  WQP = { aid: aid, plan: b && b.plan ? b.plan.plan : '', date: b && b.plan ? b.plan.date : '', note: b && b.plan ? b.plan.note : '', busy: false };
+function wqBike_(aid) { var b = null; (DB.bikes || []).some(function(x){ if (x.assetId === aid) { b = x; return true; } }); return b; }
+function wqPlanOpen_(aid, mode, plan) {
+  var b = wqBike_(aid), p = b && b.plan;
+  WQP = { aid: aid, mode: mode || 'pick', plan: plan || (mode === 'pick' && p && !PLAN_MGMT[p.plan] && p.plan !== 'At warehouse' ? p.plan : ''), busy: false,
+          date: mode === 'pick' && p && p.plan === plan ? p.date : (mode === 'pick' && !plan && p && !PLAN_MGMT[p.plan] ? p.date : ''),
+          note: mode === 'pick' && p && !PLAN_MGMT[p.plan] ? (p.note || '') : '', who: (p && p.who) || '', quote: '' };
+  if (WQP.plan === 'At warehouse') WQP.plan = '';
   renderWq_();
 }
+function wqPlanQuick_(aid, plan) { WQP = { aid: aid, mode: 'quick', plan: plan, date: '', note: '', who: '', quote: '', busy: false }; wqPlanSave_(); }
 function wqPlanSave_(clear) {
   var aid = WQP.aid; if (!aid) return;
-  if (!clear && !(WQP.plan && WQP.date)) return;
+  if (!clear && WQP.mode !== 'quick' && !wqpOk_()) return;
+  var b = wqBike_(aid), p = b && b.plan;
+  var send = clear ? { plan: '' }
+    : WQP.mode === 'quick' ? { plan: WQP.plan }
+    : WQP.mode === 'quote' ? { plan: 'Quote in', quote: WQP.quote, note: WQP.note, who: p && p.who }
+    : WQP.mode === 'approve' ? { plan: 'At other mechanic', date: WQP.date, who: p && p.who, quote: p && p.quote, note: p && p.note }
+    : { plan: WQP.plan, date: WQP.plan === 'Can\u2019t fix here' ? '' : WQP.date, note: WQP.note, who: WQP.plan === 'Other mechanic' ? WQP.who : '' };
+  send.assetId = aid;
   WQP.busy = true; renderWq_();
-  PLAN_CALL({ assetId: aid, plan: clear ? '' : WQP.plan, date: clear ? '' : WQP.date, note: clear ? '' : WQP.note }, function(r){
+  PLAN_CALL(send, function(r){
     WQP.busy = false;
     if (r && r.ok) {
       (DB.bikes || []).forEach(function(x){ if (x.assetId === aid) x.plan = r.plan || undefined; });
       try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
-      WQP = { aid: '', plan: '', date: '', note: '', busy: false };
-      toast(clear ? aid + ' \u2014 plan cleared' : aid + ' \u2014 plan saved');
+      WQP = { aid: '', mode: '', plan: '', date: '', note: '', who: '', quote: '', busy: false };
+      toast(clear ? aid + ' \u2014 plan cleared' : send.plan === 'At other mechanic' ? aid + ' \u2014 quote approved' : aid + ' \u2014 ' + (send.plan === 'Quote in' ? 'quote saved, management notified in the 5pm email' : 'plan saved'));
     } else toast(r && r.denied ? 'Workshop PIN needed to set a plan' : (r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true);
     renderWq_();
   }, function(){ WQP.busy = false; renderWq_(); toast('No signal \u2014 plan not saved', true); });
 }
+/* Move bikes: what's waiting to come to the warehouse */
+function mvWhPaint_() {
+  var el = document.getElementById('mv-wh'); if (!el) return;
+  var today = isoDay_(new Date());
+  var list = (DB.bikes || []).filter(function(b){ return b.plan && b.plan.plan === 'Move to warehouse'; }).sort(function(a, c){ return a.plan.date < c.plan.date ? -1 : 1; });
+  el.innerHTML = !list.length ? '' : '<div class="mvwh"><b>To bring to the warehouse (' + list.length + ')</b>' + list.map(function(b){
+    var late = b.plan.date && b.plan.date < today;
+    return '<div class="meta"' + (late ? ' style="color:var(--red)"' : '') + '><b>' + escH_(b.assetId) + '</b> \u00b7 at ' + escH_(b.location || '?') + ' \u00b7 ' +
+      (late ? '<b>late \u2014 was due ' + niceDay_(b.plan.date) + '</b>' : 'collect by ' + niceDay_(b.plan.date)) + '</div>';
+  }).join('') + '<p class="note" style="margin:6px 0 0">Pick <b>Cape Town</b> and scan them. Nabeel is asked for a fix-by date once they arrive.</p></div>';
+}
+
 /* ===================== v2.18: when was the problem found ===================== */
 var RP_WHEN_GEN = [['Check', 'At the check before a tour'], ['During tour', 'During a tour'], ['After tour', 'After a tour'], ['At site', 'At the site, no tour']];
 var RP_WHEN_IN = [['During tour', 'During the tour'], ['Missed at check', 'It was already like that when I took it out'], ['After tour', 'Only noticed it now']];
@@ -6199,7 +6276,7 @@ function GB_CALL(p, ok, err) { apiPost({ action: 'guidebike', assetId: p.assetId
 function PEND_CALL(p, ok, err) { apiPost({ action: 'pending', assetId: p.assetId, rideable: p.rideable, readyBy: p.readyBy, user: user }, ok, err); }
 function CHEER_CALL(name, ok, err) { apiPost({ action: 'cheer', forName: name, user: user }, ok, err); }
 function PRIO_CALL(p, ok, err) { apiPost({ action: 'setprio', assetId: p.assetId, prio: p.prio, user: user, pin: pin }, ok, err); }
-function PLAN_CALL(p, ok, err) { apiPost({ action: 'bikeplan', assetId: p.assetId, plan: p.plan, date: p.date, note: p.note || '', user: user, pin: pin }, ok, err); }
+function PLAN_CALL(p, ok, err) { apiPost({ action: 'bikeplan', assetId: p.assetId, plan: p.plan, date: p.date || '', note: p.note || '', who: p.who || '', quote: p.quote || '', user: user, pin: pin }, ok, err); }
 function TPRIO_CALL(p, ok, err) { apiPost({ action: 'taskprio', row: p.row, prio: p.prio, user: user, pin: pin }, ok, err); }
 function GTASK_CALL(p, ok, err) { p.action = 'gtask'; p.pin = pin; apiPost(p, ok, err); }
 function ORDER_CALL(o, ok, err) { apiPost({ action: 'orderpart', part: o.part, qty: o.qty, priority: o.priority, brand: o.brand, notes: o.notes, user: user, pin: pin, photo: o.photo || '', photoType: 'image/jpeg' }, ok, err); }
@@ -6240,6 +6317,7 @@ var tourLoc = '';
 var mvLoc = '';
 var mvSession = [];
 function renderMv_() {
+  try { mvWhPaint_(); } catch(e) {}
   var el = document.getElementById('mv-loc');
   el.innerHTML = '';
   (DB.locations || []).filter(function(l){ return l !== 'In Transit'; }).forEach(function(l){
