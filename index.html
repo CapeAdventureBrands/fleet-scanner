@@ -432,6 +432,16 @@
   .schack ul { margin:6px 0 8px; padding-left:18px; } .schack button { width:100%; margin:0; }
   .fuq { margin-top:10px; font-size:14px; } .fuq .chips { margin-top:4px; } .fuq .req { color:var(--red); font-size:12px; font-weight:700; }
   .sftag { background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:0 4px; border-radius:3px; }
+  .rahatt { border:2px solid #111; padding:8px 10px; margin:8px 0; font-size:14px; } .rahatt .meta { margin-top:4px; }
+  .rahkey { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin:8px 0; } .rahkey i { display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:-2px; border:1px solid rgba(0,0,0,.2); }
+  .rahwrap { overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #ddd; }
+  table.rah { border-collapse:collapse; font-size:11px; } table.rah th, table.rah td { border:1px solid #e3e3e3; min-width:30px; height:30px; text-align:center; padding:0 2px; }
+  table.rah thead th { background:#f5f5f5; font-weight:600; line-height:1.1; } table.rah th.td { background:#111; color:#fff; }
+  table.rah th.bk { position:sticky; left:0; background:#fff; text-align:left; min-width:96px; padding:2px 6px; z-index:1; font-weight:700; white-space:nowrap; cursor:pointer; }
+  table.rah th.bk small { display:block; font-weight:400; color:var(--grey); } table.rah th.bk i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+  table.rah td { cursor:pointer; font-weight:700; overflow:hidden; max-width:30px; }
+  .rahdet { border:2px solid #111; padding:8px 10px; margin-top:10px; font-size:14px; } .rahdet .row { display:flex; gap:6px; } .rahdet .row button { margin:0; width:auto; flex:1 1 auto; }
+  .rahsw { display:inline-block; width:12px; height:12px; margin-right:6px; vertical-align:-1px; }
   .fdtag { color:var(--grey); font-size:11px; font-weight:600; border:1px solid currentColor; padding:0 4px; border-radius:3px; } .fdtag.tour { color:var(--red); }
   .planbtn { margin:0 0 0 6px; padding:3px 10px; font-size:12px; width:auto; display:inline-block; }
   .wqplan { margin-top:8px; padding:8px 10px; border:2px solid var(--ink, #111); background:#fff; cursor:default; }
@@ -574,6 +584,10 @@
       <button class="tile" onclick="go('rentals')" id="sc-rentals">
         <div class="big">Rentals out &amp; returns <span id="sc-rentals-n" style="font-size:14px"></span></div>
         <div class="sub">Who has which bike, due back, overdue &mdash; check bikes back in</div>
+      </button>
+      <button class="tile" onclick="openRentAhead_()" id="sc-ahead">
+        <div class="big">Next 2 weeks</div>
+        <div class="sub">Bookings from the Bike Rentals sheet &mdash; handovers, returns, what needs sorting</div>
       </button>
       <button class="tile" onclick="openFleet_('iRide')" id="sc-ifleet">
         <div class="big">iRide fleet</div>
@@ -743,6 +757,12 @@
     </div>
   </section>
 
+  <section id="view-rahead" class="hidden">
+    <button class="back" onclick="go('home')">&#8249; Back</button>
+    <h2>Next 2 weeks &mdash; iRide bookings</h2>
+    <p class="note" id="rah-upd"></p>
+    <div id="rah-body"></div>
+  </section>
   <section id="view-rentals" class="hidden">
     <button class="back" onclick="go('home')">&#8249; Back</button>
     <h2>Rentals out &amp; returns</h2>
@@ -1394,7 +1414,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwxzOBYlmwKfbkpKP9s9ibfeR0ichnpnNFg6-mIMRx13qKN87zi6qt7zGfYYX-c1wbJ/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbykIIz6V4BXlMJGAunjcVMsr7PNK4_Q_kw6SQfbTeNFpU1bFRePqCih442UDFijTs0x/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1407,7 +1427,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.21';
+var UI_VERSION = 'v2.23';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1524,7 +1544,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -3145,7 +3165,7 @@ function wpUnplan_(aid) {
 /* ===================== v2.4: tile colours, icons and live badges =====================
    Edge colour = kind of tile: green = your daily jobs, amber = problems, grey = look things up. Badges show what's still to do. */
 var TILE_IC = {"bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11M6 17l4-8h7M10 9 8 5H6\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17v.5\"/>", "pin": "<path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "clip": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 13l2 2 4-4\"/>", "move": "<path d=\"M4 8h14l-3-3M20 16H6l3 3\"/>", "tools": "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.7-.4-.4-2.7z\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>", "box": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6.2\"/>", "shield": "<path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M15 8l2 2\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "doc": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>"};
-var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
+var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ahead": ["look", "chart"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
 function decorateTiles_() {
   Object.keys(TILE_KIND).forEach(function(id){
     var t = document.getElementById(id);
@@ -3816,6 +3836,80 @@ function foundTag_(f) {
   var t = f && FOUND_TAG[f.found]; if (!t) return '';
   return ' <span class="fdtag' + (f.found === 'During tour' ? ' tour' : '') + '">' + t + '</span>';
 }
+/* ===================== v2.23: iRide next 2 weeks (from the Bike Rentals sheet) ===================== */
+var RAH = { r: null, busy: false, pick: null };
+var RAH_KIND = { notready: ['Booked but not ready', 'var(--red)'], notout: ['Not rented out in the app', 'var(--red)'], nobook: ['Out but not booked', '#8A6510'],
+                 handover: ['Handover', '#1B7A2D'], 'return': ['Return', '#1D5FBF'], chase: ['Chase', '#8A6510'], ooo: ['Check', '#6B6B6B'] };
+function openRentAhead_() { unlockIride_(function(){ show('view-rahead'); rahLoad_(false); }); }
+function rahLoad_(fresh) {
+  RAH.busy = true; rahPaint_();
+  RAHEAD_CALL({ fresh: !!fresh }, function(r){
+    RAH.busy = false;
+    if (irideDenied_(r)) return;
+    if (r && r.ok) { RAH.r = r; RAH.pick = null; }
+    else toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true);
+    rahPaint_();
+  }, function(){ RAH.busy = false; rahPaint_(); toast('No signal \u2014 try again', true); });
+}
+function rahCol_(st) { var k = (RAH.r && RAH.r.key || []).filter(function(x){ return x[0] === st; })[0]; return k ? k[2] : (st ? '#BBBBBB' : ''); }
+function rahLbl_(st) { var k = (RAH.r && RAH.r.key || []).filter(function(x){ return x[0] === st; })[0]; return k ? k[1] : (st === 'other' ? 'Other colour' : 'Free'); }
+function rahTxtCol_(hex) { var h = String(hex || '').replace('#', ''); if (h.length !== 6) return '#111';
+  var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (r * 0.3 + g * 0.59 + b * 0.11) < 140 ? '#fff' : '#111'; }
+function rahDay_(d) { var x = d.split('-'), dt = new Date(+x[0], +x[1] - 1, +x[2]); return ['S', 'M', 'T', 'W', 'T', 'F', 'S'][dt.getDay()] + '<br>' + (+x[2]); }
+function rahPaint_() {
+  var el = document.getElementById('rah-body'); if (!el) return;
+  var r = RAH.r;
+  document.getElementById('rah-upd').innerHTML = RAH.busy ? 'Loading the Bike Rentals sheet\u2026' :
+    r ? 'From the Bike Rentals sheet \u00b7 read ' + fmtWhen_(r.updated) + ' \u00b7 <a href="#" onclick="rahLoad_(true);return false">refresh</a>' : '';
+  if (!r) { el.innerHTML = ''; return; }
+  var h = '';
+  if (r.attention.length) {
+    h += '<div class="rahatt"><b>Needs attention (' + r.attention.length + ')</b>' + r.attention.map(function(a){
+      var k = RAH_KIND[a.kind] || ['', '#111'];
+      return '<div class="meta"><span style="color:' + k[1] + ';font-weight:700">' + k[0] + '</span> \u00b7 <b>' + escH_(a.aid) + '</b> \u2014 ' + escH_(a.text) + '</div>'; }).join('') + '</div>';
+  } else h += '<p class="note">Nothing needs attention in the next two weeks.</p>';
+  h += '<div class="rahkey">' + r.key.filter(function(k){ return k[0] !== 'ooo' || r.bikes.some(function(b){ return b.days.indexOf('ooo') !== -1; }); }).map(function(k){
+    return '<span><i style="background:' + k[2] + '"></i>' + escH_(k[1]) + '</span>'; }).join('') + '</div>';
+  h += '<div class="rahwrap"><table class="rah"><thead><tr><th class="bk">Bike</th>' + r.days.map(function(d){
+    return '<th' + (d === r.today ? ' class="td"' : '') + '>' + rahDay_(d) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    r.bikes.map(function(b, bi){
+      var dot = b.app ? (b.app.status === 'Available' && !b.app.faults ? '#1B7A2D' : b.app.status === 'On tour' ? '#1D5FBF' : 'var(--red)') : '#BBBBBB';
+      return '<tr><th class="bk" onclick="rahPick_(' + bi + ',-1)"><i style="background:' + dot + '"></i>' + escH_(b.label) + '<small>' + escH_(b.size) + '</small></th>' +
+        b.days.map(function(st, di){
+          var seg = rahSeg_(b, r.days[di]), first = seg && (seg.from === r.days[di] || di === 0), bg = rahCol_(st);
+          var txt = first && st ? (seg.name ? escH_(seg.name.split(/\s+/)[0].slice(0, 4)) : '\u25cf') : '';
+          var on = RAH.pick && RAH.pick[0] === bi && RAH.pick[1] === di;
+          return '<td onclick="rahPick_(' + bi + ',' + di + ')" style="' + (bg ? 'background:' + bg + ';color:' + rahTxtCol_(bg) + ';' : '') + (on ? 'outline:3px solid #111;outline-offset:-3px;' : '') + '">' + txt + '</td>';
+        }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+  h += '<div id="rah-det"></div>';
+  var u = r.unmatched || {};
+  if ((u.rentalsOnly || []).length || (u.appOnly || []).length)
+    h += '<p class="note" style="margin-top:12px"><b>Not matched:</b> ' +
+      ((u.rentalsOnly || []).length ? 'only in Bike Rentals \u2014 ' + u.rentalsOnly.map(function(x){ return escH_((x.no ? 'No. ' + x.no + ' ' : '') + x.model + ' ' + x.size); }).join(', ') + '. ' : '') +
+      ((u.appOnly || []).length ? 'Only in the app \u2014 ' + u.appOnly.map(escH_).join(', ') + '.' : '') + ' Bikes match on the number (No. 14 = iRide 14L).</p>';
+  if (!r.names) h += '<p class="note">Renters\u2019 names are hidden \u2014 unlock with the iRide PIN to see them.</p>';
+  el.innerHTML = h;
+  rahDet_();
+}
+function rahSeg_(b, d) { var s = null; (b.segs || []).some(function(g){ if (g.from <= d && g.to >= d) { s = g; return true; } }); return s; }
+function rahPick_(bi, di) { RAH.pick = [bi, di]; rahPaint_(); var e = document.getElementById('rah-det'); if (e) e.scrollIntoView({ block: 'nearest' }); }
+function rahDet_() {
+  var el = document.getElementById('rah-det'), r = RAH.r; if (!el || !r || !RAH.pick) return;
+  var b = r.bikes[RAH.pick[0]]; if (!b) return;
+  var d = RAH.pick[1] >= 0 ? r.days[RAH.pick[1]] : null, seg = d ? rahSeg_(b, d) : null, a = b.app;
+  var h = '<div class="rahdet"><b>' + escH_(b.label) + '</b> \u00b7 ' + escH_([b.model, b.size].filter(Boolean).join(' ')) +
+    '<div class="meta">' + escH_([b.frame, b.spec, b.gear ? 'gears ' + b.gear : '', b.year ? b.year + ' model' : '', b.rate].filter(Boolean).join(' \u00b7 ')) + '</div>' +
+    '<div class="meta">In the app: ' + (a ? escH_(STATUS_LABELS[a.status] || a.status) + (a.faults ? ' \u00b7 <span style="color:var(--red)">' + a.faults + ' open problem' + (a.faults === 1 ? '' : 's') + '</span>' : '') +
+      (a.rental ? ' \u00b7 out' + (a.rental.client ? ' to ' + escH_(a.rental.client) : '') + ', due ' + niceDay_(a.rental.due) : '') : 'not matched to an app bike') + '</div>';
+  if (seg) h += '<div class="meta" style="margin-top:6px"><span class="rahsw" style="background:' + rahCol_(seg.st) + '"></span><b>' + escH_(rahLbl_(seg.st)) + '</b>' +
+    (seg.name ? ' \u2014 ' + escH_(seg.name) : '') + ' \u00b7 ' + niceDay_(seg.from) + (seg.to !== seg.from ? ' \u2013 ' + niceDay_(seg.to) : '') + '</div>';
+  else if (d) h += '<div class="meta" style="margin-top:6px">Free on ' + niceDay_(d) + '</div>';
+  var acts = '';
+  if (a && !a.rental && seg && seg.from <= r.today && seg.to >= r.today && /agent|unpaid|paid|basfrc|web/.test(seg.st)) acts += '<button class="primary" onclick="openRent_()">Rental out</button>';
+  if (a && a.rental) acts += '<button class="quiet" onclick="go(\'rent-ret\')">Bike returned</button>';
+  el.innerHTML = h + (acts ? '<div class="row" style="margin-top:8px">' + acts + '</div>' : '') + '</div>';
+}
 var SHIFT = { st: null, site: '', ans: {}, busy: false };
 function shiftKind_() { return role === 'workshop' ? 'workshop' : 'guide'; }
 function shiftOn_() { return !!user && role !== 'admin' && !(DB.people || []).some(function(p){ return p.name === user && p.office; }); }   // v2.17: Office people (People column F) never start / end a day
@@ -4442,7 +4536,7 @@ function paintProgress_(html) {
 }
 var AREA_TILES = {
   guide: ['tile-tour', 'tile-media', 'tile-gdash', 'tile-gflist', 'tile-ecode', 'tile-fc', 'tile-stock', 'tile-move'],
-  rent: ['sc-rent', 'sc-return', 'sc-rentals', 'sc-ifleet'],
+  rent: ['sc-rent', 'sc-return', 'sc-rentals', 'sc-ahead', 'sc-ifleet'],
   ws: ['tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
   office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-sched', 'of-setup', 'tile-assign']
 };
@@ -5723,6 +5817,7 @@ function activeBikes_() { return DB.bikes.filter(function(b){ return b.active !=
 var ACCESSORY_CATS = ['Buggy', 'Baby seat', 'Trailer'];
 function bucketCat_(b) {
   if (ACCESSORY_CATS.indexOf(b.category) !== -1) return 'Accessories';
+  if (/^gt$/i.test(String(b.category || '').trim())) return 'MTB';   // v2.22: GTs are MTBs, just a separate model
   return b.category || 'Uncategorised';
 }
 function bucketSize_(b) {
@@ -5745,7 +5840,7 @@ function sizeOrder_(s) {
 
 /* ---- Brand & bike-type split (B52): BNW vs iRide ---- */
 var BRAND_GROUPS = [
-  ['BNW',   ['MTB', 'E-Bike', 'Kids', 'Hybrid', 'Cruiser', 'Accessories', 'GT']],
+  ['BNW',   ['MTB', 'E-Bike', 'Kids', 'Hybrid', 'Cruiser', 'Accessories']],
   ['iRide', ['iRide', 'Road', 'Gravel']]
 ];
 function catLabel_(c) { return c === 'iRide' ? 'Road' : c; }
@@ -6298,6 +6393,7 @@ function loadExtras_() { apiExtras(mergeExtras_, function(){}); }
 
 function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, err); }
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
+function RAHEAD_CALL(p, ok, err) { apiPost({ action: 'rentahead', pin: pin, ipin: ipin, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function IAUTH_CALL(p, ok, err) { apiPost({ action: 'iauth', ipin: p, pin: pin }, ok, err); }
 function SETIPIN_CALL(p, ok, err) { apiPost({ action: 'setipin', newPin: p, pin: pin, user: user }, ok, err); }
 function SHIFT_CALL(a, p, ok, err) { var q = { action: a, user: user, pin: pin }; Object.keys(p).forEach(function(k){ q[k] = p[k]; }); apiPost(q, ok, err); }
