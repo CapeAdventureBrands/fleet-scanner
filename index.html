@@ -432,6 +432,8 @@
   .schack ul { margin:6px 0 8px; padding-left:18px; } .schack button { width:100%; margin:0; }
   .fuq { margin-top:10px; font-size:14px; } .fuq .chips { margin-top:4px; } .fuq .req { color:var(--red); font-size:12px; font-weight:700; }
   .sftag { background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:0 4px; border-radius:3px; }
+  .spin { display:inline-block; width:11px; height:11px; border:2px solid #ccc; border-top-color:#111; border-radius:50%; animation:spn .8s linear infinite; vertical-align:-1px; margin-right:4px; }
+  @keyframes spn { to { transform:rotate(360deg); } }
   .rahatt { border:2px solid #111; padding:8px 10px; margin:8px 0; font-size:14px; } .rahatt .meta { margin-top:4px; }
   .rahkey { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; margin:8px 0; } .rahkey i { display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:-2px; border:1px solid rgba(0,0,0,.2); }
   .rahwrap { overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #ddd; }
@@ -1414,7 +1416,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbykIIz6V4BXlMJGAunjcVMsr7PNK4_Q_kw6SQfbTeNFpU1bFRePqCih442UDFijTs0x/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyBazY5pXLCkvL24PkHQ8iR4S104pkk5RDlxS-c4RAZXUsf1FKICn4NO13S-YZ3Oc1m/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1427,7 +1429,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.23';
+var UI_VERSION = 'v2.24';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -3840,16 +3842,34 @@ function foundTag_(f) {
 var RAH = { r: null, busy: false, pick: null };
 var RAH_KIND = { notready: ['Booked but not ready', 'var(--red)'], notout: ['Not rented out in the app', 'var(--red)'], nobook: ['Out but not booked', '#8A6510'],
                  handover: ['Handover', '#1B7A2D'], 'return': ['Return', '#1D5FBF'], chase: ['Chase', '#8A6510'], ooo: ['Check', '#6B6B6B'] };
-function openRentAhead_() { unlockIride_(function(){ show('view-rahead'); rahLoad_(false); }); }
-function rahLoad_(fresh) {
-  RAH.busy = true; rahPaint_();
+function openRentAhead_() { unlockIride_(function(){
+  show('view-rahead');
+  if (RAH.busy) { rahPaint_(); return; }                                   // v2.24: already loading (started when Rentals opened)
+  if (RAH.r && RAH.at && Date.now() - RAH.at < 6e5) { rahPaint_(); return; }   // read in the last 10 minutes: show it straight away
+  rahLoad_(false);
+}); }
+/** v2.24: start reading quietly when the Rentals screen opens, so Next 2 weeks is ready when tapped. */
+function rahPre_() { if (!RAH.busy && !(RAH.r && RAH.at && Date.now() - RAH.at < 6e5)) rahLoad_(false, true); }
+function rahLoad_(fresh, quiet) {
+  RAH.busy = true; RAH.err = ''; RAH.t0 = Date.now(); rahPaint_();
   RAHEAD_CALL({ fresh: !!fresh }, function(r){
     RAH.busy = false;
     if (irideDenied_(r)) return;
-    if (r && r.ok) { RAH.r = r; RAH.pick = null; }
-    else toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true);
+    if (r && r.ok) { RAH.r = r; RAH.pick = null; RAH.at = Date.now(); }
+    else { RAH.err = (r && r.error) || 'The server is running old code \u2014 Apps Script: Deploy \u2192 Manage deployments \u2192 New version.'; if (!quiet) toast('Next 2 weeks didn\u2019t load', true); }
     rahPaint_();
-  }, function(){ RAH.busy = false; rahPaint_(); toast('No signal \u2014 try again', true); });
+  }, function(e){
+    RAH.busy = false;
+    RAH.err = 'Couldn\u2019t reach the app server' + (e && e.message ? ' (' + String(e.message).slice(0, 80) + ')' : '') + '. Check signal and try again. If it keeps failing, the app may need re-authorising in Apps Script.';
+    rahPaint_(); if (!quiet) toast('Next 2 weeks didn\u2019t load', true);
+  });
+}
+function rahTick_() {
+  clearTimeout(RAH.tick);
+  RAH.tick = setTimeout(function(){
+    var el = document.getElementById('rah-secs'); if (!el || !RAH.busy) return;
+    el.textContent = Math.round((Date.now() - RAH.t0) / 1000) + 's'; rahTick_();
+  }, 1000);
 }
 function rahCol_(st) { var k = (RAH.r && RAH.r.key || []).filter(function(x){ return x[0] === st; })[0]; return k ? k[2] : (st ? '#BBBBBB' : ''); }
 function rahLbl_(st) { var k = (RAH.r && RAH.r.key || []).filter(function(x){ return x[0] === st; })[0]; return k ? k[1] : (st === 'other' ? 'Other colour' : 'Free'); }
@@ -3859,10 +3879,13 @@ function rahDay_(d) { var x = d.split('-'), dt = new Date(+x[0], +x[1] - 1, +x[2
 function rahPaint_() {
   var el = document.getElementById('rah-body'); if (!el) return;
   var r = RAH.r;
-  document.getElementById('rah-upd').innerHTML = RAH.busy ? 'Loading the Bike Rentals sheet\u2026' :
+  document.getElementById('rah-upd').innerHTML = RAH.busy ? '<span class="spin"></span> Reading the Bike Rentals sheet\u2026 <span id="rah-secs"></span>' :
     r ? 'From the Bike Rentals sheet \u00b7 read ' + fmtWhen_(r.updated) + ' \u00b7 <a href="#" onclick="rahLoad_(true);return false">refresh</a>' : '';
-  if (!r) { el.innerHTML = ''; return; }
-  var h = '';
+  if (RAH.busy) rahTick_();
+  var eb = RAH.err && !RAH.busy ? '<div class="rahatt" style="border-color:var(--red)"><b style="color:var(--red)">Didn\u2019t load</b><div class="meta">' + escH_(RAH.err) +
+    '</div><div class="meta"><a href="#" onclick="rahLoad_(true);return false"><b>Try again</b></a></div></div>' : '';
+  if (!r) { el.innerHTML = eb || (RAH.busy ? '<p class="note">The first read can take 10\u201320 seconds.</p>' : ''); return; }
+  var h = eb;
   if (r.attention.length) {
     h += '<div class="rahatt"><b>Needs attention (' + r.attention.length + ')</b>' + r.attention.map(function(a){
       var k = RAH_KIND[a.kind] || ['', '#111'];
@@ -4521,7 +4544,7 @@ function openArea_(a) {
   saveLast_(brand, a);
   if (a === 'veh') { go('veh'); return; }
   if (a === 'guide' && brand === 'iride') a = 'rent';
-  if (a === 'rent') { unlockIride_(function(){ go('hub-rent'); }); return; }
+  if (a === 'rent') { unlockIride_(function(){ go('hub-rent'); try { rahPre_(); } catch(e) {} }); return; }
   if (a === 'ws') { requireRole('workshop', 'hub-ws'); return; }
   if (a === 'office') { requireRole('admin', 'hub-office'); return; }
   if (a === 'guide') mdTileSub_();
@@ -4541,6 +4564,13 @@ var AREA_TILES = {
   office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-sched', 'of-setup', 'tile-assign']
 };
 var BNW_ONLY = { 'mg-fc': 1, 'of-sched': 1 }, IRIDE_ONLY = { 'of-rentals': 1 };
+/* v2.24: interns get scan / report / note, Tour bikes, Tour photos, Faults & notes, E-bike help - nothing else */
+var INTERN_HIDE = { 'tile-gdash': 1, 'tile-fc': 1, 'tile-stock': 1, 'tile-move': 1 };
+var INTERN_NO = { gd: 1, fc: 1, stock: 1, mv: 1, veh: 1, 'hub-ws': 1, 'hub-office': 1, 'hub-rent': 1 };
+function isIntern_() {
+  if (roleRank_(role) >= 1) return false;
+  return (DB.people || []).some(function(p){ return p.name === user && p.intern; });
+}
 function paintHome_() {
   paintRoles_();
   var show_ = function(id, on){ var el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
@@ -4554,7 +4584,7 @@ function paintHome_() {
   var bname = brand === 'iride' ? 'iRide' : 'Bikes \u2019n Wines';
   if (hub) {
     (AREA_TILES[hub] || []).forEach(function(id){
-      show_(id, !(brand === 'iride' && BNW_ONLY[id]) && !(brand !== 'iride' && IRIDE_ONLY[id]));
+      show_(id, !(brand === 'iride' && BNW_ONLY[id]) && !(brand !== 'iride' && IRIDE_ONLY[id]) && !(INTERN_HIDE[id] && isIntern_()));
     });
     var hb = document.getElementById('hubbrand-' + hub);
     if (hb) hb.textContent = bname;
@@ -4567,6 +4597,8 @@ function paintHome_() {
     return;
   }
   document.getElementById('home-title').textContent = bname;
+  var itn = isIntern_();
+  ['ar-ws', 'ar-office', 'ar-veh'].forEach(function(id){ show_(id, !itn); });
   document.getElementById('ar-guide-n').innerHTML = brand === 'iride' ? 'Rentals' : 'Guide';
   document.getElementById('ar-guide-s').innerHTML = brand === 'iride' ? 'Rent a bike out (checklist + contract) &middot; rentals out &amp; returns &middot; iRide fleet'
     : 'Tour bikes out &amp; in &middot; where are the bikes &middot; forecast &middot; snacks &amp; water';
@@ -4888,6 +4920,7 @@ function boot() {
 }
 
 function go(view) {
+  if (INTERN_NO[view] && isIntern_()) { toast('That\u2019s not on the intern screen \u2014 ask a guide', true); return; }
   stopScanner();
   document.getElementById('whoami').innerHTML = user
     ? 'Scanning as <b>' + user + '</b> \u00b7 <a href="#" onclick="switchUser();return false">not you?</a>' : '';
