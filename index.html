@@ -432,6 +432,8 @@
   .schack ul { margin:6px 0 8px; padding-left:18px; } .schack button { width:100%; margin:0; }
   .fuq { margin-top:10px; font-size:14px; } .fuq .chips { margin-top:4px; } .fuq .req { color:var(--red); font-size:12px; font-weight:700; }
   .sftag { background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:0 4px; border-radius:3px; }
+  .rahspan { display:flex; gap:6px; margin-top:6px; } .rahspan a { border:2px solid #111; padding:3px 10px; color:#111; text-decoration:none; font-weight:600; font-size:13px; }
+  .rahspan a.on { background:#111; color:#fff; }
   .latebox { border:2px solid var(--red); padding:8px 10px; margin:8px 0; font-size:14px; } .latebox > b { color:var(--red); display:block; }
   .latebox .li { margin-top:5px; } .latebox .li a { color:#111; font-weight:600; } .latebox .li a.ok { color:var(--red); font-weight:700; margin-left:4px; }
   .gtag { display:inline-block; font-size:9px; line-height:11px; background:#111; color:#fff; border-radius:3px; padding:0 2px; margin-left:1px; vertical-align:top; }
@@ -593,7 +595,7 @@
       </button>
       <button class="tile" onclick="openRentAhead_()" id="sc-ahead">
         <div class="big">Next 2 weeks</div>
-        <div class="sub">Bookings from the Bike Rentals sheet &mdash; handovers, returns, what needs sorting</div>
+        <div class="sub">Bookings from the Bike Rentals sheet &mdash; handovers, returns, what needs sorting (up to 8 weeks ahead)</div>
       </button>
       <button class="tile" onclick="openFleet_('iRide')" id="sc-ifleet">
         <div class="big">iRide fleet</div>
@@ -765,7 +767,7 @@
 
   <section id="view-rahead" class="hidden">
     <button class="back" onclick="go('home')">&#8249; Back</button>
-    <h2>Next 2 weeks &mdash; iRide bookings</h2>
+    <h2>iRide bookings &mdash; next <span id="rah-wk">2</span> weeks</h2>
     <p class="note" id="rah-upd"></p>
     <div id="rah-body"></div>
   </section>
@@ -1420,7 +1422,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxOYPo3opgj0aukUiSCAD7pV5V_NCARyTi2jfS7mAoIpLtAUzlKQnjybFv7FPYzQVdo/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbw0mxgpOXt7ZtxvlawdiLiMcNBMvTUacY1nZvQ7INXZkI2L-1tR8usmc0clGwTP6Otd/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1433,7 +1435,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.25';
+var UI_VERSION = 'v2.26';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -3850,14 +3852,14 @@ var RAH_KIND = { overdue: ['Overdue', 'var(--red)'], noguide: ['No guide', '#8A6
 function openRentAhead_() { unlockIride_(function(){
   show('view-rahead');
   if (RAH.busy) { rahPaint_(); return; }                                   // v2.24: already loading (started when Rentals opened)
-  if (RAH.r && RAH.at && Date.now() - RAH.at < 6e5) { rahPaint_(); return; }   // read in the last 10 minutes: show it straight away
+  if (RAH.r && RAH.at && Date.now() - RAH.at < 6e5 && RAH.r.days.length === (RAH.span || 14)) { rahPaint_(); return; }   // read in the last 10 minutes: show it straight away
   rahLoad_(false);
 }); }
 /** v2.24: start reading quietly when the Rentals screen opens, so Next 2 weeks is ready when tapped. */
 function rahPre_() { if (!RAH.busy && !(RAH.r && RAH.at && Date.now() - RAH.at < 6e5)) rahLoad_(false, true); }
 function rahLoad_(fresh, quiet) {
   RAH.busy = true; RAH.err = ''; RAH.t0 = Date.now(); rahPaint_();
-  RAHEAD_CALL({ fresh: !!fresh }, function(r){
+  RAHEAD_CALL({ fresh: !!fresh, span: RAH.span || 14 }, function(r){
     RAH.busy = false;
     if (irideDenied_(r)) return;
     if (r && r.ok) { RAH.r = r; RAH.pick = null; RAH.at = Date.now(); }
@@ -3869,6 +3871,7 @@ function rahLoad_(fresh, quiet) {
     rahPaint_(); if (!quiet) toast('Next 2 weeks didn\u2019t load', true);
   });
 }
+function rahSpan_(n) { if (RAH.busy) return; RAH.span = n; RAH.pick = null; rahLoad_(false); }
 function rahTick_() {
   clearTimeout(RAH.tick);
   RAH.tick = setTimeout(function(){
@@ -3886,6 +3889,9 @@ function rahPaint_() {
   var r = RAH.r;
   document.getElementById('rah-upd').innerHTML = RAH.busy ? '<span class="spin"></span> Reading the Bike Rentals sheet\u2026 <span id="rah-secs"></span>' :
     r ? 'From the Bike Rentals sheet \u00b7 read ' + fmtWhen_(r.updated) + ' \u00b7 <a href="#" onclick="rahLoad_(true);return false">refresh</a>' : '';
+  var wk = document.getElementById('rah-wk'); if (wk) wk.textContent = String(Math.round((RAH.span || 14) / 7));
+  document.getElementById('rah-upd').innerHTML += '<div class="rahspan">' + [14, 28, 56].map(function(n){
+    return '<a href="#" class="' + (n === (RAH.span || 14) ? 'on' : '') + '" onclick="rahSpan_(' + n + ');return false">' + (n / 7) + ' weeks</a>'; }).join('') + '</div>';
   if (RAH.busy) rahTick_();
   var eb = RAH.err && !RAH.busy ? '<div class="rahatt" style="border-color:var(--red)"><b style="color:var(--red)">Didn\u2019t load</b><div class="meta">' + escH_(RAH.err) +
     '</div><div class="meta"><a href="#" onclick="rahLoad_(true);return false"><b>Try again</b></a></div></div>' : '';
@@ -6495,7 +6501,7 @@ function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, er
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function RNUDGE_CALL(ok, err) { apiPost({ action: 'rentnudge', pin: pin, ipin: ipin }, ok, err); }
 function REXT_CALL(p, ok, err) { apiPost({ action: 'rentextend', row: p.row, due: p.due, user: user, pin: pin, ipin: ipin }, ok, err); }
-function RAHEAD_CALL(p, ok, err) { apiPost({ action: 'rentahead', pin: pin, ipin: ipin, fresh: p.fresh ? 'true' : '' }, ok, err); }
+function RAHEAD_CALL(p, ok, err) { apiPost({ action: 'rentahead', pin: pin, ipin: ipin, fresh: p.fresh ? 'true' : '', span: p.span || 14 }, ok, err); }
 function IAUTH_CALL(p, ok, err) { apiPost({ action: 'iauth', ipin: p, pin: pin }, ok, err); }
 function SETIPIN_CALL(p, ok, err) { apiPost({ action: 'setipin', newPin: p, pin: pin, user: user }, ok, err); }
 function SHIFT_CALL(a, p, ok, err) { var q = { action: a, user: user, pin: pin }; Object.keys(p).forEach(function(k){ q[k] = p[k]; }); apiPost(q, ok, err); }
