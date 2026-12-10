@@ -1422,7 +1422,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbw0mxgpOXt7ZtxvlawdiLiMcNBMvTUacY1nZvQ7INXZkI2L-1tR8usmc0clGwTP6Otd/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyjvRPWlcMqz61h4Kj2h19xjutdw8pIPGRNbiS4VXFBQKttH_MOEWvsBhMRwZA4tkD5/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1435,7 +1435,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.26';
+var UI_VERSION = 'v2.27';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -5359,7 +5359,8 @@ function renderWq_() {
         ragDot_(p, isAdmin ? 'cycleBikePrio_(\'' + jsq_(b.assetId) + '\')' : '') +
         '<div onclick="wqOpen_(\'' + jsq_(code) + '\')" style="cursor:pointer"><b>' + b.assetId + '</b> \u00b7 ' +
         KIND[it.k][1] + auto + '<div class="meta">' + (b.location || '?') + (t ? ' \u00b7 ' + ((Date.now() - tms_(b.statusChanged)) > 7 * 864e5 && it.k !== 'fault' ? '<b style="color:var(--red)">' + t + ' \u2014 stuck?</b>' : t) : '') + '</div>' + pendTag_(b) + problemTag_(b) +
-        extra + wqFaults_(b.assetId) + planLine_(b) + headsLine_(b.assetId) + clockLine_(b.assetId) + '</div></div>';
+        extra + wqFaults_(b.assetId) + planLine_(b) + headsLine_(b.assetId) + clockLine_(b.assetId) +
+        (it.k === 'planned' && roleRank_(role) >= 1 ? '<div class="meta"><a href="#" onclick="event.stopPropagation();wqUnplan_(\'' + jsq_(b.assetId) + '\');return false">Not needed \u2014 take off the list</a></div>' : '') + '</div></div>';
     });
   });
   if (!items.length) h += '<p class="note">Nothing needs attention \u2014 clean bench.</p>';
@@ -5367,6 +5368,15 @@ function renderWq_() {
   var qb = document.getElementById('wq-done');
   if (qb) qb.style.display = items.length ? '' : 'none';
   wqChanged_();
+}
+/* v2.27: take a bike off the "Planned - to collect" list by hand */
+function wqUnplan_(aid) {
+  WS_CALL('wsunplan', { aid: aid }, function(r){
+    if (r && r.denied) { toast('Workshop PIN needed', true); return; }
+    DB.planned = (DB.planned || []).filter(function(a){ return a !== aid; });
+    try { localStorage.setItem('cab_db', JSON.stringify(DB)); } catch(e) {}
+    toast(aid + ' taken off the plan'); renderWq_();
+  }, function(){ toast('No signal \u2014 try again', true); });
 }
 /* ---- Tick bikes as sorted (B28) ---- */
 /* ---- RAG priority (B30) ---- */
@@ -6448,6 +6458,7 @@ function saveJob() {
     if (r.denied) { toast('Workshop PIN needed \u2014 unlock on the home screen', true); jobSaveState(); return; }
     if (r.notFound) { toast('Bike not found \u2014 rescan', true); return; }
     current.bike.status = job.outcome;
+    DB.planned = (DB.planned || []).filter(function(a){ return a !== r.assetId; });   // v2.27: a job card closes the plan line
     if (isService) current.bike.lastService = new Date().toISOString();
     if (r.clocked) DB.timers = (DB.timers || []).filter(function(x){ return !(x.assetId === r.assetId && x.tech === user); });
     jobStock.forEach(function(u){ var it = invItem_(u.item); if (it) it.qty -= u.qty; });
