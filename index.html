@@ -260,6 +260,11 @@
   .fcready.ok { background:#E8F4EC; border-left-color:#1B7A3D; }
   .fcready div { margin-top:4px; }
   table.fcsz { border-collapse:collapse; margin-top:6px; font-size:13px; }
+  .fcbk { margin-top:8px; } .fcbk summary { cursor:pointer; font-weight:700; font-size:14px; padding:6px 0; }
+  .fcb { padding:7px 0; border-top:1px solid var(--line); cursor:pointer; font-size:14px; }
+  .fcb .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:1px; }
+  .fcb .sz { color:var(--grey); font-size:12px; margin-left:4px; } .fcb .st { color:var(--grey); font-size:12px; }
+  .fcb .is { font-size:12px; margin-top:2px; } .fcb .ok { color:#1B7A2D; } .fcb .bad { color:var(--red); font-weight:700; } .fcb .warn { color:#8A6510; font-weight:700; }
   table.fcsz td, table.fcsz th { border:1px solid var(--line); padding:4px 8px; text-align:center; }
   .fcadj { display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .fcadj button { width:36px; height:36px; margin:0; padding:0; font-size:18px; }
@@ -389,6 +394,7 @@
   .wsp { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--line); }
   .wsp input { width:22px; height:22px; margin:2px 0 0; flex:none; }
   .wsp .t { flex:1; } .wsp .t b { font-size:15px; } .wsp .t .w { font-size:13px; color:#333; margin-top:2px; }
+  .wsp .t .dx { font-size:12px; margin-top:3px; line-height:1.4; } .wsp .dx .f { color:var(--red); } .wsp .dx .n { color:#8A6510; } .wsp .dx .r { color:#555; } .wsp .t .dx b { font-size:12px; }
   .wsp .sc { font-size:11px; font-weight:700; color:#fff; background:#D2141B; border-radius:10px; padding:2px 7px; flex:none; }
   .wsp .sc.mid { background:#B87A0E; } .wsp .sc.low { background:#8A8A8A; }
   .wsp .keep { font-size:12px; color:#B87A0E; margin-top:2px; } .wsp .pl { font-size:12px; color:#1D5FBF; font-weight:700; }
@@ -1422,7 +1428,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyjvRPWlcMqz61h4Kj2h19xjutdw8pIPGRNbiS4VXFBQKttH_MOEWvsBhMRwZA4tkD5/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycby6U1CXvZ1iEGqwHAyNUyhFeTQIa3dCQ42qWbfDrwG9TKWwfGn2tLZfLSvKR8fAe5f2/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1435,7 +1441,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.27';
+var UI_VERSION = 'v2.29';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -3125,11 +3131,27 @@ function openWsPlan_() {
 }
 function inWpFleet_(x) { return !brand || (x.fleet || 'BnW') === brandFleet_(); }
 function wpTick_(aid, on) { if (on) wp.sel[aid] = 1; else delete wp.sel[aid]; wpPaint_(); }
+/* v2.29: quick view of what's actually wrong with the bike */
+function wpDetail_(x) {
+  var d = x.detail; if (!d) return '';
+  var h = '';
+  (d.faults || []).forEach(function(f){
+    h += '<div class="f">' + (f.safe ? '<b>SAFETY</b> ' : '\u26a0 ') + escH_(f.x) + (f.age ? ' \u00b7 open ' + f.age + ' day' + (f.age === 1 ? '' : 's') : ' \u00b7 today') + '</div>'; });
+  (d.notes || []).forEach(function(n){ h += '<div class="n">\ud83d\udcdd ' + escH_(n) + '</div>'; });
+  if ((d.recent || []).length) h += '<div class="r"><b>Last 60 days:</b> ' + d.recent.map(function(r){
+    return niceDay_(r.d).replace(/^\w+ /, '') + ' ' + (r.k === 'Job' ? '\ud83d\udd27 ' : '\u26a0 ') + escH_(r.x); }).join(' \u00b7 ') + '</div>';
+  return h ? '<div class="dx">' + h + '</div>' : '';
+}
+function wpWhy_(x) {   // the summary line without the text the detail lines below already show
+  var d = x.detail; if (!d) return x.why;
+  return x.why.filter(function(w, i){ return !(x.off && i === 1 && (d.faults || []).length) && !(/^note: /.test(w) && (d.notes || []).length); })
+    .map(function(w){ return /^\d+ open fault/.test(w) ? w.replace(/ \(.*$/, '') : w; });
+}
 function wpRow_(x, tick) {
   var cls = x.score >= 40 ? '' : x.score >= 20 ? ' mid' : ' low';
   return '<div class="wsp">' + (tick ? '<input type="checkbox"' + (wp.sel[x.aid] ? ' checked' : '') + ' onchange="wpTick_(\'' + jsq_(x.aid) + '\', this.checked)">' : '') +
     '<div class="t">' + (x.safety ? '<span class="sftag">SAFETY</span> ' : '') + '<b>' + escH_(x.aid) + '</b> <span class="note">' + escH_([x.site, x.cat, x.size, x.status === 'On tour' ? 'on tour now' : ''].filter(Boolean).join(' \u00b7 ')) + '</span>' +
-    '<div class="w">' + escH_(x.why.join(' \u00b7 ')) + '</div>' + (x.keep ? '<div class="keep">Needed out there \u2014 ' + escH_(x.keep) + '</div>' : '') +
+    '<div class="w">' + escH_(wpWhy_(x).join(' \u00b7 ')) + '</div>' + wpDetail_(x) + (x.keep ? '<div class="keep">Needed out there \u2014 ' + escH_(x.keep) + '</div>' : '') +
     (x.planned ? '<div class="pl">\ud83d\udd27 Planned \u2014 waiting for collection</div>' : '') +
     (x.moving ? '<div class="pl">\ud83d\ude90 On the move list \u2014 collect by ' + niceDay_(x.moving) + '</div>' : '') + '</div><span class="sc' + cls + '">' + x.score + '</span></div>';
 }
@@ -4255,7 +4277,8 @@ function renderFcd_() {
       '<input class="n" type="number" id="fca-' + ty + '" value="' + a + '">' +
       '<button class="quiet" onclick="fcStep_(\'' + jsq_(k) + '\', 1)">+</button>' +
       '<input class="t" type="text" id="fcn-' + ty + '" placeholder="why \u2014 e.g. extra guide, VIP" value="' + escH_(c.adj ? c.adj.note : '') + '">' +
-      '<button class="primary" style="width:auto;height:36px;padding:0 12px;margin:0" onclick="fcSaveAdj_(\'' + jsq_(k) + '\')">Save</button></div></div>';
+      '<button class="primary" style="width:auto;height:36px;padding:0 12px;margin:0" onclick="fcSaveAdj_(\'' + jsq_(k) + '\')">Save</button></div>' +
+      fcBikesHtml_(site, ty, day.date) + '</div>';
   });
   var tours = (FC.tours || []).filter(function(x){ return x.date === day.date && x.site === site; });
   h += '<h2>Tours</h2>' + tours.map(function(x){
@@ -4266,6 +4289,51 @@ function renderFcd_() {
       (x.kids ? ' \u00b7 ' + x.kids + ' kids' : '') + (x.seats ? ' \u00b7 ' + x.seats + ' child seats' : '') + (x.full ? ' \u00b7 full day' : '') + '</div></div>';
   }).join('');
   document.getElementById('fcd-body').innerHTML = h;
+}
+/* v2.28: which bikes - and what's wrong with each - so you can pick what to rotate out and service */
+function fcIssues_(b) {
+  var ff = faultsFor_(b.assetId), nn = notesFor_(b.assetId), out = [], score = 0;
+  var safety = ff.filter(function(f){ return DANGER_RE.test(f.fault) || f.ride === 'No'; });
+  if (safety.length) { out.push('<span class="bad">SAFETY: ' + escH_(String(safety[0].fault).slice(0, 70)) + '</span>'); score += 100; }
+  ff.filter(function(f){ return safety.indexOf(f) === -1; }).slice(0, 2).forEach(function(f){
+    var age = openDays_(f.when); out.push('<span class="bad">\u26a0 ' + escH_(String(f.fault).slice(0, 70)) + (age ? ' \u00b7 ' + age : '') + '</span>'); score += 10; });
+  if (ff.length > 3) out.push('<span class="bad">+' + (ff.length - 3) + ' more</span>');
+  if (b.serviceDue) { out.push('<span class="warn">Service due \u00b7 ' + (b.tourDays || 0) + ' tour days</span>'); score += 5; }
+  else if (b.tourDays) out.push('<span class="st">' + b.tourDays + ' tour days since service</span>');
+  else if (!b.lastService) out.push('<span class="st">no service on record</span>');
+  if (nn.length) { out.push('<span class="st">\ud83d\udcdd ' + escH_(String(nn[0].note || '').slice(0, 60)) + (nn.length > 1 ? ' (+' + (nn.length - 1) + ')' : '') + '</span>'); score += 1; }
+  if (!ff.length && !b.serviceDue && !nn.length) out.unshift('<span class="ok">\u2713 no problems</span>');
+  return { html: out.join(' \u00b7 '), score: score };
+}
+function fcBikeRow_(b) {
+  var i = fcIssues_(b), st = b.status === 'Available' ? '' : ' <span class="st">' + escH_(STATUS_LABELS[b.status] || b.status) + '</span>';
+  return '<div class="fcb" onclick="openBikeByBarcode(\'' + jsq_(b.barcode || '') + '\',\'fcd\')"><span class="dot" style="background:' + (STATUS_COLORS[b.status] || '#888') + '"></span><b>' +
+    escH_(b.assetId) + '</b><span class="sz">' + escH_(b.frameSize || '?') + '</span>' + st + '<div class="is">' + i.html + '</div></div>';
+}
+function fcBikesHtml_(site, type, date) {
+  var cats = (FC && FC.cats && FC.cats[type]) || [], DOWN = { 'Pending': 1, 'Workshop': 1, 'Waiting for parts': 1 }, here = [], send = [], bench = [];
+  (DB.bikes || []).forEach(function(b){
+    if (b.active === 'No' || cats.indexOf(b.category) === -1) return;
+    var ok = b.status === 'Available' || b.status === 'On tour', ws = b.location === 'Cape Town' || b.location === 'Workshop';
+    if (b.location === site && ok) here.push(b);
+    else if (DOWN[b.status] && (b.location === site || ws)) bench.push(b);
+    else if (ok && ws && site !== 'Cape Town') send.push(b);
+  });
+  var zo = function(b){ var i = SIZE_ORDER.indexOf(String(b.frameSize || '').toUpperCase()); return i === -1 ? 9 : i; };
+  var sc = {}; here.concat(send, bench).forEach(function(b){ sc[b.assetId] = fcIssues_(b).score; });
+  here.sort(function(a, b){ return sc[b.assetId] - sc[a.assetId] || zo(a) - zo(b); });       // problems first: rotate these out
+  send.sort(function(a, b){ return sc[a.assetId] - sc[b.assetId] || zo(a) - zo(b); });       // cleanest first: send these
+  bench.sort(function(a, b){ return zo(a) - zo(b); });
+  var probs = here.filter(function(b){ return sc[b.assetId] >= 5; }).length;
+  var grp = function(title, list, open, hint){
+    if (!list.length) return '';
+    return '<details class="fcbk"' + (open ? ' open' : '') + '><summary>' + title + ' (' + list.length + ')</summary>' + (hint ? '<p class="note" style="margin:0 0 4px">' + hint + '</p>' : '') +
+      list.map(fcBikeRow_).join('') + '</details>';
+  };
+  return '<div style="margin-top:10px">' +
+    grp('At ' + escH_(site === 'Workshop' ? 'Cape Town' : site), here, true, probs ? probs + ' with problems or a service due \u2014 listed first, worth swapping out' : 'Tap a bike to open it') +
+    grp('Ready at the Workshop to send', send, false, 'Cleanest first \u2014 the best ones to send') +
+    grp('On the bench / pending', bench, false, '') + '</div>';
 }
 function fcStep_(k, d) {
   var ty = k.split('|')[2], el = document.getElementById('fca-' + ty);
@@ -5044,6 +5112,8 @@ function go(view) {
     renderInv_();
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
+  } else if (view === 'fcd') {          // v2.28: back from a bike opened in the forecast day
+    if (typeof FC !== 'undefined' && FC && fcSel) { renderFcd_(); show('view-fcd'); } else go('fc');
   } else if (view === 'fc') {
     fcCached_();
     renderFc_();
