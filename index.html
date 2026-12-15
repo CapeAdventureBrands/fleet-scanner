@@ -841,7 +841,7 @@
     <p class="note" id="scan-hint">Point the camera at the barcode. If it won't read, snap a photo or type the number.</p>
     <div class="manual">
       <input type="text" id="manual" inputmode="text" autocomplete="off"
-             placeholder="Or type bike name or barcode &mdash; e.g. BNW 5" oninput="manualSearch_()">
+             placeholder="Bike name, barcode or brand &mdash; e.g. BNW 5, Trek" oninput="manualSearch_()">
       <button class="primary" onclick="manualGo()">Go</button>
     </div>
     <div id="m-results"></div>
@@ -893,6 +893,7 @@
 
     <h2>What&rsquo;s where, by size</h2>
     <div class="chips" id="d-filters"></div>
+    <div class="chips" id="d-makes" style="margin-top:6px"></div>
     <p class="note">Big number = ready to ride. Red = nothing at a selling site. Amber = down to one. <b>Tap a size</b> for the bike names at every site, or a number for one site.</p>
     <div id="d-matrix" style="overflow-x:auto"></div>
     <div id="d-celllist"></div>
@@ -1428,7 +1429,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycby6U1CXvZ1iEGqwHAyNUyhFeTQIa3dCQ42qWbfDrwG9TKWwfGn2tLZfLSvKR8fAe5f2/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzILmAGhBjVyFfMcAyof2fwlg_M957Z0niyjvxB6AnatlId4ItzfPghU5Ap0mGqR0PR/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1441,7 +1442,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.29';
+var UI_VERSION = 'v2.30';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -5361,13 +5362,31 @@ function manualSearch_() {
   var hits = (DB.bikes || []).filter(function(b){
     return normCode_(b.assetId).indexOf(nq) !== -1 || String(b.barcode || '').indexOf(q) === 0;
   }).slice(0, 8);
-  box.innerHTML = hits.map(function(b){
+  var mk = makeHits_(q), head = '';                       // v2.30: brand search - "giant", "trek", "spec"
+  if (mk.length) {
+    var seen = {}; hits.forEach(function(b){ seen[b.assetId] = 1; });
+    var names = mk.map(makeOf_).filter(function(m, i, a){ return a.indexOf(m) === i; });
+    head = '<p class="note" style="margin:8px 0 2px"><b>' + escH_(names.join(', ')) + '</b> \u2014 ' + mk.length + ' bike' + (mk.length === 1 ? '' : 's') +
+      ' (' + mk.filter(function(b){ return b.status === 'Available'; }).length + ' ready)</p>';
+    hits = hits.concat(mk.filter(function(b){ return !seen[b.assetId]; }));
+  }
+  box.innerHTML = head + hits.map(function(b){
     var code = b.barcode || b.assetId;
     return '<div class="mres" onclick="pickManual_(\'' + String(code).replace(/'/g, "\\'") + '\')">' +
       '<span><b>' + b.assetId + '</b>' + (b.barcode ? '' : ' <span style="color:var(--red)">no tag</span>') + '</span>' +
-      '<span class="mr-meta">' + (STATUS_LABELS[b.status] || b.status || '') +
+      '<span class="mr-meta">' + escH_([makeOf_(b), b.frameSize].filter(function(x){ return x && x !== 'Unknown'; }).join(' ')) + ' &middot; ' + (STATUS_LABELS[b.status] || b.status || '') +
       (b.location ? ' &middot; ' + b.location : '') + '</span></div>';
   }).join('');
+}
+/* v2.30: brands (Register column D), tidied: "TItan" -> "Titan" */
+function makeOf_(b) {
+  var m = String((b && b.brand) || '').trim().toLowerCase();
+  return m ? m.replace(/(^|[\s-])([a-z])/g, function(x, a, c){ return a + c.toUpperCase(); }) : 'Unknown';
+}
+function makeHits_(q) {
+  q = String(q || '').trim().toLowerCase(); if (q.length < 3) return [];
+  return (DB.bikes || []).filter(function(b){ return b.active !== 'No' && makeOf_(b).toLowerCase().indexOf(q) === 0; })
+    .sort(function(a, b){ return String(a.assetId).localeCompare(String(b.assetId), undefined, { numeric: true }); }).slice(0, 40);
 }
 function pickManual_(code) {
   document.getElementById('m-results').innerHTML = '';
@@ -5718,6 +5737,7 @@ function saveTourIn_() {
 
 function manualGo() {
   var v = document.getElementById('manual').value.trim();
+  if (v && mode !== 'assign' && !findBikeLocal_(v) && makeHits_(v).length) { manualSearch_(); toast('Pick the bike from the list', true); return; }   // v2.30: a brand, not a bike
   if (v) onCode(v);
 }
 
@@ -5995,7 +6015,7 @@ var SITES = [
   { name: 'Franschhoek', type: 'SELLING' }
 ];
 var ALL_SITES = SITES, dashSiteList = SITES;
-var dashFilter = 'All';
+var dashFilter = 'All', dashMake = 'All';
 var STATUS_COLORS = { 'Available':'#1B7A3D', 'On tour':'#1D5FBF', 'Workshop':'#B87A0E', 'Waiting for parts':'#D9A93C', 'Pending':'#6E4A9E', 'Out of Service':'#D2141B', 'Retired':'#555555', 'Guide bike':'#0F6E56', 'Other':'#888888' };
 var STATUS_LABELS = { 'Available':'Ready to ride', 'On tour':'On tour', 'Workshop':'On the bench', 'Waiting for parts':'Waiting for parts', 'Pending':'Pending check', 'Out of Service':'Long-term down', 'Retired':'Retired', 'Guide bike':'Guide bike', 'Other':'Other' };
 
@@ -6072,7 +6092,7 @@ function renderBrands_(bikes) {
 }
 
 function renderDash() {
-  pendChips_('d-fleet', [['BnW', 'Bikes \u2019n Wines'], ['iRide', 'iRide']], dashFleet, function(v){ dashFleet = v; dashFilter = 'All'; renderDash(); });
+  pendChips_('d-fleet', [['BnW', 'Bikes \u2019n Wines'], ['iRide', 'iRide']], dashFleet, function(v){ dashFleet = v; dashFilter = 'All'; dashMake = 'All'; renderDash(); });
   var bikes = activeBikes_().filter(function(b){ return fleetOf_(b) === dashFleet; });
 
   /* headline: guide bikes are CAB's but not part of the tour fleet */
@@ -6127,13 +6147,22 @@ function renderDash() {
     var b = document.createElement('button');
     b.className = 'chip' + (f === dashFilter ? ' on' : '');
     b.textContent = catLabel_(f);
-    b.onclick = function(){ dashFilter = f; renderDash(); };
+    b.onclick = function(){ dashFilter = f; dashMake = 'All'; renderDash(); };
     ff.appendChild(b);
   });
 
   /* matrix */
   var pool = bikes.filter(function(b){ var c = bucketCat_(b);
     return dashFilter === 'All' || c === dashFilter || ((dashFilter === 'BNW' || dashFilter === 'iRide') && brandOf_(c) === dashFilter); });
+  /* v2.30: brand chips - Giant 9, Specialized 6, Trek 1 ... (within the bike type picked above) */
+  var mkN = {}, mkR = {};
+  pool.forEach(function(b){ var m = makeOf_(b); mkN[m] = (mkN[m] || 0) + 1; if (b.status === 'Available') mkR[m] = (mkR[m] || 0) + 1; });
+  var makes = Object.keys(mkN).sort(function(a, b){ return mkN[b] - mkN[a] || a.localeCompare(b); });
+  if (dashMake !== 'All' && !mkN[dashMake]) dashMake = 'All';
+  document.getElementById('d-makes').innerHTML = makes.length > 1 ? ['All'].concat(makes).map(function(m){
+    return '<button class="chip' + (m === dashMake ? ' on' : '') + '" onclick="dashMake=\'' + jsq_(m) + '\';renderDash()">' +
+      (m === 'All' ? 'All brands' : escH_(m) + ' <small>' + (mkR[m] || 0) + '/' + mkN[m] + '</small>') + '</button>'; }).join('') : '';
+  if (dashMake !== 'All') pool = pool.filter(function(b){ return makeOf_(b) === dashMake; });
   var sizes = [];
   pool.forEach(function(b){ var s = bucketSize_(b); if (sizes.indexOf(s) === -1) sizes.push(s); });
   sizes.sort(function(a,b){ return sizeOrder_(a) - sizeOrder_(b); });
