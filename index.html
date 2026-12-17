@@ -501,12 +501,12 @@
   body.dt .wrap > section { background:#fff; border:1px solid var(--line); padding:16px 24px 22px; margin:14px auto 0; max-width:660px; }
   body.dt .wrap > section.dtw { max-width:none; }
   body.dt .bar { position:sticky; left:auto; right:auto; bottom:0; max-width:none; margin:18px -24px -22px; padding:12px 24px; box-shadow:0 -4px 12px rgba(0,0,0,.05); z-index:5; }
-  body.dt .list { max-height:60vh; }
+  body.dt .list { max-height:calc(60vh / var(--z, 1)); }
   /* split: list on the left, the bike / job / day on the right */
   body.dt.split .wrap { display:grid; grid-template-columns:minmax(0,1fr) clamp(380px, 38%, 720px); column-gap:20px; align-items:start; }
   body.dt.split .wrap > *:not(section) { grid-column:1 / -1; }
   body.dt.split .wrap > section.dtl { grid-column:1; order:1; margin:14px 0 0; max-width:none; }
-  body.dt.split .wrap > section.dtr { grid-column:2; order:2; margin:14px 0 0; max-width:none; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; border:2px solid #111; }
+  body.dt.split .wrap > section.dtr { grid-column:2; order:2; margin:14px 0 0; max-width:none; position:sticky; top:12px; max-height:calc((100vh - 24px) / var(--z, 1)); overflow-y:auto; border:2px solid #111; }
   body.dt.split .wrap > section.dtr:not(#view-hist) > .back { display:none; }
   body.dt.split .wrap > section.dtr .bar { margin:18px -24px -22px; }
   /* home: brand cards in a row, hub tiles in a grid, today at a glance */
@@ -542,7 +542,9 @@
   body.dt #fc-days > p { grid-column:1 / -1; }
   /* iRide chart: bigger cells, details pinned at the bottom */
   body.dt table.rah { font-size:12px; } body.dt table.rah th, body.dt table.rah td { min-width:36px; height:34px; }
-  body.dt table.rah td { max-width:48px; } body.dt table.rah th.bk { min-width:150px; }
+  body.dt table.rah { width:100%; table-layout:fixed; min-width:calc(170px + var(--n, 28) * 30px); }
+  body.dt table.rah td { max-width:none; white-space:nowrap; text-overflow:clip; } body.dt table.rah th.bk { width:170px; min-width:0; }
+  body.dt .rahspan a { font-size:14px; padding:5px 14px; }
   body.dt #rah-det:not(:empty) { position:sticky; bottom:0; background:#fff; z-index:3; box-shadow:0 -6px 14px rgba(0,0,0,.08); }
   /* kayaks: the two cards side by side, days as columns */
   body.dt .ktop { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:12px; align-items:start; }
@@ -565,12 +567,18 @@
     body.dt .wrap > section { padding:20px 32px 26px; } body.dt .bar { margin:18px -32px -26px; padding:12px 32px; }
     body.dt .wrap > section:not(.dtw) { max-width:760px; }
   }
-  @media (max-height:900px) {
-    body.dt #dtnav { padding:10px 0 10px; } .dtlogo { font-size:18px; padding-bottom:8px; margin-bottom:2px; }
-    .dti { padding-top:3px; padding-bottom:3px; font-size:13px; } .dtsec { padding-top:8px; padding-bottom:2px; }
-    .dtfoot { padding-top:8px; line-height:1.5; } .dtfoot small { display:none; }
+  @media (max-height:900px) { body.dt .bar { padding-top:8px; padding-bottom:8px; } }
+  body.dtshort #dtnav { padding:10px 0 10px; } body.dtshort .dtlogo { font-size:18px; padding-bottom:8px; margin-bottom:2px; }
+  body.dtshort .dti { padding-top:3px; padding-bottom:3px; font-size:13px; } body.dtshort .dtsec { padding-top:8px; padding-bottom:2px; }
+  body.dtshort .dtfoot { padding-top:8px; line-height:1.5; }
+  @media (max-height:0px) {
     body.dt .bar { padding-top:8px; padding-bottom:8px; }
   }
+  /* v2.36: bigger on monitors (auto), plus A- / A+ per computer */
+  body.dt { zoom:var(--z, 1); }
+  .dtfoot .dtz { display:flex; align-items:center; gap:4px; margin-top:6px; color:#BDBDBD; }
+  .dtfoot .dtz button { background:#222; color:#fff; border:1px solid #444; font:700 12px 'Inter',sans-serif; padding:3px 8px; cursor:pointer; min-height:0; width:auto; }
+  .dtfoot .dtz button:hover { background:#333; }
 </style>
 </head>
 <body>
@@ -1544,7 +1552,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyx8XQWq4GfIkHGstf9lFfi2M1SmW84NpL_EuetO7fx6S4_WbvB8fAqTfiqkoaWFjV0/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwE4WM2HN_MzVvFUoTinPyhiKd4HaWABcWYEcfEzzYA0OiMkTE-6eQIsuFcvwmLIwqV/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1557,7 +1565,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.35';
+var UI_VERSION = 'v2.36';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -4044,14 +4052,14 @@ function rahPaint_() {
   } else h += '<p class="note">Nothing needs attention in the next two weeks.</p>';
   h += '<div class="rahkey">' + r.key.filter(function(k){ return k[0] !== 'ooo' || r.bikes.some(function(b){ return b.days.indexOf('ooo') !== -1; }); }).map(function(k){
     return '<span><i style="background:' + k[2] + '"></i>' + escH_(k[1]) + '</span>'; }).join('') + '</div>';
-  h += '<div class="rahwrap"><table class="rah"><thead><tr><th class="bk">Bike</th>' + r.days.map(function(d){
+  h += '<div class="rahwrap"><table class="rah" style="--n:' + r.days.length + '"><thead><tr><th class="bk">Bike</th>' + r.days.map(function(d){
     return '<th' + (d === r.today ? ' class="td"' : '') + '>' + rahDay_(d) + '</th>'; }).join('') + '</tr></thead><tbody>' +
     r.bikes.map(function(b, bi){
       var dot = b.app ? (b.app.status === 'Available' && !b.app.faults ? '#1B7A2D' : b.app.status === 'On tour' ? '#1D5FBF' : 'var(--red)') : '#BBBBBB';
       return '<tr><th class="bk" onclick="rahPick_(' + bi + ',-1)"><i style="background:' + dot + '"></i>' + escH_(b.label) + '<small>' + escH_(b.size) + '</small></th>' +
         b.days.map(function(st, di){
           var seg = rahSeg_(b, r.days[di]), first = seg && (seg.from === r.days[di] || di === 0), bg = rahCol_(st);
-          var txt = first && st ? (seg.name ? escH_(seg.name.split(/\s+/)[0].slice(0, DT.on ? 7 : 4)) : (seg.guide ? '' : '\u25cf')) + (seg.guide ? '<b class="gtag">G</b>' : '') : '';
+          var txt = first && st ? (seg.name ? escH_(seg.name.split(/\s+/)[0].slice(0, DT.on ? 10 : 4)) : (seg.guide ? '' : '\u25cf')) + (seg.guide ? '<b class="gtag">G</b>' : '') : '';
           var on = RAH.pick && RAH.pick[0] === bi && RAH.pick[1] === di;
           return '<td onclick="rahPick_(' + bi + ',' + di + ')" style="' + (bg ? 'background:' + bg + ';color:' + rahTxtCol_(bg) + ';' : '') + (on ? 'outline:3px solid #111;outline-offset:-3px;' : '') + '">' + txt + '</td>';
         }).join('') + '</tr>';
@@ -5653,6 +5661,7 @@ function dtShown_(id) {
   var on = dtOn_(), b = document.body;
   DT.on = on;
   b.classList.toggle('dt', on);
+  dtZoom_();
   b.classList.toggle('nonav', on && !user);
   var sw = document.getElementById('dtswap');
   if (sw) sw.style.display = (!on && window.innerWidth >= 1000) ? '' : 'none';
@@ -5724,7 +5733,8 @@ function dtNav_() {
   });
   h += '<div class="dtfoot"><b>' + escH_(user) + '</b>' + (role && role !== 'guide' ? ' \u00b7 ' + escH_(role) : '') +
     '<br><a href="#" onclick="switchUser();return false">not you?</a> \u00b7 <a href="#" onclick="dtLayout_(true);return false">phone layout</a>' +
-    '<br><span>app ' + escH_(UI_VERSION) + '</span><small>Text too small or big? Ctrl&nbsp;+ / Ctrl&nbsp;\u2212 (Mac: \u2318&nbsp;+ / \u2318&nbsp;\u2212) \u2014 the page re-arranges to fit.</small></div>';
+    '<div class="dtz">Text size <button onclick="dtText_(-0.1)" title="Smaller">A\u2212</button><button onclick="dtText_(0)" title="Normal for this screen">A</button><button onclick="dtText_(0.1)" title="Bigger">A+</button></div>' +
+    '<span>app ' + escH_(UI_VERSION) + '</span></div>';
   nav.innerHTML = h;
 }
 /* ---- Today at a glance (desktop home) ---- */
@@ -5818,8 +5828,22 @@ function dtScanMode_() {
 var dtRz_ = 0;
 window.addEventListener('resize', function(){
   clearTimeout(dtRz_);
-  dtRz_ = setTimeout(function(){ if (dtOn_() !== DT.on) dtShown_(DT.cur); }, 150);
+  dtRz_ = setTimeout(function(){ if (dtOn_() !== DT.on) dtShown_(DT.cur); else dtZoom_(); }, 150);
 });
+
+/* v2.36: bigger text and buttons on monitors, and A- / A+ remembered on each computer */
+function dtZoomUser_() { try { return parseFloat(localStorage.getItem('cab_zoom')) || 1; } catch(e) { return 1; } }
+function dtZoom_() {
+  var w = window.innerWidth, auto = w >= 2400 ? 1.4 : w >= 2000 ? 1.25 : w >= 1600 ? 1.15 : 1;
+  var z = DT.on ? Math.round(Math.min(auto * dtZoomUser_(), w / 1000) * 100) / 100 : 1;
+  DT.z = z; document.documentElement.style.setProperty('--z', String(z));
+  document.body.classList.toggle('dtshort', DT.on && window.innerHeight / z < 940);
+}
+function dtText_(d) {
+  var u = d === 0 ? 1 : Math.max(0.8, Math.min(1.6, Math.round((dtZoomUser_() + d) * 100) / 100));
+  try { localStorage.setItem('cab_zoom', String(u)); } catch(e) {}
+  dtShown_(DT.cur); toast('Text size ' + Math.round(DT.z * 100) + '% on this computer');
+}
 
 /* v2.30: brands (Register column D), tidied: "TItan" -> "Titan" */
 function makeOf_(b) {
