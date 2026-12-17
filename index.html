@@ -303,6 +303,7 @@
   .bcard.bnw .bn { color:var(--red); }
   .bcard.iride { border-color:#1F3A5F; }
   .bcard.iride .bn { color:#1F3A5F; }
+  .bcard.ctk { border-color:#0E6B8C; } .bcard.ctk .bn { color:#0E6B8C; }
   .bcard.soon { border-style:dashed; border-color:var(--line); cursor:default; opacity:.6; }
   .bcard.wide { grid-column:1 / -1; min-height:0; }
   .sect-h { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--grey); margin:18px 0 6px; }
@@ -440,6 +441,17 @@
   .sftag { background:var(--red); color:#fff; font-size:10px; font-weight:700; padding:0 4px; border-radius:3px; }
   .rahspan { display:flex; gap:6px; margin-top:6px; } .rahspan a { border:2px solid #111; padding:3px 10px; color:#111; text-decoration:none; font-weight:600; font-size:13px; }
   .rahspan a.on { background:#111; color:#fff; }
+  .kday { margin:16px 0 4px; font-weight:800; font-size:16px; border-bottom:2px solid #111; padding-bottom:3px; } .kday small { font-weight:400; color:var(--grey); margin-left:6px; }
+  .kl { border:2px solid #111; padding:9px 10px; margin:8px 0; } .kl.gone { opacity:.55; } .kt { cursor:pointer; } .ktime { font-size:17px; margin-right:3px; }
+  .kx { font-size:11px; border:1px solid #0E6B8C; color:#0E6B8C; padding:0 4px; border-radius:3px; vertical-align:1px; }
+  .kw { font-size:13px; } .kw.na { color:var(--grey); } .kw small { color:var(--grey); }
+  .kr { font-size:11px; font-weight:800; padding:1px 5px; border-radius:3px; color:#fff; } .kr.green { background:#1B7A2D; } .kr.amber { background:#C98A00; } .kr.red { background:var(--red); }
+  .kcl { margin-top:6px; font-size:13px; } .kc { font-weight:800; font-size:12px; padding:1px 6px; border-radius:3px; } .kc.go { background:#E3F2E6; color:#1B7A2D; } .kc.tc { background:#FFF3D6; color:#8A6510; } .kc.cx { background:#FDE3E3; color:var(--red); } .kc.na { color:var(--grey); }
+  .kb { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; } .kb button { width:auto; margin:0; padding:6px 10px; font-size:13px; border:2px solid #111; background:#fff; font-weight:700; } .kb button.cx { border-color:var(--red); color:var(--red); }
+  .kf { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center; } .kf input { flex:1 1 140px; margin:0; } .kf button { width:auto; margin:0; padding:6px 10px; }
+  .kbk { margin-top:6px; font-size:13px; border-top:1px solid var(--line); padding-top:4px; } .kbk small { color:var(--grey); }
+  .kfl { margin:10px 0; font-size:14px; } .kbo { padding:7px 0; border-top:1px solid var(--line); font-size:14px; cursor:pointer; } .kbo small { color:var(--grey); }
+  .kbo input, .kbo select { margin:4px 0; } .kbo button { width:auto; } .kn { width:52px !important; display:inline-block !important; padding:4px !important; margin:0 !important; }
   .latebox { border:2px solid var(--red); padding:8px 10px; margin:8px 0; font-size:14px; } .latebox > b { color:var(--red); display:block; }
   .latebox .li { margin-top:5px; } .latebox .li a { color:#111; font-weight:600; } .latebox .li a.ok { color:var(--red); font-weight:700; margin-left:4px; }
   .gtag { display:inline-block; font-size:9px; line-height:11px; background:#111; color:#fff; border-radius:3px; padding:0 2px; margin-left:1px; vertical-align:top; }
@@ -469,9 +481,81 @@
   .shiftrow .warn { color:#D2141B; font-weight:700; }
   .shi { padding:10px 0; border-bottom:1px solid var(--line); } .shi b { display:block; } .shi small { display:block; color:var(--grey); }
   .shi.no b { color:#D2141B; } .shi.ok b { color:#1B7A3D; } .shi button { margin:6px 0 0; padding:8px 12px; width:auto; }
+  /* v2.34: laptop / desktop layout (only when body.dt is set - phones never get it) */
+  #dtnav, #dt-over { display:none; }
+  #dtswap { position:fixed; left:12px; bottom:12px; z-index:30; font:600 12px 'Inter',sans-serif; background:#111; color:#fff; border:none; padding:8px 12px; cursor:pointer; }
+  body.dt { background:#F3F3F1; }
+  body.dt #dtnav { display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; width:220px; background:#111; color:#fff; overflow-y:auto; padding:14px 0 18px; z-index:20; }
+  body.dt.nonav #dtnav { display:none; }
+  .dtlogo { font:800 20px 'Montserrat',sans-serif; padding:2px 18px 12px; border-bottom:3px solid var(--red); margin-bottom:6px; letter-spacing:-.3px; } .dtlogo span { color:var(--red); }
+  .dtsec { font:700 10px 'Inter',sans-serif; letter-spacing:.09em; text-transform:uppercase; color:#8F8F8F; padding:14px 18px 4px; }
+  .dtsec-bw { color:#F0646A; } .dtsec-ir { color:#8FB3E0; } .dtsec-ck { color:#5CC3E3; }
+  .dti { display:block; color:#E8E8E8; text-decoration:none; font:500 14px 'Inter',sans-serif; padding:7px 18px 7px 15px; border-left:3px solid transparent; }
+  .dti:hover { background:#222; color:#fff; }
+  .dti.on { background:#262626; border-left-color:var(--red); color:#fff; font-weight:700; }
+  .dtfoot { margin-top:auto; padding:16px 18px 0; font-size:12px; color:#BDBDBD; line-height:1.7; border-top:1px solid #2A2A2A; }
+  .dtfoot b { color:#fff; } .dtfoot a { color:#BDBDBD; } .dtfoot span { color:#777; }
+  body.dt .wrap { max-width:1500px; margin:0 0 0 220px; padding:14px 28px 40px; }
+  body.dt.nonav .wrap { margin:0 auto; }
+  body.dt header { border-bottom-width:2px; }
+  body.dt .wrap > section { background:#fff; border:1px solid var(--line); padding:16px 24px 22px; margin:14px auto 0; max-width:660px; }
+  body.dt .wrap > section.dtw { max-width:none; }
+  body.dt .bar { position:sticky; left:auto; right:auto; bottom:0; max-width:none; margin:18px -24px -22px; padding:12px 24px; box-shadow:0 -4px 12px rgba(0,0,0,.05); z-index:5; }
+  body.dt .list { max-height:60vh; }
+  /* split: list on the left, the bike / job / day on the right */
+  body.dt.split .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(420px,560px); column-gap:20px; align-items:start; }
+  body.dt.split .wrap > *:not(section) { grid-column:1 / -1; }
+  body.dt.split .wrap > section.dtl { grid-column:1; order:1; margin:14px 0 0; max-width:none; }
+  body.dt.split .wrap > section.dtr { grid-column:2; order:2; margin:14px 0 0; max-width:none; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; border:2px solid #111; }
+  body.dt.split .wrap > section.dtr:not(#view-hist) > .back { display:none; }
+  body.dt.split .wrap > section.dtr .bar { margin:18px -24px -22px; }
+  /* home: brand cards in a row, hub tiles in a grid, today at a glance */
+  body.dt .brands { grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); }
+  body.dt .bcard.wide { grid-column:auto; min-height:88px; }
+  body.dt .tiles { grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); }
+  body.dt .tiles > .hubh { grid-column:1 / -1; }
+  body.dt .tile:hover, body.dt .bcard:not(.soon):hover { background:#FAFAFA; box-shadow:0 2px 0 #111; }
+  body.dt #dt-over { display:block; }
+  .dtoh { margin-top:18px !important; } body.dt #dt-over + .welcome-h { margin-top:22px; } .dtoh::before { content:'' !important; } .dtoh small { font:400 12px 'Inter',sans-serif; color:var(--grey); margin-left:8px; }
+  .dtgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:12px; }
+  .dtc { border:2px solid #111; padding:10px 12px 12px; cursor:pointer; background:#fff; }
+  .dtc:hover { background:#FAFAFA; }
+  .dtc.bad { border-color:var(--red); } .dtc.bad .dtct span { background:var(--red); }
+  .dtc.warn { border-color:#B7791F; } .dtc.warn .dtct span { background:#B7791F; }
+  .dtc.clear { border-color:var(--line); } .dtc.clear .dtct { color:var(--grey); } .dtc.clear .dtct span { background:#1B7A3D; }
+  .dtct { display:flex; justify-content:space-between; align-items:center; font:800 14px 'Montserrat',sans-serif; margin-bottom:6px; }
+  .dtct span { background:#111; color:#fff; font:700 13px 'Inter',sans-serif; min-width:26px; text-align:center; padding:2px 8px; border-radius:99px; }
+  .dtcl { font-size:13px; padding:4px 0; border-top:1px solid #F0F0F0; } .dtcl .sm, .dtcl.more { color:var(--grey); font-size:12px; }
+  .dtcl .red { color:var(--red); font-weight:600; } .dtcl .ok { color:#1B7A3D; font-weight:600; }
+  /* fleet dashboard: two columns */
+  body.dt .dgrid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:0 28px; align-items:start; }
+  body.dt .dcol-b > h2:first-child { margin-top:14px; }
+  body.dt.split section.dtl .dgrid { display:block; }
+  body.dt table.dash th, body.dt table.dash td { font-size:14px; padding:10px 8px; }
+  /* work queue: red / amber / green side by side */
+  body.dt #wq-list { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 18px; align-items:start; }
+  body.dt #wq-list > :not(.wqg) { grid-column:1 / -1; }
+  body.dt.split section.dtl #wq-list { display:block; }
+  /* forecast: day cards in a grid */
+  body.dt #fc-days { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; align-items:start; }
+  body.dt #fc-days .fcday { margin-top:0; }
+  body.dt #fc-days > p { grid-column:1 / -1; }
+  /* iRide chart: bigger cells, details pinned at the bottom */
+  body.dt table.rah { font-size:12px; } body.dt table.rah th, body.dt table.rah td { min-width:36px; height:34px; }
+  body.dt table.rah td { max-width:48px; } body.dt table.rah th.bk { min-width:150px; }
+  body.dt #rah-det:not(:empty) { position:sticky; bottom:0; background:#fff; z-index:3; box-shadow:0 -6px 14px rgba(0,0,0,.08); }
+  /* kayaks: the two cards side by side, days as columns */
+  body.dt .ktop { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:12px; align-items:start; }
+  body.dt .ktop > .card { margin-top:0; }
+  body.dt .kdays { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:4px 18px; align-items:start; margin-top:8px; }
+  body.dt .kdcol > .kday:first-child { margin-top:8px; }
+  /* scanning on a computer: type instead of camera */
+  body.nocam #reader, body.nocam #snapbtn { display:none !important; }
 </style>
 </head>
 <body>
+<nav id="dtnav"></nav>
+<button id="dtswap" style="display:none" onclick="dtLayout_(false)">Computer layout</button>
 <div class="wrap">
   <header>
     <h1>CAB Fleet Scanner</h1>
@@ -510,16 +594,24 @@
   <!-- HOME -->
   <section id="view-welcome" class="hidden">
     <div id="home-greet"></div>
+    <div id="dt-over"></div>
     <p class="welcome-h">Welcome<span id="wel-name"></span> &mdash; pick a brand</p>
     <div class="brands">
       <button class="bcard bnw" onclick="openBrand_('bnw')"><div class="bn">Bikes &rsquo;n Wines</div><div class="bs">Wine-route cycle tours</div></button>
       <button class="bcard iride" id="bc-iride" onclick="openBrand_('iride')"><div class="bn">iRide</div><div class="bs">Road &amp; gravel rentals</div></button>
-      <button class="bcard soon" disabled><div class="bn">Cape Town Kayaks</div><div class="bs">coming soon</div></button>
+      <button class="bcard ctk" id="bc-ctk" onclick="go('ctk')"><div class="bn">Cape Town Kayaks</div><div class="bs">Launches &middot; weather call &middot; kayaks</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Town Hiking</div><div class="bs">coming soon</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Footprints</div><div class="bs">coming soon</div></button>
     </div>
     <p class="note" id="progress"></p>
     <p class="note" id="role-note"></p>
+  </section>
+
+  <section id="view-ctk" class="hidden">
+    <button class="back" onclick="go('welcome')">&#8249; Brands</button>
+    <h2>&#9875; Cape Town Kayaks</h2>
+    <p class="note" id="ctk-upd"></p>
+    <div id="ctk-body"></div>
   </section>
 
   <section id="view-home" class="hidden">
@@ -878,6 +970,7 @@
     <button class="back" onclick="go('home')">&#8249; Back</button>
     <div class="chips" id="d-fleet"></div>
 
+    <div class="dgrid"><div class="dcol-a">
     <div class="card" style="margin-top:6px">
       <div class="k-label">Fleet ready right now</div>
       <div class="ready-line"><span class="ready-pct" id="d-pct"></span><span class="ready-sub" id="d-ready-sub"></span></div>
@@ -898,6 +991,7 @@
     <div id="d-matrix" style="overflow-x:auto"></div>
     <div id="d-celllist"></div>
 
+    </div><div class="dcol-b">
     <h2>Gaps worth moving on today</h2>
     <div id="d-gaps"></div>
 
@@ -916,6 +1010,7 @@
 
     <p class="note" id="dash-note"></p>
     <button class="quiet" style="width:100%;margin-top:12px" onclick="refreshDash()">Refresh</button>
+    </div></div>
   </section>
 
   <!-- WORKSHOP JOB -->
@@ -1429,7 +1524,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyx3QfzNTil9-8ter_4nhdJj1BJNR5pPnmTon-CsSZ4O3ED8ZzVvPgOoLTTcGsAKprn/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbw5DTlxsbSR9hvJkYy4VLSzCdBctYxTYepJV5j7pqLk0nBZR0Ie4Oj196gD0n8s5LzP/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1442,7 +1537,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.32';
+var UI_VERSION = 'v2.34';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1559,7 +1654,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -1567,6 +1662,7 @@ function show(id) {
   if (typeof paintSchAck_ === 'function') paintSchAck_();
   if (typeof paintShiftBar_ === 'function') paintShiftBar_();
   if (typeof paintLateBar_ === 'function') paintLateBar_();
+  if (typeof dtShown_ === 'function') { try { dtShown_(id); } catch(e) {} }
 }
 
 function paintPeople_() {
@@ -3872,20 +3968,20 @@ function foundTag_(f) {
 var RAH = { r: null, busy: false, pick: null };
 var RAH_KIND = { overdue: ['Overdue', 'var(--red)'], noguide: ['No guide', '#8A6510'], notready: ['Booked but not ready', 'var(--red)'], notout: ['Not rented out in the app', 'var(--red)'], nobook: ['Out but not booked', '#8A6510'],
                  handover: ['Handover', '#1B7A2D'], 'return': ['Return', '#1D5FBF'], chase: ['Chase', '#8A6510'], ooo: ['Check', '#6B6B6B'] };
-function openRentAhead_() { unlockIride_(function(){
+function openRentAhead_() { if (!RAH.span && dtOn_()) RAH.span = 28; unlockIride_(function(){
   show('view-rahead');
   if (RAH.busy) { rahPaint_(); return; }                                   // v2.24: already loading (started when Rentals opened)
   if (RAH.r && RAH.at && Date.now() - RAH.at < 6e5 && RAH.r.days.length === (RAH.span || 14)) { rahPaint_(); return; }   // read in the last 10 minutes: show it straight away
   rahLoad_(false);
 }); }
 /** v2.24: start reading quietly when the Rentals screen opens, so Next 2 weeks is ready when tapped. */
-function rahPre_() { if (!RAH.busy && !(RAH.r && RAH.at && Date.now() - RAH.at < 6e5)) rahLoad_(false, true); }
+function rahPre_() { if (!RAH.span && dtOn_()) RAH.span = 28; if (!RAH.busy && !(RAH.r && RAH.at && Date.now() - RAH.at < 6e5)) rahLoad_(false, true); }
 function rahLoad_(fresh, quiet) {
   RAH.busy = true; RAH.err = ''; RAH.t0 = Date.now(); rahPaint_();
   RAHEAD_CALL({ fresh: !!fresh, span: RAH.span || 14 }, function(r){
     RAH.busy = false;
     if (irideDenied_(r)) return;
-    if (r && r.ok) { RAH.r = r; RAH.pick = null; RAH.at = Date.now(); }
+    if (r && r.ok) { RAH.r = r; RAH.pick = null; RAH.at = Date.now(); try { setTimeout(dtOverRefresh_, 0); } catch(e) {} }
     else { RAH.err = (r && r.error) || 'The server is running old code \u2014 Apps Script: Deploy \u2192 Manage deployments \u2192 New version.'; if (!quiet) toast('Next 2 weeks didn\u2019t load', true); }
     rahPaint_();
   }, function(e){
@@ -3935,7 +4031,7 @@ function rahPaint_() {
       return '<tr><th class="bk" onclick="rahPick_(' + bi + ',-1)"><i style="background:' + dot + '"></i>' + escH_(b.label) + '<small>' + escH_(b.size) + '</small></th>' +
         b.days.map(function(st, di){
           var seg = rahSeg_(b, r.days[di]), first = seg && (seg.from === r.days[di] || di === 0), bg = rahCol_(st);
-          var txt = first && st ? (seg.name ? escH_(seg.name.split(/\s+/)[0].slice(0, 4)) : (seg.guide ? '' : '\u25cf')) + (seg.guide ? '<b class="gtag">G</b>' : '') : '';
+          var txt = first && st ? (seg.name ? escH_(seg.name.split(/\s+/)[0].slice(0, DT.on ? 7 : 4)) : (seg.guide ? '' : '\u25cf')) + (seg.guide ? '<b class="gtag">G</b>' : '') : '';
           var on = RAH.pick && RAH.pick[0] === bi && RAH.pick[1] === di;
           return '<td onclick="rahPick_(' + bi + ',' + di + ')" style="' + (bg ? 'background:' + bg + ';color:' + rahTxtCol_(bg) + ';' : '') + (on ? 'outline:3px solid #111;outline-offset:-3px;' : '') + '">' + txt + '</td>';
         }).join('') + '</tr>';
@@ -3970,7 +4066,7 @@ function rahDet_() {
 }
 var SHIFT = { st: null, site: '', ans: {}, busy: false };
 function shiftKind_() { return role === 'workshop' ? 'workshop' : 'guide'; }
-function shiftOn_() { return !!user && role !== 'admin' && !(DB.people || []).some(function(p){ return p.name === user && p.office; }); }   // v2.17: Office people (People column F) never start / end a day
+function shiftOn_() { return !!user && role !== 'admin' && !(DB.people || []).some(function(p){ return p.name === user && (p.office || p.kayak); }); }   // v2.33: kayak staff don't log time   // v2.17: Office people (People column F) never start / end a day
 function shiftLoad_(cb, full) {
   if (!shiftOn_()) { paintShiftBar_(); if (cb) cb(null); return; }
   SHIFT_CALL('shiftstatus', { kind: shiftKind_(), full: !!full }, function(r){
@@ -4659,7 +4755,9 @@ function paintHome_() {
   if (!brand) {
     renderGreet_();
     document.getElementById('wel-name').textContent = user ? ', ' + user : '';
-    show_('bc-iride', canIride_());
+    show_('bc-iride', canIride_() && !isKayak_());
+    show_('bc-ctk', !isIntern_());
+    var bn = document.querySelector('.bcard.bnw'); if (bn) bn.style.display = isKayak_() && roleRank_(role) < 1 ? 'none' : '';   // kayak staff: kayaks only
     show('view-welcome');
     return;
   }
@@ -5113,6 +5211,8 @@ function go(view) {
     renderInv_();
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
+  } else if (view === 'ctk') {          // v2.33: Cape Town Kayaks
+    show('view-ctk'); if (CTK.r) ctkPaint_(); ctkLoad_(false);
   } else if (view === 'fcd') {          // v2.28: back from a bike opened in the forecast day
     if (typeof FC !== 'undefined' && FC && fcSel) { renderFcd_(); show('view-fcd'); } else go('fc');
   } else if (view === 'fc') {
@@ -5216,7 +5316,7 @@ function go(view) {
     var gb = document.getElementById('gtask-btn');
     if (gb) gb.style.display = (view === 'workshop') ? '' : 'none';
     show('view-scan');
-    startScanner();
+    if (!dtScanMode_()) startScanner();
   }
 }
 
@@ -5378,6 +5478,329 @@ function manualSearch_() {
       (b.location ? ' &middot; ' + b.location : '') + '</span></div>';
   }).join('');
 }
+/* ===================== v2.33: CAPE TOWN KAYAKS (phone) ===================== */
+var CTK = { r: null, busy: false, open: {}, form: '', fleet: false, edit: 0 };
+function isKayak_() { return (DB.people || []).some(function(p){ return p.name === user && p.kayak; }); }
+function ctkLoad_(fresh) {
+  CTK.busy = true; ctkPaint_();
+  KAYAK_CALL({ fresh: !!fresh }, function(r){
+    CTK.busy = false;
+    if (r && r.ok) { CTK.r = r; CTK.err = ''; } else CTK.err = (r && r.error) || 'The server is running old code \u2014 Apps Script: Deploy \u2192 Manage deployments \u2192 New version.';
+    ctkPaint_();
+  }, function(){ CTK.busy = false; CTK.err = 'Couldn\u2019t reach the app server \u2014 check signal and try again.'; ctkPaint_(); });
+}
+function ctkWxLine_(w) {
+  if (!w || !w.has) return '<span class="kw na">Forecast not out yet for this day</span>';
+  var h = '';
+  if (w.wind != null) h += '\ud83d\udca8 <b>' + w.wind + ' km/h ' + escH_(w.dir) + '</b>' + (w.gust != null ? ' \u00b7 gusts <b>' + w.gust + '</b>' : '') + ' <small>(' + w.windKt + (w.gustKt != null ? '\u2013' + w.gustKt : '') + ' kt)</small>';
+  if (w.swell != null) h += (h ? ' \u00b7 ' : '') + '\ud83c\udf0a <b>' + w.swell + ' m</b>' + (w.period ? ' ' + w.period + ' s' : '') + ' ' + escH_(w.swellDir || '');
+  if (w.temp != null) h += ' \u00b7 ' + w.temp + '\u00b0' + (w.rain ? ' \u00b7 \u2614 ' + w.rain + ' mm' : '');
+  if (w.rating) h = '<span class="kr ' + w.rating + '">' + w.rating.toUpperCase() + '</span> ' + h + (w.why ? ' <small>(' + escH_(w.why) + ')</small>' : '');
+  return '<span class="kw">' + h + '</span>';
+}
+function ctkCallLine_(L, r) {
+  var c = L.call, h = '';
+  if (c) {
+    var who = (c.by ? ' \u2014 ' + escH_(c.by) : '') + (c.at ? ' ' + fmtWhen_(c.at) : '');
+    if (c.call === 'Go') h = '<span class="kc go">\u2713 GO</span>' + who;
+    else if (c.call === 'Time change') h = '<span class="kc tc">\u23f1 TIME CHANGE \u2192 ' + escH_(c.newTime) + '</span>' + who;
+    else if (/^Cancel/.test(c.call)) h = '<span class="kc cx">\u2717 CANCELLED (weather)</span>' + who;
+    else if (c.call === 'Cleared') h = '<span class="kc na">Call cleared</span>' + who;
+    if (c.note) h += '<div class="meta">' + escH_(c.note) + '</div>';
+  } else if (L.callDue === 'overdue') h = '<span class="kc cx">Weather call overdue \u2014 was due by ' + r.callBy + ':00</span>';
+  else if (L.callDue === 'due') h = '<span class="kc tc">Weather call due by ' + r.callBy + ':00 today</span>';
+  if (r.canCall && L.date >= r.today) {
+    var k = jsq_(L.key);
+    if (CTK.form === L.key + '|time') h += '<div class="kf"><input id="ctk-nt" placeholder="New time, e.g. 11:30" inputmode="numeric"><input id="ctk-nn" placeholder="Why (optional)">' +
+      '<button class="primary" onclick="ctkSend_(\'' + k + '\',\'time\')">Save time change</button><a href="#" onclick="CTK.form=\'\';ctkPaint_();return false">cancel</a></div>';
+    else if (CTK.form === L.key + '|cancel') h += '<div class="kf"><input id="ctk-nn" placeholder="Why \u2014 e.g. gusts 40+, swell 2.5 m"><button class="primary" style="background:var(--red)" onclick="ctkSend_(\'' + k + '\',\'cancel\')">Cancel this launch</button>' +
+      '<a href="#" onclick="CTK.form=\'\';ctkPaint_();return false">back</a></div>';
+    else h += '<div class="kb"><button onclick="ctkSend_(\'' + k + '\',\'go\')">Go</button><button onclick="CTK.form=\'' + k + '|time\';ctkPaint_()">Change time</button>' +
+      '<button class="cx" onclick="CTK.form=\'' + k + '|cancel\';ctkPaint_()">Cancel \u2014 weather</button>' + (c ? '<button onclick="ctkSend_(\'' + k + '\',\'undo\')">Clear</button>' : '') + '</div>';
+  }
+  return h;
+}
+function ctkLaunch_(L, r) {
+  var ppl = [L.adults ? L.adults + ' adult' + (L.adults === 1 ? '' : 's') : '', L.teens ? L.teens + ' teen' + (L.teens === 1 ? '' : 's') : '', L.kids ? L.kids + ' child' + (L.kids === 1 ? '' : 'ren') : '', L.unknown ? L.unknown + ' age' + (L.unknown === 1 ? '' : 's') + ' not given' : ''].filter(String).join(', ');
+  var cap = L.spare < 0 ? '<b style="color:var(--red)">' + (-L.spare) + ' over the cap of ' + r.cap + '</b>' : L.spare === 0 ? '<b>full</b> (cap ' + r.cap + ')' : L.spare + ' place' + (L.spare === 1 ? '' : 's') + ' left of ' + r.cap;
+  var short = [L.seatsShort ? L.seatsShort + ' seat' + (L.seatsShort === 1 ? '' : 's') : '', L.paddlesShort ? L.paddlesShort + ' paddle' + (L.paddlesShort === 1 ? '' : 's') : ''].filter(String).join(' and ');
+  var open = CTK.open[L.key];
+  return '<div class="kl' + (L.call && /^Cancel/.test(L.call.call) ? ' gone' : '') + '"><div class="kt" onclick="CTK.open[\'' + jsq_(L.key) + '\']=!CTK.open[\'' + jsq_(L.key) + '\'];ctkPaint_()">' +
+    '<b class="ktime">' + escH_(L.time || '?') + '</b> ' + escH_(L.tour) + (L.combo ? ' <span class="kx">+ Circe boat</span>' : '') + (L.privacy === 'Private' ? ' <span class="kx">Private</span>' : '') +
+    '<div class="meta"><b>' + L.guests + ' guest' + (L.guests === 1 ? '' : 's') + '</b>' + (ppl ? ' (' + ppl + ')' : '') + ' \u00b7 ' + cap + ' ' + (open ? '\u25b4' : '\u25be') + '</div>' +
+    (short ? '<div class="meta" style="color:var(--red)"><b>\u26a0 Short ' + short + '</b> with ' + r.guides + ' guides \u2014 boats in use: ' + r.seats + ' seats, ' + r.paddles + ' good paddles</div>' : '') + '</div>' +
+    '<div class="meta">' + ctkWxLine_(L.wx) + '</div>' +
+    (open ? '<div class="kbk">' + (L.bookings || []).map(function(b){ return '<div>' + b.n + ' \u00d7 ' + (b.name ? escH_(b.name) : 'booking') + ' <small>' +
+      [b.adults ? b.adults + 'A' : '', b.teens ? b.teens + 'T' : '', b.kids ? b.kids + 'C' : '', b.unknown ? b.unknown + '?' : ''].filter(String).join(' ') + '</small></div>'; }).join('') + (L.notes ? '<div class="meta">Notes: ' + escH_(L.notes) + '</div>' : '') + '</div>' : '') +
+    '<div class="kcl">' + ctkCallLine_(L, r) + '</div></div>';
+}
+function ctkFleet_(r) {
+  var out = r.boats.filter(function(b){ return /out/i.test(b.status); });
+  var h = '<div class="card kfl"><b>Fleet:</b> ' + r.boatsIn + ' of ' + r.boats.length + ' kayaks in use \u00b7 <b>' + r.seats + ' seats</b> \u00b7 <b>' + r.paddles + '</b> good paddles \u00b7 cap ' + r.cap + ' guests a launch' +
+    out.map(function(b){ return '<div class="meta" style="color:var(--red)">\u26d4 ' + escH_(b.id) + (b.name ? ' \u201c' + escH_(b.name) + '\u201d' : '') + ' out of service' + (b.problem ? ' \u2014 ' + escH_(b.problem) : '') + '</div>'; }).join('') +
+    (r.gear.some(function(g){ return g.good == null; }) ? '<div class="meta" style="color:#8A6510">' + r.gear.filter(function(g){ return g.good == null; }).map(function(g){ return escH_(g.item); }).join(', ') + ': count needed</div>' : '') +
+    '<div class="meta"><a href="#" onclick="CTK.fleet=!CTK.fleet;ctkPaint_();return false">' + (CTK.fleet ? 'Hide' : 'Kayaks & paddles') + ' \u203a</a></div>';
+  if (CTK.fleet) {
+    var ed = r.canCall || roleRank_(role) >= 1;
+    h += r.boats.map(function(b){
+      if (CTK.edit === b.row) return '<div class="kbo"><b>' + escH_(b.id) + '</b> ' + escH_([b.type, b.model, b.colour].filter(String).join(' \u00b7 ')) +
+        '<input id="kb-nm" placeholder="Name (optional)" value="' + escH_(b.name) + '"><select id="kb-st"><option' + (/out/i.test(b.status) ? '' : ' selected') + '>In use</option><option' + (/out/i.test(b.status) ? ' selected' : '') + '>Out of service</option></select>' +
+        '<input id="kb-pr" placeholder="Problem (if any)" value="' + escH_(b.problem) + '"><button class="primary" onclick="ctkBoatSave_(' + b.row + ')">Save</button> <a href="#" onclick="CTK.edit=0;ctkPaint_();return false">cancel</a></div>';
+      return '<div class="kbo"' + (ed ? ' onclick="CTK.edit=' + b.row + ';ctkPaint_()"' : '') + '><span class="kc ' + (/out/i.test(b.status) ? 'cx' : 'go') + '">' + (/out/i.test(b.status) ? 'OUT' : 'IN USE') + '</span> <b>' + escH_(b.id) + '</b>' +
+        (b.name ? ' \u201c' + escH_(b.name) + '\u201d' : '') + ' <small>' + escH_([b.type + ' (' + b.seats + ')', b.model, b.colour].filter(String).join(' \u00b7 ')) + '</small>' +
+        '<div class="meta">' + escH_(b.condition) + (b.problem ? ' \u2014 <span style="color:var(--red)">' + escH_(b.problem) + '</span>' : '') + '</div></div>';
+    }).join('') + '<div class="meta" style="margin-top:8px"><b>Paddles & gear</b></div>' + r.gear.map(function(g){
+      return '<div class="kbo">' + escH_(g.item) + (ed ? ' <span style="float:right">good <input class="kn" id="kg-g' + g.row + '" inputmode="numeric" value="' + (g.good == null ? '' : g.good) + '"> poor <input class="kn" id="kg-p' + g.row + '" inputmode="numeric" value="' + (g.poor == null ? '' : g.poor) + '">' +
+        ' <button onclick="ctkGearSave_(' + g.row + ')">Save</button></span>' : ' \u2014 ' + (g.good == null ? '?' : g.good) + ' good' + (g.poor ? ', ' + g.poor + ' poor' : '')) + (g.notes ? '<div class="meta">' + escH_(g.notes) + '</div>' : '') + '</div>'; }).join('');
+  }
+  return h + '</div>';
+}
+function ctkPace_(p) {
+  if (!p) return '';
+  var line = function(N){ var x = p[N], d = x.lyThen ? Math.round((x.now - x.lyThen) / x.lyThen * 100) : null;
+    return '<div>Next ' + N + ' days: <b>' + x.now + '</b> guests booked \u00b7 same point last year <b>' + x.lyThen + '</b>' +
+      (d != null ? ' <b style="color:' + (d >= 0 ? '#1B7A2D' : 'var(--red)') + '">(' + (d >= 0 ? '+' : '') + d + '%)</b>' : '') + ' <small>\u00b7 ended with ' + x.lyFinal + '</small></div>'; };
+  return '<div class="card kfl"><b>Bookings vs last year</b>' + line(7) + line(14) + '</div>';
+}
+function ctkPaint_() {
+  var el = document.getElementById('ctk-body'), r = CTK.r; if (!el) return;
+  document.getElementById('ctk-upd').innerHTML = CTK.busy ? '<span class="spin"></span> Reading the manifest and the forecast\u2026' :
+    r ? 'From the manifest\u2019s CTK Schedule \u00b7 Hout Bay \u00b7 ' + r.days + ' days \u00b7 <a href="#" onclick="ctkLoad_(true);return false">refresh</a> \u00b7 ' +
+        '<a href="https://www.windy.com/-34.048/18.355?waves,-34.048,18.355,11" target="_blank" rel="noopener">check Windy</a>' : '';
+  if (!r) { try { setTimeout(dtOverRefresh_, 0); } catch(e) {} el.innerHTML = CTK.err ? '<div class="rahatt" style="border-color:var(--red)"><b style="color:var(--red)">Didn\u2019t load</b><div class="meta">' + escH_(CTK.err) + '</div></div>' : ''; return; }
+  var h = '', e = r.err || {};
+  if (CTK.err) h += '<div class="rahatt" style="border-color:var(--red)"><div class="meta">' + escH_(CTK.err) + '</div></div>';
+  var probs = [e.manifest ? 'Manifest: ' + e.manifest : '', e.wind ? 'Wind forecast: ' + e.wind : '', e.swell ? 'Swell forecast: ' + e.swell : '', e.pace ? 'Booking Data: ' + e.pace : ''].filter(String);
+  if (probs.length) h += '<div class="rahatt" style="border-color:#8A6510"><b style="color:#8A6510">Some data didn\u2019t load</b>' + probs.map(function(p){ return '<div class="meta">' + escH_(p) + '</div>'; }).join('') + '</div>';
+  h += '<div class="ktop">';
+  if (r.canSee) h += ctkPace_(r.pace);
+  h += ctkFleet_(r) + '</div>';
+  if (!r.launches.length) h += '<p class="note">No kayak launches on the manifest for the next ' + r.days + ' days.</p>';
+  var day = '';
+  r.launches.forEach(function(L){
+    if (L.date !== day) {
+      h += day ? '</div>' : '<div class="kdays">'; day = L.date;
+      var tot = r.launches.filter(function(x){ return x.date === day; }).reduce(function(a, x){ return a + x.guests; }, 0);
+      h += '<div class="kdcol"><div class="kday">' + niceDay_(day) + (day === r.today ? ' \u00b7 today' : day === isoDay_(new Date(Date.now() + 864e5)) ? ' \u00b7 tomorrow' : '') + ' <small>' + tot + ' guests</small></div>';
+    }
+    h += ctkLaunch_(L, r);
+  });
+  if (day) h += '</div></div>';
+  h += '<p class="note" style="font-size:11px">' + escH_(r.credit) + '. Ratings appear once wind, gust and swell limits are filled in on the Settings tab.</p>';
+  el.innerHTML = h;
+  try { dtOverRefresh_(); } catch(e) {}
+}
+function ctkFind_(key) { return ((CTK.r || {}).launches || []).filter(function(L){ return L.key === key; })[0]; }
+function ctkSend_(key, kind) {
+  var L = ctkFind_(key); if (!L) return;
+  var nt = (document.getElementById('ctk-nt') || {}).value || '', note = (document.getElementById('ctk-nn') || {}).value || '';
+  if (kind === 'time' && !/^\d{1,2}[:h.]\d{2}$/.test(nt.trim())) { toast('Type the new time, e.g. 11:30', true); return; }
+  KCALL_CALL({ date: L.date, time: L.time, tour: L.tour, call: kind, newTime: nt, note: note, guests: L.guests }, function(r){
+    if (!r || !r.ok) { toast((r && r.error) || 'Server is running old code \u2014 redeploy Code.gs (New version)', true); return; }
+    CTK.form = '';
+    L.call = kind === 'undo' ? null : { call: r.call, newTime: nt, note: note, by: user, at: new Date().toISOString() };
+    toast(kind === 'go' ? 'Go \u2014 saved' : kind === 'undo' ? 'Call cleared' : (kind === 'cancel' ? 'Cancelled' : 'Time change saved') + ' \u2014 the office has been emailed');
+    ctkPaint_();
+  }, function(){ toast('Save failed \u2014 check signal', true); });
+}
+function ctkBoatSave_(row) {
+  KBOAT_CALL({ row: row, name: document.getElementById('kb-nm').value, status: document.getElementById('kb-st').value, problem: document.getElementById('kb-pr').value }, function(r){
+    if (!r || !r.ok) { toast((r && r.error) || 'Save failed', true); return; }
+    CTK.edit = 0; toast('Kayak saved'); ctkLoad_(false);
+  }, function(){ toast('Save failed \u2014 check signal', true); });
+}
+function ctkGearSave_(row) {
+  KGEAR_CALL({ row: row, good: document.getElementById('kg-g' + row).value, poor: document.getElementById('kg-p' + row).value }, function(r){
+    if (!r || !r.ok) { toast((r && r.error) || 'Save failed', true); return; }
+    toast('Saved'); ctkLoad_(false);
+  }, function(){ toast('Save failed \u2014 check signal', true); });
+}
+
+/* v2.34: laptop / desktop layout. Phones are untouched: everything below only acts when the window is 1000px+ wide. */
+var DT = { on: false, list: '', cur: '', cam: false, acts: [], ctkTried: false };
+var DT_WIDE = { 'view-welcome': 1, 'view-home': 1, 'view-hub-guide': 1, 'view-hub-rent': 1, 'view-hub-ws': 1, 'view-hub-office': 1,
+  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-flist': 1, 'view-rentals': 1 };
+var DT_LIST = { 'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-flist': 1, 'view-rentals': 1, 'view-hpick': 1, 'view-wsplan': 1 };
+var DT_DETAIL = { 'view-job': 1, 'view-bike': 1, 'view-hist': 1, 'view-fcd': 1 };
+function dtPhoneForced_() { try { return localStorage.getItem('cab_layout') === 'phone'; } catch(e) { return false; } }
+function dtOn_() { return window.innerWidth >= 1000 && !dtPhoneForced_(); }
+function dtLayout_(phone) {
+  try { if (phone) localStorage.setItem('cab_layout', 'phone'); else localStorage.removeItem('cab_layout'); } catch(e) {}
+  dtShown_(DT.cur || ((document.querySelector('.wrap > section:not(.hidden)') || {}).id || ''));
+}
+function dtShown_(id) {
+  DT.cur = id;
+  var on = dtOn_(), b = document.body;
+  DT.on = on;
+  b.classList.toggle('dt', on);
+  b.classList.toggle('nonav', on && !user);
+  var sw = document.getElementById('dtswap');
+  if (sw) sw.style.display = (!on && window.innerWidth >= 1000) ? '' : 'none';
+  document.querySelectorAll('.wrap > section.dtl, .wrap > section.dtr').forEach(function(s){ s.classList.remove('dtl', 'dtr'); });
+  Object.keys(DT_WIDE).forEach(function(v){ var s = document.getElementById(v); if (s) s.classList.add('dtw'); });
+  if (DT_LIST[id]) DT.list = id;
+  else if (!DT_DETAIL[id]) DT.list = '';
+  var split = on && DT_DETAIL[id] && DT.list && DT.list !== id;
+  if (split) {
+    var L = document.getElementById(DT.list), R = document.getElementById(id);
+    if (L && R) { L.classList.remove('hidden'); L.classList.add('dtl'); R.classList.add('dtr'); R.scrollTop = 0; }
+    else split = false;
+  }
+  b.classList.toggle('split', !!split);
+  dtNav_();
+  var ov = document.getElementById('dt-over');
+  if (ov) ov.innerHTML = on && id === 'view-welcome' ? dtOver_() : '';
+}
+function dtBrand_(b, then) {
+  if (b === 'iride') { unlockIride_(function(){ brand = 'iride'; hub = ''; saveLast_('iride', ''); then(); }); return; }
+  brand = b; hub = ''; saveLast_(b, ''); then();
+}
+function dtItems_() {
+  var it = [], intern = isIntern_(), konly = isKayak_() && roleRank_(role) < 1, ir = canIride_() && !konly && !intern;
+  var add = function(sec, label, fn, act){ it.push({ sec: sec, label: label, fn: fn, act: act || [] }); };
+  add('', '\u2302 Home', function(){ go('welcome'); }, ['view-welcome']);
+  if (!konly) {
+    var S = 'Bikes \u2019n Wines';
+    add(S, 'Guide', function(){ dtBrand_('bnw', function(){ openArea_('guide'); }); }, ['bnw:view-hub-guide', 'bnw:view-home']);
+    if (!intern) {
+      add(S, 'Where are the bikes?', function(){ dtBrand_('bnw', function(){ go('gd'); }); }, ['view-gd']);
+      add(S, 'Bike forecast', function(){ dtBrand_('bnw', function(){ go('fc'); }); }, ['view-fc', 'view-fcd']);
+      add(S, 'Workshop', function(){ dtBrand_('bnw', function(){ openArea_('ws'); }); }, ['bnw:view-hub-ws']);
+      add(S, 'Work queue (to do)', function(){ dtBrand_('bnw', function(){ requireRole('workshop', 'wq'); }); }, ['bnw:view-wq', 'bnw:view-job']);
+      add(S, 'Office / Admin', function(){ dtBrand_('bnw', function(){ openArea_('office'); }); }, ['bnw:view-hub-office']);
+      add(S, 'Fleet dashboard', function(){ dtBrand_('bnw', function(){ openFleet_('BnW'); }); }, ['bnw:view-dash']);
+    }
+  }
+  if (ir) {
+    add('iRide', 'Rentals', function(){ dtBrand_('iride', function(){ openArea_('rent'); }); }, ['iride:view-hub-rent', 'iride:view-home']);
+    add('iRide', 'Weeks ahead (chart)', function(){ dtBrand_('iride', function(){ openRentAhead_(); }); }, ['view-rahead']);
+    add('iRide', 'Out & returns', function(){ dtBrand_('iride', function(){ go('rentals'); }); }, ['view-rentals']);
+    add('iRide', 'Work queue (to do)', function(){ dtBrand_('iride', function(){ requireRole('workshop', 'wq'); }); }, ['iride:view-wq', 'iride:view-job']);
+    add('iRide', 'iRide fleet', function(){ dtBrand_('iride', function(){ openFleet_('iRide'); }); }, ['iride:view-dash']);
+  }
+  if (!intern) add('Cape Town Kayaks', 'Launches & weather call', function(){ go('ctk'); }, ['view-ctk']);
+  if (!konly) {
+    add('More', 'Find a bike', function(){ if (!brand) brand = 'bnw'; go('lookup'); }, ['view-scan']);
+    add('More', 'Bike history', function(){ if (!brand) brand = 'bnw'; go('hpick'); }, ['view-hpick', 'view-hist']);
+    add('More', 'Faults & bike notes', function(){ if (!brand) brand = 'bnw'; fl.fleet = brandFleet_(); go('flist'); }, ['view-flist']);
+    if (!intern) add('More', 'Vehicles', function(){ go('veh'); }, ['view-veh']);
+  }
+  return it;
+}
+function dtAct_(i) { var a = DT.acts[i]; if (a) { try { a(); } catch(e) { toast('Couldn\u2019t open that \u2014 ' + e.message, true); } } }
+function dtNav_() {
+  var nav = document.getElementById('dtnav'); if (!nav) return;
+  if (!DT.on || !user) { nav.innerHTML = ''; return; }
+  var items = dtItems_(), sec = null, h = '<div class="dtlogo">CAB <span>Fleet</span></div>';
+  DT.acts = items.map(function(x){ return x.fn; });
+  var shown = [DT.cur, DT.list].filter(String);
+  items.forEach(function(x, i){
+    if (x.sec !== sec) { sec = x.sec; if (sec) h += '<div class="dtsec dtsec-' + (sec === 'iRide' ? 'ir' : /Kayak/.test(sec) ? 'ck' : /Wines/.test(sec) ? 'bw' : 'mo') + '">' + escH_(sec) + '</div>'; }
+    var on = x.act.some(function(a){
+      var p = a.split(':'), v = p.length > 1 ? p[1] : p[0], br = p.length > 1 ? p[0] : '';
+      return shown.indexOf(v) !== -1 && (!br || br === brand);
+    });
+    h += '<a href="#" class="dti' + (on ? ' on' : '') + '" onclick="dtAct_(' + i + ');return false">' + escH_(x.label) + '</a>';
+  });
+  h += '<div class="dtfoot"><b>' + escH_(user) + '</b>' + (role && role !== 'guide' ? ' \u00b7 ' + escH_(role) : '') +
+    '<br><a href="#" onclick="switchUser();return false">not you?</a> \u00b7 <a href="#" onclick="dtLayout_(true);return false">phone layout</a>' +
+    '<br><span>app ' + escH_(UI_VERSION) + '</span></div>';
+  nav.innerHTML = h;
+}
+/* ---- Today at a glance (desktop home) ---- */
+function dtCard_(title, n, lines, act, tone, more) {
+  var i = DT.acts.length; DT.acts.push(act);
+  return '<div class="dtc' + (n ? ' ' + (tone || '') : ' clear') + '" onclick="dtAct_(' + i + ')"><div class="dtct">' + title + '<span>' + (n ? n : '\u2713') + '</span></div>' +
+    (n ? lines.slice(0, 6).map(function(l){ return '<div class="dtcl">' + l + '</div>'; }).join('') + (lines.length > 6 ? '<div class="dtcl more">+ ' + (lines.length - 6) + ' more \u203a</div>' : '') :
+      '<div class="dtcl">' + (more || 'All clear') + '</div>') + '</div>';
+}
+function dtOver_() {
+  if (!user || isIntern_()) return '';
+  var konly = isKayak_() && roleRank_(role) < 1, ir = canIride_() && !konly;
+  var tk = isoDay_(new Date()), h = '', cards = [];
+  if (!konly) {
+    if (ir) {
+      var out = (DB.rentals || []).filter(function(r){ return r.status === 'Out'; });
+      var late = out.filter(function(r){ return r.due < tk; }).sort(function(a, b){ return a.due < b.due ? -1 : 1; });
+      var today = out.filter(function(r){ return r.due === tk; });
+      cards.push(dtCard_('iRide rentals overdue', late.length, late.map(function(r){
+        return '<b>' + escH_(r.assetId) + '</b> \u00b7 ' + escH_(r.client || '') + ' \u00b7 <span class="red">due ' + niceDay_(r.due) + '</span>'; })
+        .concat(today.map(function(r){ return '<b>' + escH_(r.assetId) + '</b> \u00b7 ' + escH_(r.client || '') + ' \u00b7 due back today'; })),
+        function(){ dtBrand_('iride', function(){ go('rentals'); }); }, 'bad',
+        out.length ? out.length + ' out \u00b7 ' + (today.length ? today.length + ' due back today' : 'none due back today') : 'No rentals out'));
+    }
+    var stale = (DB.onTour || []).filter(function(t){ return !notDueYet_(t) && t.when && isoDay_(new Date(t.when)) < tk; }), byG = {};
+    stale.forEach(function(t){ (byG[t.guide || '?'] = byG[t.guide || '?'] || []).push(t); });
+    cards.push(dtCard_('Not scanned back in', stale.length, Object.keys(byG).sort().map(function(g){
+      var x = byG[g]; return '<b>' + escH_(g) + '</b> \u00b7 ' + x.length + ' bike' + (x.length === 1 ? '' : 's') + ' since ' + niceDay_(isoDay_(new Date(x[0].when))) +
+        '<div class="sm">' + escH_(x.map(function(t){ return t.assetId; }).slice(0, 8).join(', ')) + '</div>'; }),
+      function(){ dtBrand_('bnw', function(){ go('gd'); }); }, 'bad', 'Every tour bike from earlier days is back in'));
+    var faulty = {}, plan = {}, parts = {};
+    (DB.faults || []).forEach(function(f){ faulty[f.assetId] = 1; });
+    (DB.planned || []).forEach(function(a){ plan[a] = 1; });
+    (DB.partsNeeded || []).forEach(function(p){ if (p.assetId && p.assetId !== 'Stock') parts[p.assetId] = 1; });
+    var act = (DB.bikes || []).filter(function(b){ return b.active !== 'No'; });
+    var red = act.filter(function(b){
+      var k = /^(Waiting for parts|Workshop|Pending)$/.test(b.status) || faulty[b.assetId] || (plan[b.assetId] && b.status !== 'Retired');
+      return k && ragOf_(b.priority) === 'Red';
+    });
+    cards.push(dtCard_('Workshop \u2014 red, do today', red.length, red.map(function(b){
+      return '<b>' + escH_(b.assetId) + '</b> \u00b7 ' + escH_(STATUS_LABELS[b.status] || b.status || '') + ' \u00b7 ' + escH_(b.location || '?'); }),
+      function(){ dtBrand_('bnw', function(){ requireRole('workshop', 'wq'); }); }, 'bad', 'Nothing red in the work queue'));
+    var downSt = ['Out of Service', 'Waiting for parts', 'Workshop', 'Pending'], down = {}, nDown = 0;
+    act.forEach(function(b){ if (downSt.indexOf(b.status) !== -1 && b.status !== 'Retired') { var f = fleetOf_(b); down[b.status] = down[b.status] || { BnW: 0, iRide: 0 }; down[b.status][f] = (down[b.status][f] || 0) + 1; nDown++; } });
+    cards.push(dtCard_('Bikes down', nDown, downSt.filter(function(s){ return down[s]; }).map(function(s){
+      var d = down[s]; return '<b>' + escH_(STATUS_LABELS[s] || s) + '</b> \u00b7 ' + [d.BnW ? d.BnW + ' BnW' : '', d.iRide ? d.iRide + ' iRide' : ''].filter(String).join(' \u00b7 '); }),
+      function(){ dtBrand_('bnw', function(){ openFleet_('BnW'); }); }, 'warn', 'Every active bike is rideable or on tour'));
+    var due = act.filter(function(b){ return b.serviceDue; }).sort(function(a, b){ return (b.tourDays || 0) - (a.tourDays || 0); });
+    cards.push(dtCard_('Due for service', due.length, due.map(function(b){
+      return '<b>' + escH_(b.assetId) + '</b> \u00b7 ' + (b.tourDays || 0) + ' tour days \u00b7 ' + escH_(b.location || '?'); }),
+      function(){ dtBrand_('bnw', function(){ requireRole('workshop', 'wsplan'); }); }, 'warn', 'No bike past its service threshold'));
+    var rt = (DB.wtasks || []).filter(function(t){ return ragOf_(t.priority) === 'Red'; });
+    cards.push(dtCard_('Red workshop tasks', rt.length, rt.map(function(t){ return escH_(t.task || '') + (t.assignee ? ' <span class="sm">\u00b7 ' + escH_(t.assignee) + '</span>' : ''); }),
+      function(){ dtBrand_('bnw', function(){ requireRole('workshop', 'wtasks'); }); }, 'warn', 'No red tasks'));
+    var pn = DB.partsNeeded || [];
+    cards.push(dtCard_('Parts needed', pn.length, pn.map(function(p){ return escH_(p.part || '') + (p.assetId && p.assetId !== 'Stock' ? ' <span class="sm">\u00b7 ' + escH_(p.assetId) + '</span>' : ''); }),
+      function(){ dtBrand_('bnw', function(){ requireRole('workshop', 'order'); }); }, '', 'Nothing waiting on parts'));
+    if (ir && typeof RAH !== 'undefined' && RAH.r && RAH.r.attention) {
+      cards.push(dtCard_('iRide \u2014 needs attention', RAH.r.attention.length, RAH.r.attention.map(function(a){ return '<b>' + escH_(a.aid) + '</b> \u2014 ' + escH_(a.text); }),
+        function(){ dtBrand_('iride', function(){ openRentAhead_(); }); }, 'warn', 'Nothing on the Bike Rentals sheet needs sorting'));
+    }
+  }
+  var r = CTK.r;
+  if (r && r.launches) {
+    var soon = r.launches.filter(function(L){ return L.date >= tk && L.date <= isoDay_(new Date(Date.now() + 2 * 864e5)); });
+    var needs = soon.filter(function(L){ return !L.call && L.callDue; }).length;
+    cards.push(dtCard_('Kayaks \u2014 next 3 days', soon.length, soon.map(function(L){
+      var c = L.call ? (/^Cancel/.test(L.call.call) ? '<span class="red">cancelled</span>' : L.call.call === 'Go' ? '<span class="ok">go</span>' : L.call.call === 'Time change' ? 'moved to ' + escH_(L.call.newTime) : '') :
+        L.callDue === 'overdue' ? '<span class="red">call overdue</span>' : L.callDue === 'due' ? '<span class="red">call due by ' + r.callBy + ':00</span>' : '';
+      return niceDay_(L.date) + ' <b>' + escH_(L.time || '?') + '</b> \u00b7 ' + L.guests + ' guests' + (c ? ' \u00b7 ' + c : ''); }),
+      function(){ go('ctk'); }, needs ? 'bad' : '', 'No kayak launches in the next 3 days'));
+  } else if (!DT.ctkTried && !CTK.busy) { DT.ctkTried = true; setTimeout(function(){ try { ctkLoad_(false); } catch(e) {} }, 50); }
+  else if (CTK.busy) cards.push('<div class="dtc clear"><div class="dtct">Kayaks<span>\u2026</span></div><div class="dtcl">Reading the manifest and forecast\u2026</div></div>');
+  if (!cards.length) return '';
+  return '<h2 class="dtoh">Today at a glance <small>' + niceDay_(tk) + ' \u00b7 click a box to open it</small></h2><div class="dtgrid">' + cards.join('') + '</div>';
+}
+function dtOverRefresh_() {
+  if (!DT.on || DT.cur !== 'view-welcome') return;
+  var ov = document.getElementById('dt-over'); if (ov) { DT.acts = DT.acts.slice(0, dtItems_().length); ov.innerHTML = dtOver_(); }
+}
+/* No camera on a computer: type the bike instead (a link turns the camera on if wanted) */
+function dtScanMode_() {
+  var off = dtOn_() && !DT.cam;
+  document.body.classList.toggle('nocam', off);
+  var h = document.getElementById('scan-hint');
+  if (h) h.innerHTML = off ? 'On a computer: type the bike name, barcode or brand below. <a href="#" onclick="DT.cam=true;dtScanMode_();startScanner();return false">Use the camera</a>'
+    : 'Point the camera at the barcode. If it won\u2019t read, snap a photo or type the number.';
+  if (off) { var m = document.getElementById('manual'); if (m) setTimeout(function(){ try { m.focus(); } catch(e) {} }, 50); }
+  return off;
+}
+var dtRz_ = 0;
+window.addEventListener('resize', function(){
+  clearTimeout(dtRz_);
+  dtRz_ = setTimeout(function(){ if (dtOn_() !== DT.on) dtShown_(DT.cur); }, 150);
+});
+
 /* v2.30: brands (Register column D), tidied: "TItan" -> "Titan" */
 function makeOf_(b) {
   var m = String((b && b.brand) || '').trim().toLowerCase();
@@ -5435,7 +5858,7 @@ function renderWq_() {
   ['Red', 'Amber', 'Green'].forEach(function(p){
     var grp = items.filter(function(it){ return it.p === p; });
     if (!grp.length) return;
-    h += '<h2 style="color:' + HEAD[p][1] + '">' + HEAD[p][0] + ' (' + grp.length + ')</h2>';
+    h += '<div class="wqg"><h2 style="color:' + HEAD[p][1] + '">' + HEAD[p][0] + ' (' + grp.length + ')</h2>';
     grp.forEach(function(it){
       var b = it.b, code = b.barcode || b.assetId;
       var t = openDays_(b.statusChanged).replace('open ', '').replace('logged today', 'today');
@@ -5451,6 +5874,7 @@ function renderWq_() {
         extra + wqFaults_(b.assetId) + planLine_(b) + headsLine_(b.assetId) + clockLine_(b.assetId) +
         (it.k === 'planned' && roleRank_(role) >= 1 ? '<div class="meta"><a href="#" onclick="event.stopPropagation();wqUnplan_(\'' + jsq_(b.assetId) + '\');return false">Not needed \u2014 take off the list</a></div>' : '') + '</div></div>';
     });
+    h += '</div>';
   });
   if (!items.length) h += '<p class="note">Nothing needs attention \u2014 clean bench.</p>';
   el.innerHTML = h;
@@ -6610,6 +7034,10 @@ function loadExtras_() { apiExtras(mergeExtras_, function(){}); }
 function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, err); }
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function RNUDGE_CALL(ok, err) { apiPost({ action: 'rentnudge', pin: pin, ipin: ipin }, ok, err); }
+function KAYAK_CALL(p, ok, err) { apiPost({ action: 'kayak', user: user, pin: pin, days: 10, fresh: p.fresh ? 'true' : '' }, ok, err); }
+function KCALL_CALL(p, ok, err) { apiPost({ action: 'kayakcall', user: user, pin: pin, date: p.date, time: p.time, tour: p.tour, call: p.call, newTime: p.newTime || '', note: p.note || '', guests: p.guests }, ok, err); }
+function KBOAT_CALL(p, ok, err) { apiPost({ action: 'kayakboat', user: user, pin: pin, row: p.row, name: p.name, status: p.status, problem: p.problem }, ok, err); }
+function KGEAR_CALL(p, ok, err) { apiPost({ action: 'kayakgear', user: user, pin: pin, row: p.row, good: p.good, poor: p.poor }, ok, err); }
 function REXT_CALL(p, ok, err) { apiPost({ action: 'rentextend', row: p.row, due: p.due, user: user, pin: pin, ipin: ipin }, ok, err); }
 function RAHEAD_CALL(p, ok, err) { apiPost({ action: 'rentahead', pin: pin, ipin: ipin, fresh: p.fresh ? 'true' : '', span: p.span || 14 }, ok, err); }
 function IAUTH_CALL(p, ok, err) { apiPost({ action: 'iauth', ipin: p, pin: pin }, ok, err); }
