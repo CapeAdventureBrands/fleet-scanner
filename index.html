@@ -495,7 +495,7 @@
   .dti.on { background:#262626; border-left-color:var(--red); color:#fff; font-weight:700; }
   .dtfoot { margin-top:auto; padding:16px 18px 0; font-size:12px; color:#BDBDBD; line-height:1.7; border-top:1px solid #2A2A2A; }
   .dtfoot b { color:#fff; } .dtfoot a { color:#BDBDBD; } .dtfoot span { color:#777; }
-  body.dt .wrap { max-width:1500px; margin:0 0 0 220px; padding:14px 28px 40px; }
+  body.dt .wrap { max-width:none; margin:0 0 0 220px; padding:14px 28px 40px; }
   body.dt.nonav .wrap { margin:0 auto; }
   body.dt header { border-bottom-width:2px; }
   body.dt .wrap > section { background:#fff; border:1px solid var(--line); padding:16px 24px 22px; margin:14px auto 0; max-width:660px; }
@@ -503,7 +503,7 @@
   body.dt .bar { position:sticky; left:auto; right:auto; bottom:0; max-width:none; margin:18px -24px -22px; padding:12px 24px; box-shadow:0 -4px 12px rgba(0,0,0,.05); z-index:5; }
   body.dt .list { max-height:60vh; }
   /* split: list on the left, the bike / job / day on the right */
-  body.dt.split .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(420px,560px); column-gap:20px; align-items:start; }
+  body.dt.split .wrap { display:grid; grid-template-columns:minmax(0,1fr) clamp(380px, 38%, 720px); column-gap:20px; align-items:start; }
   body.dt.split .wrap > *:not(section) { grid-column:1 / -1; }
   body.dt.split .wrap > section.dtl { grid-column:1; order:1; margin:14px 0 0; max-width:none; }
   body.dt.split .wrap > section.dtr { grid-column:2; order:2; margin:14px 0 0; max-width:none; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow-y:auto; border:2px solid #111; }
@@ -537,7 +537,7 @@
   body.dt #wq-list > :not(.wqg) { grid-column:1 / -1; }
   body.dt.split section.dtl #wq-list { display:block; }
   /* forecast: day cards in a grid */
-  body.dt #fc-days { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; align-items:start; }
+  body.dt #fc-days { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:12px; align-items:start; }
   body.dt #fc-days .fcday { margin-top:0; }
   body.dt #fc-days > p { grid-column:1 / -1; }
   /* iRide chart: bigger cells, details pinned at the bottom */
@@ -551,6 +551,26 @@
   body.dt .kdcol > .kday:first-child { margin-top:8px; }
   /* scanning on a computer: type instead of camera */
   body.nocam #reader, body.nocam #snapbtn { display:none !important; }
+  /* v2.35: fit any screen - small laptops, big laptops, external monitors */
+  .dtfoot small { display:block; color:#777; font-size:11px; margin-top:4px; }
+  @media (min-width:1000px) and (max-width:1279px) {
+    body.dt #dtnav { width:190px; } body.dt .wrap { margin-left:190px; padding:12px 18px 32px; }
+    body.dt .wrap > section { padding:14px 18px 20px; } body.dt .bar { margin:16px -18px -20px; padding:10px 18px; }
+    body.dt #wq-list { grid-template-columns:repeat(2, minmax(0,1fr)); }
+    body.dt.split .wrap { grid-template-columns:minmax(0,1fr) minmax(360px, 44%); column-gap:14px; }
+    .dti { font-size:13px; padding:6px 12px 6px 13px; } .dtsec { padding:12px 14px 3px; } .dtlogo { padding:2px 14px 10px; }
+  }
+  @media (min-width:1800px) {
+    body.dt #wq-list { grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 28px; }
+    body.dt .wrap > section { padding:20px 32px 26px; } body.dt .bar { margin:18px -32px -26px; padding:12px 32px; }
+    body.dt .wrap > section:not(.dtw) { max-width:760px; }
+  }
+  @media (max-height:900px) {
+    body.dt #dtnav { padding:10px 0 10px; } .dtlogo { font-size:18px; padding-bottom:8px; margin-bottom:2px; }
+    .dti { padding-top:3px; padding-bottom:3px; font-size:13px; } .dtsec { padding-top:8px; padding-bottom:2px; }
+    .dtfoot { padding-top:8px; line-height:1.5; } .dtfoot small { display:none; }
+    body.dt .bar { padding-top:8px; padding-bottom:8px; }
+  }
 </style>
 </head>
 <body>
@@ -1524,7 +1544,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbw5DTlxsbSR9hvJkYy4VLSzCdBctYxTYepJV5j7pqLk0nBZR0Ie4Oj196gD0n8s5LzP/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyx8XQWq4GfIkHGstf9lFfi2M1SmW84NpL_EuetO7fx6S4_WbvB8fAqTfiqkoaWFjV0/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1537,7 +1557,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.34';
+var UI_VERSION = 'v2.35';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -5704,7 +5724,7 @@ function dtNav_() {
   });
   h += '<div class="dtfoot"><b>' + escH_(user) + '</b>' + (role && role !== 'guide' ? ' \u00b7 ' + escH_(role) : '') +
     '<br><a href="#" onclick="switchUser();return false">not you?</a> \u00b7 <a href="#" onclick="dtLayout_(true);return false">phone layout</a>' +
-    '<br><span>app ' + escH_(UI_VERSION) + '</span></div>';
+    '<br><span>app ' + escH_(UI_VERSION) + '</span><small>Text too small or big? Ctrl&nbsp;+ / Ctrl&nbsp;\u2212 (Mac: \u2318&nbsp;+ / \u2318&nbsp;\u2212) \u2014 the page re-arranges to fit.</small></div>';
   nav.innerHTML = h;
 }
 /* ---- Today at a glance (desktop home) ---- */
