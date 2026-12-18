@@ -1552,7 +1552,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxVUUbLsbB4TLF2Nov7ksB9waHOx5dLYLuswTP_X8EXVX8FdDE9hkkc5UMfQl-vWqQA/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbz8cr_OyxpNUF8C4IU6-OSHMHfvCMT6CVTP-0LZ0D3qPxc6uKAMPrEsJ4M7lTixFqJo/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1565,7 +1565,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.38';
+var UI_VERSION = 'v2.39';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -5597,7 +5597,7 @@ function ctkPace_(p) {
 function ctkPaint_() {
   var el = document.getElementById('ctk-body'), r = CTK.r; if (!el) return;
   document.getElementById('ctk-upd').innerHTML = CTK.busy ? '<span class="spin"></span> Reading the manifest and the forecast\u2026' :
-    r ? 'From the manifest\u2019s CTK Schedule \u00b7 Hout Bay \u00b7 ' + r.days + ' days \u00b7 <a href="#" onclick="ctkLoad_(true);return false">refresh</a> \u00b7 ' +
+    r ? 'From the manifest \u00b7 Hout Bay \u00b7 ' + r.days + ' days \u00b7 <a href="#" onclick="ctkLoad_(true);return false">refresh</a> \u00b7 ' +
         '<a href="https://www.windy.com/-34.048/18.355?waves,-34.048,18.355,11" target="_blank" rel="noopener">check Windy</a>' : '';
   if (!r) { try { setTimeout(dtOverRefresh_, 0); } catch(e) {} el.innerHTML = CTK.err ? '<div class="rahatt" style="border-color:var(--red)"><b style="color:var(--red)">Didn\u2019t load</b><div class="meta">' + escH_(CTK.err) + '</div></div>' : ''; return; }
   var h = '', e = r.err || {};
