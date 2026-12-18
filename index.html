@@ -1552,7 +1552,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwE4WM2HN_MzVvFUoTinPyhiKd4HaWABcWYEcfEzzYA0OiMkTE-6eQIsuFcvwmLIwqV/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxVUUbLsbB4TLF2Nov7ksB9waHOx5dLYLuswTP_X8EXVX8FdDE9hkkc5UMfQl-vWqQA/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1565,7 +1565,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.36';
+var UI_VERSION = 'v2.38';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -4784,7 +4784,7 @@ function paintHome_() {
     renderGreet_();
     document.getElementById('wel-name').textContent = user ? ', ' + user : '';
     show_('bc-iride', canIride_() && !isKayak_());
-    show_('bc-ctk', !isIntern_());
+    show_('bc-ctk', canKayak_());
     var bn = document.querySelector('.bcard.bnw'); if (bn) bn.style.display = isKayak_() && roleRank_(role) < 1 ? 'none' : '';   // kayak staff: kayaks only
     show('view-welcome');
     return;
@@ -5240,6 +5240,7 @@ function go(view) {
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
   } else if (view === 'ctk') {          // v2.33: Cape Town Kayaks
+    if (!canKayak_()) { toast('Kayaks isn\u2019t open to guides, interns or the workshop', true); go('welcome'); return; }
     show('view-ctk'); if (CTK.r) ctkPaint_(); ctkLoad_(false);
   } else if (view === 'fcd') {          // v2.28: back from a bike opened in the forecast day
     if (typeof FC !== 'undefined' && FC && fcSel) { renderFcd_(); show('view-fcd'); } else go('fc');
@@ -5509,6 +5510,9 @@ function manualSearch_() {
 /* ===================== v2.33: CAPE TOWN KAYAKS (phone) ===================== */
 var CTK = { r: null, busy: false, open: {}, form: '', fleet: false, edit: 0 };
 function isKayak_() { return (DB.people || []).some(function(p){ return p.name === user && p.kayak; }); }
+/* v2.38: Kayaks for everyone except guides, interns and the workshop: kayak team, office, iRide people and the admin PIN */
+function canKayak_() { if (role === 'admin') return true; if (isIntern_()) return false;
+  return (DB.people || []).some(function(p){ return p.name === user && !p.workshop && (p.kayak || p.office || p.iride); }); }
 function ctkLoad_(fresh) {
   CTK.busy = true; ctkPaint_();
   KAYAK_CALL({ fresh: !!fresh }, function(r){
@@ -5569,7 +5573,7 @@ function ctkFleet_(r) {
     (r.gear.some(function(g){ return g.good == null; }) ? '<div class="meta" style="color:#8A6510">' + r.gear.filter(function(g){ return g.good == null; }).map(function(g){ return escH_(g.item); }).join(', ') + ': count needed</div>' : '') +
     '<div class="meta"><a href="#" onclick="CTK.fleet=!CTK.fleet;ctkPaint_();return false">' + (CTK.fleet ? 'Hide' : 'Kayaks & paddles') + ' \u203a</a></div>';
   if (CTK.fleet) {
-    var ed = r.canCall || roleRank_(role) >= 1;
+    var ed = r.canCall;
     h += r.boats.map(function(b){
       if (CTK.edit === b.row) return '<div class="kbo"><b>' + escH_(b.id) + '</b> ' + escH_([b.type, b.model, b.colour].filter(String).join(' \u00b7 ')) +
         '<input id="kb-nm" placeholder="Name (optional)" value="' + escH_(b.name) + '"><select id="kb-st"><option' + (/out/i.test(b.status) ? '' : ' selected') + '>In use</option><option' + (/out/i.test(b.status) ? ' selected' : '') + '>Out of service</option></select>' +
@@ -5601,7 +5605,6 @@ function ctkPaint_() {
   var probs = [e.manifest ? 'Manifest: ' + e.manifest : '', e.wind ? 'Wind forecast: ' + e.wind : '', e.swell ? 'Swell forecast: ' + e.swell : '', e.pace ? 'Booking Data: ' + e.pace : ''].filter(String);
   if (probs.length) h += '<div class="rahatt" style="border-color:#8A6510"><b style="color:#8A6510">Some data didn\u2019t load</b>' + probs.map(function(p){ return '<div class="meta">' + escH_(p) + '</div>'; }).join('') + '</div>';
   h += '<div class="ktop">';
-  if (r.canSee) h += ctkPace_(r.pace);
   h += ctkFleet_(r) + '</div>';
   if (!r.launches.length) h += '<p class="note">No kayak launches on the manifest for the next ' + r.days + ' days.</p>';
   var day = '';
@@ -5707,7 +5710,7 @@ function dtItems_() {
     add('iRide', 'Work queue (to do)', function(){ dtBrand_('iride', function(){ requireRole('workshop', 'wq'); }); }, ['iride:view-wq', 'iride:view-job']);
     add('iRide', 'iRide fleet', function(){ dtBrand_('iride', function(){ openFleet_('iRide'); }); }, ['iride:view-dash']);
   }
-  if (!intern) add('Cape Town Kayaks', 'Launches & weather call', function(){ go('ctk'); }, ['view-ctk']);
+  if (canKayak_()) add('Cape Town Kayaks', 'Launches & weather call', function(){ go('ctk'); }, ['view-ctk']);
   if (!konly) {
     add('More', 'Find a bike', function(){ if (!brand) brand = 'bnw'; go('lookup'); }, ['view-scan']);
     add('More', 'Bike history', function(){ if (!brand) brand = 'bnw'; go('hpick'); }, ['view-hpick', 'view-hist']);
@@ -5797,8 +5800,9 @@ function dtOver_() {
         function(){ dtBrand_('iride', function(){ openRentAhead_(); }); }, 'warn', 'Nothing on the Bike Rentals sheet needs sorting'));
     }
   }
-  var r = CTK.r;
-  if (r && r.launches) {
+  var r = canKayak_() ? CTK.r : null;
+  if (!canKayak_()) {}
+  else if (r && r.launches) {
     var soon = r.launches.filter(function(L){ return L.date >= tk && L.date <= isoDay_(new Date(Date.now() + 2 * 864e5)); });
     var needs = soon.filter(function(L){ return !L.call && L.callDue; }).length;
     cards.push(dtCard_('Kayaks \u2014 next 3 days', soon.length, soon.map(function(L){
