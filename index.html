@@ -589,7 +589,7 @@
   .tcard .tedit { display:inline-block; margin-top:6px; font-size:13px; }
   .tcard .ok, .tsum .ok { color:#1B7A3D; font-weight:600; } .tsum .red { color:var(--red); font-weight:600; }
   .tst { float:right; font:700 11px 'Inter',sans-serif; padding:2px 8px; border-radius:99px; background:#eee; color:#111; margin-left:6px; }
-  .st-tobook { background:var(--red); color:#fff; } .st-booked { background:#B7791F; color:#fff; } .st-confirmed { background:#1B7A3D; color:#fff; } .st-done { background:#111; color:#fff; } .st-cancelled { background:#999; color:#fff; }
+  .st-tobook { background:var(--red); color:#fff; } .st-pending { background:#B7791F; color:#fff; } .st-completed { background:#111; color:#fff; } .st-booked { background:#B7791F; color:#fff; } .st-confirmed { background:#1B7A3D; color:#fff; } .st-done { background:#111; color:#fff; } .st-cancelled { background:#999; color:#fff; }
   .tform label { display:block; font-size:12px; color:var(--grey); margin-top:8px; }
   .tform input, .tform select { display:block; width:100%; margin-top:3px; font-size:15px; padding:8px; box-sizing:border-box; }
   .trow { display:flex; gap:8px; margin-top:10px; } .trow button { flex:1; }
@@ -601,6 +601,23 @@
   .tcof { border-top:1px solid #eee; padding:8px 0; } .tcof input:not([type=checkbox]) { width:100%; box-sizing:border-box; margin-top:4px; padding:7px; font-size:14px; }
   .tcb { display:inline-block; font-size:13px; margin:6px 12px 0 0; } .tcb input { width:auto; display:inline; }
   .tprev { border-color:#6B4E9B !important; } .tpm { font-size:13px; margin:6px 0; } .tpb { border:1px solid #ddd; padding:10px; max-height:420px; overflow:auto; background:#fff; margin-bottom:8px; }
+  /* v2.41: bike moves */
+  .bmday { border:2px solid #111; padding:8px 10px; margin-top:8px; background:#fff; } .bmday.bad { border-color:var(--red); }
+  .bmday:empty { display:none; }
+  .bms + .bms { border-top:1px solid #eee; margin-top:6px; padding-top:6px; }
+  .bmsn { font:700 12px 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.05em; color:var(--grey); }
+  .bml { font-size:14px; margin-top:3px; } .bml .bt { display:inline-block; min-width:44px; font-weight:700; } .bml.sub { font-size:12px; color:var(--grey); }
+  .bmx { font:700 12px 'Inter',sans-serif; padding:1px 7px; border-radius:99px; margin-left:4px; }
+  .bmx.short { background:var(--red); color:#fff; } .bmx.ok { background:#E6F4EA; color:#1B7A3D; }
+  .bmm { display:flex; align-items:flex-start; gap:10px; border:1px solid #ddd; background:#fff; padding:8px 10px; margin-top:6px; font-size:14px; }
+  .bmm.done { background:#F2F8F3; color:#5F6368; } .bmm.done b { text-decoration:line-through; }
+  .bmm .bmmt { flex:1; } .bmm .sub { font-size:12px; color:var(--grey); margin-top:2px; }
+  .bmtick { width:32px !important; min-width:32px; height:32px; min-height:0; padding:0; border:2px solid #111; background:#fff; font:700 18px 'Inter',sans-serif; color:#1B7A3D; line-height:28px; text-align:center; }
+  .bmm.done .bmtick { background:#1B7A3D; border-color:#1B7A3D; color:#fff; }
+  .bmdel { width:28px !important; min-width:28px; height:28px; min-height:0; padding:0; border:none; background:none; color:#999; font-size:20px; }
+  .bmlate { border-color:var(--red) !important; }
+  .bmform { border:1px dashed #999; padding:6px 10px 10px; margin-top:8px; background:#FAFAFA; }
+  .bcard.bmv .bn { color:#111; }
 </style>
 </head>
 <body>
@@ -670,6 +687,13 @@
     <h2>&#128656; Transfers</h2>
     <p class="note" id="trf-upd"></p>
     <div id="trf-body"></div>
+  </section>
+
+  <section id="view-bmv" class="hidden">
+    <button class="back" onclick="go('home')">&#8249; Back</button>
+    <h2>&#8644; Bike moves</h2>
+    <p class="note" id="bmv-upd"></p>
+    <div id="bmv-body"></div>
   </section>
 
   <section id="view-home" class="hidden">
@@ -768,6 +792,10 @@
       <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <div class="tiles" style="margin-top:10px">
+      <button class="tile" onclick="go('bmv')" id="tile-bmv-ws">
+        <div class="big">Bike moves</div>
+        <div class="sub">Stellenbosch &#8644; Franschhoek &#8644; Warehouse &mdash; today&rsquo;s moves to tick off, shortfalls per day</div>
+      </button>
       <button class="tile" onclick="requireRole('workshop','wsplan')" id="tile-wsplan">
         <div class="big">Send to workshop next <span class="lock">&#128274;</span></div>
         <div class="sub">Which bikes to bring in first &mdash; service due, faults, stiff shocks. Plan a slow week.</div>
@@ -815,6 +843,10 @@
       <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <div class="tiles" style="margin-top:10px">
+      <button class="tile" onclick="go('bmv')" id="tile-bmv-of">
+        <div class="big">Bike moves</div>
+        <div class="sub">Stellenbosch &#8644; Franschhoek &#8644; Warehouse &mdash; today&rsquo;s moves to tick off, shortfalls per day</div>
+      </button>
       <button class="tile" onclick="openFleet_(brandFleet_())" id="tile-dash">
         <div class="big">Fleet dashboard <span class="lock">&#128274;</span></div>
         <div class="sub">This brand only &mdash; % ready, by site, size and status</div>
@@ -1582,7 +1614,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxxPbzqvvmcPcpfpWf66dIPPbN__ySV4XWMzkvPTPt5PwKsNS4hPO--miic8hPw6zR_/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbw6kSB-niPHdDfj2gHIE2okmOtc0mJ_MYQG9YgL4v3StphumlRiqFkWI0hTSvEpSPhQ/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1595,7 +1627,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.40';
+var UI_VERSION = 'v2.42';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1712,7 +1744,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf','view-bmv'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -3351,7 +3383,7 @@ function wpUnplan_(aid) {
 /* ===================== v2.4: tile colours, icons and live badges =====================
    Edge colour = kind of tile: green = your daily jobs, amber = problems, grey = look things up. Badges show what's still to do. */
 var TILE_IC = {"bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11M6 17l4-8h7M10 9 8 5H6\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17v.5\"/>", "pin": "<path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "clip": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 13l2 2 4-4\"/>", "move": "<path d=\"M4 8h14l-3-3M20 16H6l3 3\"/>", "tools": "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.7-.4-.4-2.7z\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>", "box": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6.2\"/>", "shield": "<path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M15 8l2 2\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "doc": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>"};
-var TILE_KIND = {"tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ahead": ["look", "chart"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
+var TILE_KIND = {"tile-bmv-ws": ["daily", "move"], "tile-bmv-of": ["daily", "move"], "tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ahead": ["look", "chart"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
 function decorateTiles_() {
   Object.keys(TILE_KIND).forEach(function(id){
     var t = document.getElementById(id);
@@ -4810,6 +4842,7 @@ function isIntern_() {
 function paintHome_() {
   paintRoles_();
   var show_ = function(id, on){ var el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  show_('tile-bmv-ws', canBmv_()); show_('tile-bmv-of', canBmv_());   // v2.41
   if (!brand) {
     renderGreet_();
     document.getElementById('wel-name').textContent = user ? ', ' + user : '';
@@ -5269,6 +5302,9 @@ function go(view) {
     renderInv_();
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
+  } else if (view === 'bmv') {          // v2.41: Bike moves
+    if (!canBmv_()) { toast('Bike moves are for the office, management and the workshop', true); go('welcome'); return; }
+    show('view-bmv'); bmvPaint_(); bmvLoad_(false);
   } else if (view === 'trf') {          // v2.40: Transfers
     if (!canTrf_()) { toast('Transfers are for the office and management', true); go('welcome'); return; }
     show('view-trf'); trfPaint_(); trfLoad_(false);
@@ -5683,7 +5719,7 @@ function ctkGearSave_(row) {
 /* v2.34: laptop / desktop layout. Phones are untouched: everything below only acts when the window is 1000px+ wide. */
 var DT = { on: false, list: '', cur: '', cam: false, acts: [], ctkTried: false };
 var DT_WIDE = { 'view-welcome': 1, 'view-home': 1, 'view-hub-guide': 1, 'view-hub-rent': 1, 'view-hub-ws': 1, 'view-hub-office': 1,
-  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-flist': 1, 'view-rentals': 1 };
+  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-bmv': 1, 'view-flist': 1, 'view-rentals': 1 };
 var DT_LIST = { 'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-flist': 1, 'view-rentals': 1, 'view-hpick': 1, 'view-wsplan': 1 };
 var DT_DETAIL = { 'view-job': 1, 'view-bike': 1, 'view-hist': 1, 'view-fcd': 1 };
 function dtPhoneForced_() { try { return localStorage.getItem('cab_layout') === 'phone'; } catch(e) { return false; } }
@@ -5730,6 +5766,7 @@ function dtItems_() {
     if (!intern) {
       add(S, 'Where are the bikes?', function(){ dtBrand_('bnw', function(){ go('gd'); }); }, ['view-gd']);
       add(S, 'Bike forecast', function(){ dtBrand_('bnw', function(){ go('fc'); }); }, ['view-fc', 'view-fcd']);
+      if (canBmv_()) add(S, 'Bike moves', function(){ dtBrand_('bnw', function(){ go('bmv'); }); }, ['view-bmv']);
       add(S, 'Workshop', function(){ dtBrand_('bnw', function(){ openArea_('ws'); }); }, ['bnw:view-hub-ws']);
       add(S, 'Work queue (to do)', function(){ dtBrand_('bnw', function(){ requireRole('workshop', 'wq'); }); }, ['bnw:view-wq', 'bnw:view-job']);
       add(S, 'Office / Admin', function(){ dtBrand_('bnw', function(){ openArea_('office'); }); }, ['bnw:view-hub-office']);
@@ -5834,6 +5871,16 @@ function dtOver_() {
         function(){ dtBrand_('iride', function(){ openRentAhead_(); }); }, 'warn', 'Nothing on the Bike Rentals sheet needs sorting'));
     }
   }
+  if (canBmv_() && !konly) {
+    var BR = BMV.r;
+    if (BR && BR.moves) {
+      var tdy = BR.today, mt = BR.moves.filter(function(m){ return !m.done && m.date <= tdy; }), s3 = [];
+      for (var q = 0; q < 3; q++) { var dq = isoDay_(new Date(new Date(tdy + 'T12:00:00').getTime() + q * 864e5)); bmvShort_(dq).forEach(function(x){ s3.push({ d: dq, x: x }); }); }
+      cards.push(dtCard_('Bike moves \u2014 today', mt.length + s3.length, mt.map(function(m){ return '<b>' + m.qty + ' \u00d7 ' + escH_(m.type) + '</b> \u00b7 ' + escH_(m.from) + ' \u2192 ' + escH_(m.to) + (m.date < tdy ? ' <span class="red">' + niceDay_(m.date) + '</span>' : ''); })
+        .concat(s3.map(function(o){ return '<span class="red">' + niceDay_(o.d) + ' ' + escH_(o.x.site) + ' short ' + (o.x.need - o.x.avail) + ' \u00d7 ' + BMV_TL[o.x.ft] + '</span>'; })),
+        function(){ dtBrand_('bnw', function(){ go('bmv'); }); }, s3.length ? 'bad' : mt.length ? 'warn' : '', 'No moves to do today and no shortfall in the next 3 days'));
+    } else if (!BMV.busy && !DT.bmvTried) { DT.bmvTried = true; setTimeout(function(){ try { bmvLoad_(false); } catch(e) {} }, 120); }
+  }
   if (canTrf_()) {
     var T = TRF.r, t3e = isoDay_(new Date(Date.now() + 2 * 864e5));
     if (T && T.rows) {
@@ -5892,6 +5939,146 @@ function dtText_(d) {
   dtShown_(DT.cur); toast('Text size ' + Math.round(DT.z * 100) + '% on this computer');
 }
 
+/* v2.41: Bike moves between sites - Tarina's sheet ("Moves" tab) + needs from the manifest (bike forecast) */
+var BMV = { r: null, busy: false, err: '', span: 14, add: '', fcAsked: false };
+var BMV_FT = { '29"': 'STD', '29" E': 'E' };          // sheet bike type -> forecast type
+var BMV_TL = { STD: '29"', E: '29" E' };
+function canBmv_() {
+  if (role === 'admin' || role === 'workshop') return true;
+  return (DB.people || []).some(function(p){ return p.name === user && (p.office || p.workshop); });
+}
+function bmvLoad_(fresh) {
+  if (!fcCached_() && !BMV.fcAsked) { BMV.fcAsked = true; try { fcLoad_(false, function(){ bmvPaint_(); }); } catch(e) {} }
+  if (BMV.busy) return; BMV.busy = true; bmvPaint_();
+  BMV_CALL({ fresh: !!fresh }, function(r){
+    BMV.busy = false;
+    if (r && r.error) BMV.err = r.error; else { r = r || {}; r.moves = r.moves || []; r.sites = r.sites || ['Warehouse', 'Stellenbosch', 'Franschhoek']; r.types = r.types || ['29"', '29" E', '26"', '24"', '20"', 'Buggy', 'Baby seat']; r.today = r.today || isoDay_(new Date()); BMV.r = r; BMV.err = ''; }
+    bmvPaint_(); try { dtOverRefresh_(); } catch(e) {}
+  }, function(e){ BMV.busy = false; BMV.err = (e && e.message) || String(e); bmvPaint_(); });
+}
+/** Bikes of one forecast type usable at a site on a day: there now + not-yet-done moves before that day (in - out) + that day's arrivals.
+ *  Bikes moving out on the day are counted as leaving after the tours (Tarina's evening returns). */
+function bmvAvail_(site, ft, day) {
+  var have = fcSupply_(site, ft, day).have, inn = 0, out = 0, earlier = 0;
+  ((BMV.r && BMV.r.moves) || []).forEach(function(m){
+    if (m.done || BMV_FT[m.type] !== ft) return;
+    if (m.date < day) { if (m.to === site) earlier += m.qty; if (m.from === site) earlier -= m.qty; }
+    else if (m.date === day) { if (m.to === site) inn += m.qty; if (m.from === site) out += m.qty; }
+  });
+  return { have: have, earlier: earlier, inn: inn, out: out, avail: have + earlier + inn };
+}
+function bmvNeed_(day, site, ft) {
+  var F = fcCached_(); if (!F || !F.ok) return null;
+  var D = (F.days || []).filter(function(d){ return d.date === day; })[0];
+  var S = D && D.sites && D.sites[site], T = S && S.types && S.types[ft];
+  var a = fcAdj_(day, site, ft), n = (T ? T.need : 0) + (a ? a.change : 0);
+  return { need: n, kids: S ? S.kids : 0, seats: S ? S.seats : 0 };
+}
+function bmvShort_(day) {   // [{site, ft, need, avail}] where short
+  var out = [];
+  ['Stellenbosch', 'Franschhoek'].forEach(function(site){ ['STD', 'E'].forEach(function(ft){
+    var n = bmvNeed_(day, site, ft); if (!n || !n.need) return;
+    var a = bmvAvail_(site, ft, day); if (a.avail < n.need) out.push({ site: site, ft: ft, need: n.need, avail: a.avail });
+  }); });
+  return out;
+}
+function bmvPaint_() {
+  var el = document.getElementById('bmv-body'), up = document.getElementById('bmv-upd'); if (!el) return;
+  var r = BMV.r, F = fcCached_();
+  if (up) up.innerHTML = 'From Tarina\u2019s bike moves sheet' + (r && r.url ? ' \u00b7 <a href="' + escH_(r.url) + '" target="_blank" rel="noopener">open the sheet \u2197</a>' : '') +
+    (r ? ' \u00b7 read ' + escH_(r.updated || '') : '') + ' \u00b7 <a href="#" onclick="bmvLoad_(true);return false">refresh</a>';
+  if (!r) { el.innerHTML = '<p class="note">' + (BMV.err ? '<span style="color:var(--red)">' + escH_(BMV.err) + '</span>' : 'Reading the moves\u2026') + '</p>'; return; }
+  var h = '';
+  if (r.err) h += '<p class="note" style="color:var(--red)">' + escH_(r.err) + '</p>';
+  if (BMV.err) h += '<p class="note" style="color:var(--red)">' + escH_(BMV.err) + '</p>';
+  if (!F || !F.ok) h += '<p class="note">' + (F && F.error ? 'Needs from the manifest aren\u2019t available: ' + escH_(F.error) : 'Reading the manifest for the bikes needed\u2026') + '</p>';
+  var today = r.today, end = isoDay_(new Date(new Date(today + 'T12:00:00').getTime() + (BMV.span - 1) * 864e5));
+  var late = r.moves.filter(function(m){ return !m.done && m.date < today; });
+  h += '<div class="tchips">' + [[7, 'Next 7 days'], [14, 'Next 14 days'], [31, 'Next 31 days']].map(function(c){
+    return '<button class="tchip' + (BMV.span === c[0] ? ' on' : '') + '" onclick="BMV.span=' + c[0] + ';bmvPaint_()">' + c[1] + '</button>'; }).join('') +
+    '<button class="tchip" onclick="BMV.add=' + jsq_(today) + ';bmvPaint_()">+ Add a move</button></div>';
+  if (BMV.add && !(BMV.add >= today && BMV.add <= end && bmvDayHas_(BMV.add))) h += '<div class="card">' + bmvForm_(BMV.add, r) + '</div>';
+  if (late.length) h += '<div class="card bmlate"><div class="k-label">Not ticked yet \u2014 earlier days</div>' + late.map(function(m){ return bmvMove_(m, r, true); }).join('') + '</div>';
+  var days = [];
+  for (var d = today; d <= end; d = isoDay_(new Date(new Date(d + 'T12:00:00').getTime() + 864e5))) if (bmvDayHas_(d)) days.push(d);
+  if (!days.length) h += '<p class="note">No moves and no tours at Stellenbosch or Franschhoek in this period.</p>';
+  h += '<div class="kdays">';
+  days.forEach(function(day){
+    var mv = r.moves.filter(function(m){ return m.date === day; }), sh = bmvShort_(day), nb = mv.reduce(function(a, m){ return a + m.qty; }, 0);
+    h += '<div class="kdcol"><div class="kday">' + niceDay_(day) + (day === today ? ' \u00b7 today' : '') + ' <span class="sub">' +
+      (mv.length ? nb + ' bike' + (nb === 1 ? '' : 's') + ' moving' : 'no moves') + '</span></div>';
+    h += '<div class="bmday' + (sh.length ? ' bad' : '') + '">';
+    if (F && F.ok) ['Stellenbosch', 'Franschhoek'].forEach(function(site){
+      var lines = [];
+      ['STD', 'E'].forEach(function(ft){
+        var n = bmvNeed_(day, site, ft), a = bmvAvail_(site, ft, day);
+        if (!(n && n.need) && !a.inn && !a.out) return;
+        var need = n ? n.need : 0, diff = a.avail - need;
+        lines.push('<div class="bml"><span class="bt">' + BMV_TL[ft] + '</span> need <b>' + need + '</b> \u00b7 there <b>' + (a.have + a.earlier) + '</b>' +
+          (a.inn ? ' + <b>' + a.inn + '</b> in' : '') + (a.out ? ' \u00b7 ' + a.out + ' out after' : '') +
+          (need ? (diff < 0 ? ' <span class="bmx short">short ' + (-diff) + '</span>' : ' <span class="bmx ok">+' + diff + '</span>') : '') + '</div>');
+      });
+      var n2 = bmvNeed_(day, site, 'STD');
+      if (n2 && (n2.kids || n2.seats)) lines.push('<div class="bml sub">' + [n2.kids ? n2.kids + ' kids bike' + (n2.kids === 1 ? '' : 's') : '', n2.seats ? n2.seats + ' child seat / tag-along' : ''].filter(String).join(' \u00b7 ') + '</div>');
+      if (lines.length) h += '<div class="bms"><div class="bmsn">' + site + '</div>' + lines.join('') + '</div>';
+    });
+    h += '</div>';
+    mv.forEach(function(m){ h += bmvMove_(m, r, false); });
+    h += BMV.add === day ? bmvForm_(day, r) : '<a href="#" class="tedit" onclick="BMV.add=' + jsq_(day) + ';bmvPaint_();return false">+ add a move this day</a>';
+    h += '</div>';
+  });
+  h += '</div><p class="note" style="margin-top:14px">\u201cThere\u201d = active bikes the app has at the site now, plus moves on earlier days not ticked yet. Bikes moving in count for the day; bikes moving out count as leaving after the tours. ' +
+    'When bikes arrive, tick the move <b>and</b> <a href="#" onclick="go(\'mv\');return false">scan them to their new site</a> so the app\u2019s count follows.</p>';
+  el.innerHTML = h;
+}
+function bmvDayHas_(day) {
+  if (BMV.r && BMV.r.moves.some(function(m){ return m.date === day; })) return true;
+  return ['Stellenbosch', 'Franschhoek'].some(function(s){ return ['STD', 'E'].some(function(ft){ var n = bmvNeed_(day, s, ft); return n && n.need; }); });
+}
+function bmvMove_(m, r, showDate) {
+  var i = r.moves.indexOf(m);
+  return '<div class="bmm' + (m.done ? ' done' : '') + '"><button class="bmtick" onclick="bmvTick_(' + i + ')" aria-label="Done">' + (m.done ? '\u2713' : '') + '</button>' +
+    '<div class="bmmt"><b>' + m.qty + ' \u00d7 ' + escH_(m.type) + '</b> \u00b7 ' + escH_(m.from) + ' \u2192 ' + escH_(m.to) + (showDate ? ' \u00b7 ' + niceDay_(m.date) : '') +
+    (m.note ? '<div class="sub">' + escH_(m.note) + '</div>' : '') + (m.done && m.by ? '<div class="sub">\u2713 ' + escH_(m.by) + (m.at ? ' \u00b7 ' + escH_(m.at) : '') + '</div>' : '') + '</div>' +
+    (r.canDelete && !m.done ? '<button class="bmdel" onclick="bmvDel_(' + i + ')" aria-label="Remove">\u00d7</button>' : '') + '</div>';
+}
+function bmvForm_(day, r) {
+  var opt = function(list, sel){ return list.map(function(x){ return '<option' + (x === sel ? ' selected' : '') + '>' + escH_(x) + '</option>'; }).join(''); };
+  return '<div class="tform bmform"><label>Date <input type="date" id="bm-d" value="' + day + '"></label>' +
+    '<div class="trow"><label style="flex:1">From <select id="bm-f">' + opt(r.sites, 'Stellenbosch') + '</select></label><label style="flex:1">To <select id="bm-t">' + opt(r.sites, 'Franschhoek') + '</select></label></div>' +
+    '<div class="trow"><label style="flex:2">Bike type <select id="bm-y">' + opt(r.types, '29"') + '</select></label><label style="flex:1">How many <input type="number" id="bm-q" min="1" max="200" inputmode="numeric"></label></div>' +
+    '<label>Note <input id="bm-n" placeholder="e.g. need bakkie as well"></label>' +
+    '<div class="trow"><button class="primary" onclick="bmvAdd_()">Add move</button><button class="quiet" onclick="BMV.add=\'\';bmvPaint_()">Cancel</button></div></div>';
+}
+function bmvAdd_() {
+  var v = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
+  var p = { date: v('bm-d'), from: v('bm-f'), to: v('bm-t'), type: v('bm-y'), qty: Number(v('bm-q')), note: v('bm-n') };
+  if (!p.date) { toast('Pick a date', true); return; }
+  if (p.from === p.to) { toast('From and To are the same site', true); return; }
+  if (!(p.qty > 0)) { toast('How many bikes?', true); return; }
+  BMVADD_CALL(p, function(r){
+    if (r && r.error) { toast(r.error, true); return; }
+    toast('Added \u2014 ' + p.qty + ' \u00d7 ' + p.type + ', ' + p.from + ' \u2192 ' + p.to + ', ' + niceDay_(p.date)); BMV.add = ''; bmvLoad_(true);
+  }, function(e){ toast('Couldn\u2019t add \u2014 ' + ((e && e.message) || e), true); });
+}
+function bmvTick_(i) {
+  var m = BMV.r.moves[i]; if (!m) return;
+  var on = !m.done; m.done = on; m.by = on ? user : ''; m.at = on ? 'just now' : ''; bmvPaint_();
+  BMVDONE_CALL({ row: m.row, sig: m.sig, done: on }, function(r){
+    if (r && r.error) { m.done = !on; bmvPaint_(); toast(r.error, true); return; }
+    if (on) toast('Ticked \u2014 now scan the ' + m.qty + ' bike' + (m.qty === 1 ? '' : 's') + ' to ' + m.to + ' (Move bikes)');
+    try { dtOverRefresh_(); } catch(e) {}
+  }, function(e){ m.done = !on; bmvPaint_(); toast('Couldn\u2019t save \u2014 ' + ((e && e.message) || e), true); });
+}
+function bmvDel_(i) {
+  var m = BMV.r.moves[i]; if (!m) return;
+  if (!confirm('Remove ' + m.qty + ' \u00d7 ' + m.type + ', ' + m.from + ' \u2192 ' + m.to + ' on ' + niceDay_(m.date) + '?')) return;
+  BMVDEL_CALL({ row: m.row, sig: m.sig }, function(r){
+    if (r && r.error) { toast(r.error, true); return; }
+    toast('Removed'); bmvLoad_(true);
+  }, function(e){ toast('Couldn\u2019t remove \u2014 ' + ((e && e.message) || e), true); });
+}
+
 /* v2.40: Transfers - from the manifest's Transfers tab; who does each transfer is kept in the app (office + admin PIN) */
 var TRF = { r: null, busy: false, err: '', f: 'all', open: -1, co: false, prev: null };
 function canTrf_() { return role === 'admin' || (DB.people || []).some(function(p){ return p.name === user && p.office; }); }
@@ -5907,12 +6094,14 @@ function trfNeeds_(x) { return x.status !== 'Cancelled' && x.flags && x.flags.le
 function trfPaint_() {
   var el = document.getElementById('trf-body'), up = document.getElementById('trf-upd'); if (!el) return;
   var r = TRF.r;
-  if (up) up.innerHTML = 'From the manifest\u2019s Transfers tab' + (r ? ' \u00b7 next ' + r.days + ' days \u00b7 read ' + escH_(r.updated) : '') +
+  if (up) up.innerHTML = 'From the manifest' + (r && r.schedOn ? ' + ' + escH_(r.schedName || 'Ruweidah\u2019s transfer schedule') : '') + (r ? ' \u00b7 next ' + r.days + ' days \u00b7 read ' + escH_(r.updated) : '') +
     ' \u00b7 <a href="#" onclick="trfLoad_(true);return false">refresh</a>';
   if (!r) { el.innerHTML = '<p class="note">' + (TRF.err ? '<span style="color:var(--red)">' + escH_(TRF.err) + '</span>' : 'Reading the manifest\u2026') + '</p>'; return; }
-  var rows = r.rows, h = '';
+  var rows = r.rows || [], h = ''; r.rows = rows; r.companies = r.companies || []; r.statuses = r.statuses || ['To book', 'Booked', 'Confirmed', 'Done', 'Cancelled'];
   if (r.err) h += '<p class="note" style="color:var(--red)">Couldn\u2019t read the Transfers tab: ' + escH_(r.err) + '</p>';
   if (TRF.err) h += '<p class="note" style="color:var(--red)">' + escH_(TRF.err) + '</p>';
+  if (r.schedErr) h += '<p class="note" style="color:var(--red)">Couldn\u2019t read Ruweidah\u2019s transfer schedule: ' + escH_(r.schedErr) + '</p>';
+  else if (!r.schedOn) h += '<p class="note">Ruweidah\u2019s transfer schedule isn\u2019t linked yet \u2014 put its link on the Settings tab (\u201cTransfer schedule file\u201d) to fill in companies, times and status.</p>';
   if (TRF.prev) {
     var P = TRF.prev;
     h += '<div class="card tprev"><div class="k-label">Email preview \u2014 ' + (P.on ? 'reminders are ON' : 'not sent: reminders are off') + '</div>' +
@@ -5923,7 +6112,8 @@ function trfPaint_() {
       pax = rows.reduce(function(a, x){ return a + (x.status === 'Cancelled' ? 0 : x.pax); }, 0);
   h += '<div class="ktop"><div class="card" style="margin-top:6px"><div class="k-label">Next ' + r.days + ' days</div>' +
     '<div class="tsum"><b>' + rows.length + '</b> transfer' + (rows.length === 1 ? '' : 's') + ' \u00b7 <b>' + pax + '</b> guests' +
-    (noCo ? ' \u00b7 <span class="red">' + noCo + ' with no transfer company</span>' : ' \u00b7 <span class="ok">all have a company</span>') + '</div>' +
+    (noCo ? ' \u00b7 <span class="red">' + noCo + ' with no transfer company</span>' : ' \u00b7 <span class="ok">all have a company</span>') +
+    (r.schedOn ? ' \u00b7 ' + (function(){ var n = rows.filter(function(x){ return x.status !== 'Cancelled' && !x.onSched; }).length; return n ? '<span class="red">' + n + ' not on Ruweidah\u2019s schedule</span>' : '<span class="ok">all on Ruweidah\u2019s schedule</span>'; })() : '') + '</div>' +
     '<div class="note" style="margin-top:6px">Reminder emails to the transfer companies: <b>' + (r.remindOn ? 'ON' : 'off') + '</b>' +
     (r.remindOn ? ' \u2014 sent at ' + r.remindHour + ':00 to companies marked \u201cYes\u201d' : ' \u2014 ready for later: add each company\u2019s email, then set \u201cTransfer reminders\u201d to On in Settings') + '</div></div>' +
     trfCoCard_(r) + '</div>';
@@ -5953,11 +6143,13 @@ function trfCard_(x, i, r) {
   var bad = trfNeeds_(x), st = x.status || 'To book', cls = 'st-' + st.toLowerCase().replace(/\s+/g, '');
   var h = '<div class="tcard' + (bad ? ' bad' : '') + (st === 'Cancelled' ? ' cx' : '') + '">' +
     '<div class="tt"><b>' + escH_(x.time || 'no time') + '</b> \u00b7 ' + escH_(x.guest) + ' \u00b7 ' + x.pax + ' pax <span class="tst ' + cls + '">' + escH_(st) + '</span></div>' +
-    '<div class="ta">\uD83D\uDCCD ' + escH_(x.addr || 'no pickup address') + (x.ret ? ' \u00b7 return ' + escH_(x.ret) : '') + '</div>' +
+    '<div class="ta">\uD83D\uDCCD ' + escH_(x.addr || 'no pickup address') + (x.drop ? ' \u2192 ' + escH_(x.drop) : '') + (x.ret ? ' \u00b7 return ' + escH_(x.ret) : '') + '</div>' +
+    (x.mTime && x.mTime !== x.time ? '<div class="tm">manifest pickup window: ' + escH_(x.mTime) + '</div>' : '') +
     '<div class="tm">\u2192 ' + escH_(x.tour) + (x.brand ? ' \u00b7 ' + escH_(x.brand) : '') + (x.id ? ' \u00b7 #' + escH_(x.id) : '') + '</div>' +
     (x.company ? '<div class="tc">\uD83D\uDE90 <b>' + escH_(x.company) + '</b>' + (x.driver ? ' \u00b7 ' + escH_(x.driver) : '') + (x.sent ? ' \u00b7 <span class="ok">\u2713 reminder sent ' + escH_(x.sent) + '</span>' : '') + '</div>' :
       (x.driver ? '<div class="tc">Driver: ' + escH_(x.driver) + '</div>' : '')) +
     (x.flags || []).map(function(f){ return '<div class="tf">' + escH_(f) + '</div>'; }).join('') +
+    (x.onSched ? '<div class="tm">\u2713 on Ruweidah\u2019s schedule' + (x.sTab ? ' (' + escH_(x.sTab) + ')' : '') + (x.sNotes ? ' \u00b7 ' + escH_(x.sNotes) : '') + '</div>' : '') +
     (x.notes ? '<div class="tn">' + escH_(x.notes) + '</div>' : '') + (x.note ? '<div class="tn">\uD83D\uDCDD ' + escH_(x.note) + (x.by ? ' <span class="sub">(' + escH_(x.by) + ' ' + escH_(x.updated) + ')</span>' : '') + '</div>' : '');
   if (TRF.open === i) {
     var opts = ['<option value="">\u2014 no company yet \u2014</option>'].concat(r.companies.map(function(c){ return '<option' + (c.name === x.company ? ' selected' : '') + '>' + escH_(c.name) + '</option>'; }));
@@ -5974,7 +6166,7 @@ function trfCard_(x, i, r) {
 function trfSave_(i) {
   var x = TRF.r.rows[i], v = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
   var p = { key: x.key, company: v('trf-co'), driver: v('trf-dr'), status: v('trf-st'), note: v('trf-no') };
-  if (p.company && p.status === 'To book') p.status = 'Booked';
+  if (p.company && p.status === 'To book') p.status = 'Pending';
   TRFSAVE_CALL(p, function(r){
     if (r && r.error) { toast(r.error, true); return; }
     x.company = p.company; x.driver = p.driver; x.status = p.status; x.note = p.note; x.by = user; x.updated = 'just now';
@@ -7252,6 +7444,10 @@ function loadExtras_() { apiExtras(mergeExtras_, function(){}); }
 function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, err); }
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function RNUDGE_CALL(ok, err) { apiPost({ action: 'rentnudge', pin: pin, ipin: ipin }, ok, err); }
+function BMV_CALL(p, ok, err) { apiPost({ action: 'bikemoves', user: user, pin: pin, days: 31, fresh: p.fresh ? 'true' : '' }, ok, err); }
+function BMVADD_CALL(p, ok, err) { apiPost({ action: 'bmadd', user: user, pin: pin, date: p.date, from: p.from, to: p.to, type: p.type, qty: p.qty, note: p.note || '' }, ok, err); }
+function BMVDONE_CALL(p, ok, err) { apiPost({ action: 'bmdone', user: user, pin: pin, row: p.row, sig: p.sig, done: p.done ? 'true' : '' }, ok, err); }
+function BMVDEL_CALL(p, ok, err) { apiPost({ action: 'bmdel', user: user, pin: pin, row: p.row, sig: p.sig }, ok, err); }
 function TRF_CALL(p, ok, err) { apiPost({ action: 'transfers', user: user, pin: pin, days: 31, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function TRFSAVE_CALL(p, ok, err) { apiPost({ action: 'trfsave', user: user, pin: pin, key: p.key, company: p.company || '', driver: p.driver || '', status: p.status || '', note: p.note || '' }, ok, err); }
 function TRFCO_CALL(p, ok, err) { apiPost({ action: 'trfco', user: user, pin: pin, row: p.row || 0, name: p.name || '', email: p.email || '', mobile: p.mobile || '', contact: p.contact || '', remind: p.remind ? 'true' : '', before: p.before || 1, notes: p.notes || '', remove: p.remove ? 'true' : '' }, ok, err); }
