@@ -579,6 +579,28 @@
   .dtfoot .dtz { display:flex; align-items:center; gap:4px; margin-top:6px; color:#BDBDBD; }
   .dtfoot .dtz button { background:#222; color:#fff; border:1px solid #444; font:700 12px 'Inter',sans-serif; padding:3px 8px; cursor:pointer; min-height:0; width:auto; }
   .dtfoot .dtz button:hover { background:#333; }
+  /* v2.40: transfers */
+  .bcard.trf { border-color:#6B4E9B; } .bcard.trf .bn { color:#6B4E9B; }
+  .tcard { border:2px solid #111; padding:10px 12px; margin-top:8px; background:#fff; font-size:14px; line-height:1.4; }
+  .tcard.bad { border-color:var(--red); } .tcard.cx { opacity:.55; }
+  .tcard .tt { font-size:15px; } .tcard .ta, .tcard .tm, .tcard .tc { margin-top:3px; } .tcard .tm { color:var(--grey); font-size:13px; }
+  .tcard .tf { color:var(--red); font-weight:600; font-size:13px; margin-top:4px; }
+  .tcard .tn { font-size:13px; color:#555; margin-top:4px; } .tcard .sub { color:var(--grey); font-size:12px; }
+  .tcard .tedit { display:inline-block; margin-top:6px; font-size:13px; }
+  .tcard .ok, .tsum .ok { color:#1B7A3D; font-weight:600; } .tsum .red { color:var(--red); font-weight:600; }
+  .tst { float:right; font:700 11px 'Inter',sans-serif; padding:2px 8px; border-radius:99px; background:#eee; color:#111; margin-left:6px; }
+  .st-tobook { background:var(--red); color:#fff; } .st-booked { background:#B7791F; color:#fff; } .st-confirmed { background:#1B7A3D; color:#fff; } .st-done { background:#111; color:#fff; } .st-cancelled { background:#999; color:#fff; }
+  .tform label { display:block; font-size:12px; color:var(--grey); margin-top:8px; }
+  .tform input, .tform select { display:block; width:100%; margin-top:3px; font-size:15px; padding:8px; box-sizing:border-box; }
+  .trow { display:flex; gap:8px; margin-top:10px; } .trow button { flex:1; }
+  .tchips { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px; }
+  .tchip { width:auto; min-height:0; padding:6px 12px; font-size:13px; border:2px solid #111; background:#fff; color:#111; cursor:pointer; } .tchip.on { background:#111; color:#fff; }
+  .tsum { font-size:15px; margin-top:4px; } .tdp { font-size:12px; margin-top:3px; font-weight:400; }
+  .kday .sub { font:400 12px 'Inter',sans-serif; color:var(--grey); }
+  .tco { font-size:13px; padding:4px 0; border-top:1px solid #f0f0f0; }
+  .tcof { border-top:1px solid #eee; padding:8px 0; } .tcof input:not([type=checkbox]) { width:100%; box-sizing:border-box; margin-top:4px; padding:7px; font-size:14px; }
+  .tcb { display:inline-block; font-size:13px; margin:6px 12px 0 0; } .tcb input { width:auto; display:inline; }
+  .tprev { border-color:#6B4E9B !important; } .tpm { font-size:13px; margin:6px 0; } .tpb { border:1px solid #ddd; padding:10px; max-height:420px; overflow:auto; background:#fff; margin-bottom:8px; }
 </style>
 </head>
 <body>
@@ -628,6 +650,7 @@
       <button class="bcard bnw" onclick="openBrand_('bnw')"><div class="bn">Bikes &rsquo;n Wines</div><div class="bs">Wine-route cycle tours</div></button>
       <button class="bcard iride" id="bc-iride" onclick="openBrand_('iride')"><div class="bn">iRide</div><div class="bs">Road &amp; gravel rentals</div></button>
       <button class="bcard ctk" id="bc-ctk" onclick="go('ctk')"><div class="bn">Cape Town Kayaks</div><div class="bs">Launches &middot; weather call &middot; kayaks</div></button>
+      <button class="bcard trf" id="bc-trf" onclick="go('trf')"><div class="bn">Transfers</div><div class="bs">Pickups &middot; who&rsquo;s driving &middot; transfer companies</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Town Hiking</div><div class="bs">coming soon</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Footprints</div><div class="bs">coming soon</div></button>
     </div>
@@ -640,6 +663,13 @@
     <h2>&#9875; Cape Town Kayaks</h2>
     <p class="note" id="ctk-upd"></p>
     <div id="ctk-body"></div>
+  </section>
+
+  <section id="view-trf" class="hidden">
+    <button class="back" onclick="go('welcome')">&#8249; Brands</button>
+    <h2>&#128656; Transfers</h2>
+    <p class="note" id="trf-upd"></p>
+    <div id="trf-body"></div>
   </section>
 
   <section id="view-home" class="hidden">
@@ -1552,7 +1582,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbz8cr_OyxpNUF8C4IU6-OSHMHfvCMT6CVTP-0LZ0D3qPxc6uKAMPrEsJ4M7lTixFqJo/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxxPbzqvvmcPcpfpWf66dIPPbN__ySV4XWMzkvPTPt5PwKsNS4hPO--miic8hPw6zR_/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1565,7 +1595,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.39';
+var UI_VERSION = 'v2.40';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1682,7 +1712,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -4784,7 +4814,7 @@ function paintHome_() {
     renderGreet_();
     document.getElementById('wel-name').textContent = user ? ', ' + user : '';
     show_('bc-iride', canIride_() && !isKayak_());
-    show_('bc-ctk', canKayak_());
+    show_('bc-ctk', canKayak_()); show_('bc-trf', canTrf_());
     var bn = document.querySelector('.bcard.bnw'); if (bn) bn.style.display = isKayak_() && roleRank_(role) < 1 ? 'none' : '';   // kayak staff: kayaks only
     show('view-welcome');
     return;
@@ -5239,6 +5269,9 @@ function go(view) {
     renderInv_();
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
+  } else if (view === 'trf') {          // v2.40: Transfers
+    if (!canTrf_()) { toast('Transfers are for the office and management', true); go('welcome'); return; }
+    show('view-trf'); trfPaint_(); trfLoad_(false);
   } else if (view === 'ctk') {          // v2.33: Cape Town Kayaks
     if (!canKayak_()) { toast('Kayaks isn\u2019t open to guides, interns or the workshop', true); go('welcome'); return; }
     show('view-ctk'); if (CTK.r) ctkPaint_(); ctkLoad_(false);
@@ -5650,7 +5683,7 @@ function ctkGearSave_(row) {
 /* v2.34: laptop / desktop layout. Phones are untouched: everything below only acts when the window is 1000px+ wide. */
 var DT = { on: false, list: '', cur: '', cam: false, acts: [], ctkTried: false };
 var DT_WIDE = { 'view-welcome': 1, 'view-home': 1, 'view-hub-guide': 1, 'view-hub-rent': 1, 'view-hub-ws': 1, 'view-hub-office': 1,
-  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-flist': 1, 'view-rentals': 1 };
+  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-flist': 1, 'view-rentals': 1 };
 var DT_LIST = { 'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-flist': 1, 'view-rentals': 1, 'view-hpick': 1, 'view-wsplan': 1 };
 var DT_DETAIL = { 'view-job': 1, 'view-bike': 1, 'view-hist': 1, 'view-fcd': 1 };
 function dtPhoneForced_() { try { return localStorage.getItem('cab_layout') === 'phone'; } catch(e) { return false; } }
@@ -5711,6 +5744,7 @@ function dtItems_() {
     add('iRide', 'iRide fleet', function(){ dtBrand_('iride', function(){ openFleet_('iRide'); }); }, ['iride:view-dash']);
   }
   if (canKayak_()) add('Cape Town Kayaks', 'Launches & weather call', function(){ go('ctk'); }, ['view-ctk']);
+  if (canTrf_()) add('Transfers', 'Pickups & companies', function(){ go('trf'); }, ['view-trf']);
   if (!konly) {
     add('More', 'Find a bike', function(){ if (!brand) brand = 'bnw'; go('lookup'); }, ['view-scan']);
     add('More', 'Bike history', function(){ if (!brand) brand = 'bnw'; go('hpick'); }, ['view-hpick', 'view-hist']);
@@ -5800,6 +5834,15 @@ function dtOver_() {
         function(){ dtBrand_('iride', function(){ openRentAhead_(); }); }, 'warn', 'Nothing on the Bike Rentals sheet needs sorting'));
     }
   }
+  if (canTrf_()) {
+    var T = TRF.r, t3e = isoDay_(new Date(Date.now() + 2 * 864e5));
+    if (T && T.rows) {
+      var t3 = T.rows.filter(function(x){ return x.status !== 'Cancelled' && x.date <= t3e; }), tb = t3.filter(trfNeeds_).length;
+      cards.push(dtCard_('Transfers \u2014 next 3 days', t3.length, t3.map(function(x){
+        return niceDay_(x.date) + ' <b>' + escH_(x.time || 'no time') + '</b> \u00b7 ' + escH_(x.guest) + ' \u00b7 ' + x.pax + ' pax \u00b7 ' + (x.company ? escH_(x.company) : '<span class="red">no company</span>'); }),
+        function(){ go('trf'); }, tb ? 'bad' : '', 'No transfers in the next 3 days'));
+    } else if (!TRF.busy && !DT.trfTried) { DT.trfTried = true; setTimeout(function(){ try { trfLoad_(false); } catch(e) {} }, 80); }
+  }
   var r = canKayak_() ? CTK.r : null;
   if (!canKayak_()) {}
   else if (r && r.launches) {
@@ -5847,6 +5890,133 @@ function dtText_(d) {
   var u = d === 0 ? 1 : Math.max(0.8, Math.min(1.6, Math.round((dtZoomUser_() + d) * 100) / 100));
   try { localStorage.setItem('cab_zoom', String(u)); } catch(e) {}
   dtShown_(DT.cur); toast('Text size ' + Math.round(DT.z * 100) + '% on this computer');
+}
+
+/* v2.40: Transfers - from the manifest's Transfers tab; who does each transfer is kept in the app (office + admin PIN) */
+var TRF = { r: null, busy: false, err: '', f: 'all', open: -1, co: false, prev: null };
+function canTrf_() { return role === 'admin' || (DB.people || []).some(function(p){ return p.name === user && p.office; }); }
+function trfLoad_(fresh) {
+  if (TRF.busy) return; TRF.busy = true; trfPaint_();
+  TRF_CALL({ fresh: !!fresh }, function(r){
+    TRF.busy = false;
+    if (r && r.error) TRF.err = r.error; else { TRF.r = r; TRF.err = ''; }
+    trfPaint_(); try { dtOverRefresh_(); } catch(e) {}
+  }, function(e){ TRF.busy = false; TRF.err = (e && e.message) || String(e); trfPaint_(); });
+}
+function trfNeeds_(x) { return x.status !== 'Cancelled' && x.flags && x.flags.length; }
+function trfPaint_() {
+  var el = document.getElementById('trf-body'), up = document.getElementById('trf-upd'); if (!el) return;
+  var r = TRF.r;
+  if (up) up.innerHTML = 'From the manifest\u2019s Transfers tab' + (r ? ' \u00b7 next ' + r.days + ' days \u00b7 read ' + escH_(r.updated) : '') +
+    ' \u00b7 <a href="#" onclick="trfLoad_(true);return false">refresh</a>';
+  if (!r) { el.innerHTML = '<p class="note">' + (TRF.err ? '<span style="color:var(--red)">' + escH_(TRF.err) + '</span>' : 'Reading the manifest\u2026') + '</p>'; return; }
+  var rows = r.rows, h = '';
+  if (r.err) h += '<p class="note" style="color:var(--red)">Couldn\u2019t read the Transfers tab: ' + escH_(r.err) + '</p>';
+  if (TRF.err) h += '<p class="note" style="color:var(--red)">' + escH_(TRF.err) + '</p>';
+  if (TRF.prev) {
+    var P = TRF.prev;
+    h += '<div class="card tprev"><div class="k-label">Email preview \u2014 ' + (P.on ? 'reminders are ON' : 'not sent: reminders are off') + '</div>' +
+      '<div class="tpm"><b>To:</b> ' + escH_(P.to) + '<br><b>Subject:</b> ' + escH_(P.subject) + '</div><div class="tpb">' + P.html + '</div>' +
+      '<button class="quiet" onclick="TRF.prev=null;trfPaint_()">Close preview</button></div>';
+  }
+  var need = rows.filter(trfNeeds_), noCo = rows.filter(function(x){ return x.status !== 'Cancelled' && !x.company; }).length,
+      pax = rows.reduce(function(a, x){ return a + (x.status === 'Cancelled' ? 0 : x.pax); }, 0);
+  h += '<div class="ktop"><div class="card" style="margin-top:6px"><div class="k-label">Next ' + r.days + ' days</div>' +
+    '<div class="tsum"><b>' + rows.length + '</b> transfer' + (rows.length === 1 ? '' : 's') + ' \u00b7 <b>' + pax + '</b> guests' +
+    (noCo ? ' \u00b7 <span class="red">' + noCo + ' with no transfer company</span>' : ' \u00b7 <span class="ok">all have a company</span>') + '</div>' +
+    '<div class="note" style="margin-top:6px">Reminder emails to the transfer companies: <b>' + (r.remindOn ? 'ON' : 'off') + '</b>' +
+    (r.remindOn ? ' \u2014 sent at ' + r.remindHour + ':00 to companies marked \u201cYes\u201d' : ' \u2014 ready for later: add each company\u2019s email, then set \u201cTransfer reminders\u201d to On in Settings') + '</div></div>' +
+    trfCoCard_(r) + '</div>';
+  var cos = {}; rows.forEach(function(x){ if (x.company) cos[x.company] = 1; });
+  var chips = [['all', 'All (' + rows.length + ')'], ['need', 'Needs sorting (' + need.length + ')']].concat(Object.keys(cos).sort().map(function(c){ return ['co:' + c, c]; }));
+  h += '<div class="tchips">' + chips.map(function(c){ return '<button class="tchip' + (TRF.f === c[0] ? ' on' : '') + '" onclick="TRF.f=' + jsq_(c[0]) + ';TRF.open=-1;trfPaint_()">' + escH_(c[1]) + '</button>'; }).join('') + '</div>';
+  var show = rows.map(function(x, i){ return { x: x, i: i }; }).filter(function(o){
+    return TRF.f === 'all' || (TRF.f === 'need' && trfNeeds_(o.x)) || (TRF.f.indexOf('co:') === 0 && o.x.company === TRF.f.slice(3)); });
+  if (!show.length) h += '<p class="note">' + (rows.length ? 'Nothing in this filter.' : 'No transfers on the manifest for the next ' + r.days + ' days.') + '</p>';
+  var day = '';
+  show.forEach(function(o){
+    var x = o.x;
+    if (x.date !== day) {
+      h += day ? '</div>' : '<div class="kdays">'; day = x.date;
+      var same = rows.filter(function(y){ return y.date === day && y.status !== 'Cancelled'; }), dcos = {};
+      same.forEach(function(y){ if (y.company) dcos[y.company] = 1; });
+      h += '<div class="kdcol"><div class="kday">' + niceDay_(day) + ' <span class="sub">' + same.length + ' transfer' + (same.length === 1 ? '' : 's') + ' \u00b7 ' +
+        same.reduce(function(a, y){ return a + y.pax; }, 0) + ' pax</span>' +
+        (Object.keys(dcos).length ? '<div class="tdp">' + Object.keys(dcos).map(function(c){ return '<a href="#" onclick="trfPrev_(' + jsq_(c) + ',' + jsq_(day) + ');return false">email preview: ' + escH_(c) + '</a>'; }).join(' \u00b7 ') + '</div>' : '') + '</div>';
+    }
+    h += trfCard_(x, o.i, r);
+  });
+  if (day) h += '</div></div>';
+  el.innerHTML = h;
+}
+function trfCard_(x, i, r) {
+  var bad = trfNeeds_(x), st = x.status || 'To book', cls = 'st-' + st.toLowerCase().replace(/\s+/g, '');
+  var h = '<div class="tcard' + (bad ? ' bad' : '') + (st === 'Cancelled' ? ' cx' : '') + '">' +
+    '<div class="tt"><b>' + escH_(x.time || 'no time') + '</b> \u00b7 ' + escH_(x.guest) + ' \u00b7 ' + x.pax + ' pax <span class="tst ' + cls + '">' + escH_(st) + '</span></div>' +
+    '<div class="ta">\uD83D\uDCCD ' + escH_(x.addr || 'no pickup address') + (x.ret ? ' \u00b7 return ' + escH_(x.ret) : '') + '</div>' +
+    '<div class="tm">\u2192 ' + escH_(x.tour) + (x.brand ? ' \u00b7 ' + escH_(x.brand) : '') + (x.id ? ' \u00b7 #' + escH_(x.id) : '') + '</div>' +
+    (x.company ? '<div class="tc">\uD83D\uDE90 <b>' + escH_(x.company) + '</b>' + (x.driver ? ' \u00b7 ' + escH_(x.driver) : '') + (x.sent ? ' \u00b7 <span class="ok">\u2713 reminder sent ' + escH_(x.sent) + '</span>' : '') + '</div>' :
+      (x.driver ? '<div class="tc">Driver: ' + escH_(x.driver) + '</div>' : '')) +
+    (x.flags || []).map(function(f){ return '<div class="tf">' + escH_(f) + '</div>'; }).join('') +
+    (x.notes ? '<div class="tn">' + escH_(x.notes) + '</div>' : '') + (x.note ? '<div class="tn">\uD83D\uDCDD ' + escH_(x.note) + (x.by ? ' <span class="sub">(' + escH_(x.by) + ' ' + escH_(x.updated) + ')</span>' : '') + '</div>' : '');
+  if (TRF.open === i) {
+    var opts = ['<option value="">\u2014 no company yet \u2014</option>'].concat(r.companies.map(function(c){ return '<option' + (c.name === x.company ? ' selected' : '') + '>' + escH_(c.name) + '</option>'; }));
+    if (x.company && !r.companies.some(function(c){ return c.name === x.company; })) opts.push('<option selected>' + escH_(x.company) + '</option>');
+    h += '<div class="tform"><label>Transfer company <select id="trf-co">' + opts.join('') + '</select></label>' +
+      (r.companies.length ? '' : '<div class="note">No transfer companies yet \u2014 add them under \u201cTransfer companies\u201d at the top.</div>') +
+      '<label>Driver <input id="trf-dr" value="' + escH_(x.driver || '') + '" placeholder="name / mobile"></label>' +
+      '<label>Status <select id="trf-st">' + r.statuses.map(function(s){ return '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+      '<label>Note <input id="trf-no" value="' + escH_(x.note || '') + '" placeholder="e.g. quoted R850, confirmed by WhatsApp"></label>' +
+      '<div class="trow"><button class="primary" onclick="trfSave_(' + i + ')">Save</button><button class="quiet" onclick="TRF.open=-1;trfPaint_()">Cancel</button></div></div>';
+  } else h += '<a href="#" class="tedit" onclick="TRF.open=' + i + ';trfPaint_();return false">Assign / update \u203a</a>';
+  return h + '</div>';
+}
+function trfSave_(i) {
+  var x = TRF.r.rows[i], v = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
+  var p = { key: x.key, company: v('trf-co'), driver: v('trf-dr'), status: v('trf-st'), note: v('trf-no') };
+  if (p.company && p.status === 'To book') p.status = 'Booked';
+  TRFSAVE_CALL(p, function(r){
+    if (r && r.error) { toast(r.error, true); return; }
+    x.company = p.company; x.driver = p.driver; x.status = p.status; x.note = p.note; x.by = user; x.updated = 'just now';
+    x.flags = (x.flags || []).filter(function(f){ return !/^No transfer company/.test(f); });
+    if (!x.company && x.status !== 'Cancelled') x.flags.unshift('No transfer company yet');
+    TRF.open = -1; trfPaint_(); toast('Saved \u2014 ' + x.guest + ', ' + niceDay_(x.date));
+  }, function(e){ toast('Couldn\u2019t save \u2014 ' + ((e && e.message) || e), true); });
+}
+function trfPrev_(co, date) {
+  TRFPREV_CALL({ company: co, date: date }, function(r){
+    if (r && r.error) { toast(r.error, true); return; }
+    TRF.prev = r; trfPaint_(); try { window.scrollTo(0, 0); } catch(e) {}
+  }, function(e){ toast('Couldn\u2019t build the preview \u2014 ' + ((e && e.message) || e), true); });
+}
+function trfCoCard_(r) {
+  var h = '<div class="card" style="margin-top:6px"><div class="k-label">Transfer companies (' + r.companies.length + ')</div>';
+  if (!TRF.co) {
+    h += r.companies.length ? r.companies.map(function(c){ return '<div class="tco"><b>' + escH_(c.name) + '</b> \u00b7 ' + escH_(c.email || 'no email') + (c.mobile ? ' \u00b7 ' + escH_(c.mobile) : '') +
+      ' \u00b7 reminders ' + (c.remind ? 'yes, ' + c.before + ' day' + (c.before === 1 ? '' : 's') + ' before' : 'no') + '</div>'; }).join('') : '<div class="note">None yet.</div>';
+    return h + '<a href="#" onclick="TRF.co=true;trfPaint_();return false">Add / edit companies \u203a</a></div>';
+  }
+  var row = function(c, k){
+    c = c || { row: 0, name: '', email: '', mobile: '', contact: '', remind: false, before: 1, notes: '' };
+    return '<div class="tcof" id="tcof-' + k + '"><input data-f="name" placeholder="Company" value="' + escH_(c.name) + '"><input data-f="email" placeholder="Email" value="' + escH_(c.email) + '">' +
+      '<input data-f="mobile" placeholder="Mobile" value="' + escH_(c.mobile) + '"><input data-f="contact" placeholder="Contact person" value="' + escH_(c.contact) + '">' +
+      '<label class="tcb"><input type="checkbox" data-f="remind"' + (c.remind ? ' checked' : '') + '> send reminders</label>' +
+      '<label class="tcb">days before <input data-f="before" type="number" min="0" max="7" value="' + c.before + '" style="width:54px"></label>' +
+      '<div class="trow"><button class="primary" onclick="trfCoSave_(' + c.row + ',' + k + ')">' + (c.row ? 'Save' : 'Add company') + '</button>' +
+      (c.row ? '<button class="quiet" onclick="trfCoSave_(' + c.row + ',' + k + ',true)">Remove</button>' : '') + '</div></div>';
+  };
+  h += r.companies.map(function(c, k){ return row(c, k); }).join('') + row(null, 'new'.length * 100) +
+    '<a href="#" onclick="TRF.co=false;trfPaint_();return false">Done</a></div>';
+  return h;
+}
+function trfCoSave_(row, k, remove) {
+  var box = document.getElementById('tcof-' + k); if (!box) return;
+  var f = {}; box.querySelectorAll('[data-f]').forEach(function(e){ f[e.getAttribute('data-f')] = e.type === 'checkbox' ? e.checked : e.value; });
+  if (remove && !confirm('Remove ' + (f.name || 'this company') + ' from the list?')) return;
+  TRFCO_CALL({ row: row, name: f.name, email: f.email, mobile: f.mobile, contact: f.contact, remind: f.remind, before: f.before, notes: '', remove: !!remove }, function(r){
+    if (r && r.error) { toast(r.error, true); return; }
+    toast(remove ? 'Removed' : 'Saved'); trfLoad_(false);
+  }, function(e){ toast('Couldn\u2019t save \u2014 ' + ((e && e.message) || e), true); });
 }
 
 /* v2.30: brands (Register column D), tidied: "TItan" -> "Titan" */
@@ -7082,6 +7252,10 @@ function loadExtras_() { apiExtras(mergeExtras_, function(){}); }
 function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, err); }
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function RNUDGE_CALL(ok, err) { apiPost({ action: 'rentnudge', pin: pin, ipin: ipin }, ok, err); }
+function TRF_CALL(p, ok, err) { apiPost({ action: 'transfers', user: user, pin: pin, days: 31, fresh: p.fresh ? 'true' : '' }, ok, err); }
+function TRFSAVE_CALL(p, ok, err) { apiPost({ action: 'trfsave', user: user, pin: pin, key: p.key, company: p.company || '', driver: p.driver || '', status: p.status || '', note: p.note || '' }, ok, err); }
+function TRFCO_CALL(p, ok, err) { apiPost({ action: 'trfco', user: user, pin: pin, row: p.row || 0, name: p.name || '', email: p.email || '', mobile: p.mobile || '', contact: p.contact || '', remind: p.remind ? 'true' : '', before: p.before || 1, notes: p.notes || '', remove: p.remove ? 'true' : '' }, ok, err); }
+function TRFPREV_CALL(p, ok, err) { apiPost({ action: 'trfprev', user: user, pin: pin, company: p.company, date: p.date }, ok, err); }
 function KAYAK_CALL(p, ok, err) { apiPost({ action: 'kayak', user: user, pin: pin, days: 10, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function KCALL_CALL(p, ok, err) { apiPost({ action: 'kayakcall', user: user, pin: pin, date: p.date, time: p.time, tour: p.tour, call: p.call, newTime: p.newTime || '', note: p.note || '', guests: p.guests }, ok, err); }
 function KBOAT_CALL(p, ok, err) { apiPost({ action: 'kayakboat', user: user, pin: pin, row: p.row, name: p.name, status: p.status, problem: p.problem }, ok, err); }
