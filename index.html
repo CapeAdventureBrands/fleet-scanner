@@ -618,6 +618,31 @@
   .bmlate { border-color:var(--red) !important; }
   .bmform { border:1px dashed #999; padding:6px 10px 10px; margin-top:8px; background:#FAFAFA; }
   .bcard.bmv .bn { color:#111; }
+  /* v2.43: who's working */
+  .gsgap { flex:0 0 14px; }
+  .gsday { border:2px solid #111; background:#fff; padding:6px 10px 8px; margin-top:8px; }
+  .gsp { border-left:4px solid #999; padding:2px 0 4px 8px; margin-top:6px; }
+  .gspn { font:700 11px 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.05em; color:var(--grey); }
+  .gsi { font-size:14px; margin-top:2px; } .gsi span { color:#333; } .gsi.intern { font-size:13px; color:#555; } .gsi .sub { font-size:12px; color:var(--grey); }
+  .gsi.me { background:#FFF4CC; margin-left:-4px; padding-left:4px; }
+  .gsoff { font-size:12px; color:var(--grey); margin-top:8px; } .gsun1 { font-size:13px; color:#B7791F; font-weight:600; margin-top:6px; }
+  .gp-st { border-left-color:#D0161E; } .gp-fh { border-left-color:#1F4E8C; } .gp-ct { border-left-color:#1B7A3D; } .gp-ops { border-left-color:#888; } .gp-oth { border-left-color:#6B4E9B; }
+  .gswrap { overflow-x:auto; margin-top:10px; border:1px solid var(--line); }
+  table.gsg { border-collapse:collapse; font-size:12px; min-width:100%; }
+  table.gsg th, table.gsg td { border:1px solid #E5E5E5; padding:5px 6px; text-align:center; vertical-align:middle; white-space:nowrap; }
+  table.gsg thead th { background:#111; color:#fff; font-weight:600; position:sticky; top:0; }
+  table.gsg thead th.we { background:#333; } table.gsg thead th.td { background:var(--red); }
+  table.gsg th.nm { text-align:left; position:sticky; left:0; background:#fff; color:#111; font-weight:700; z-index:1; min-width:84px; }
+  table.gsg thead th.nm { background:#111; color:#fff; z-index:2; }
+  table.gsg td.td { box-shadow:inset 2px 0 0 var(--red), inset -2px 0 0 var(--red); }
+  table.gsg td.gp-st { background:#FCE8E9; } table.gsg td.gp-fh { background:#E7EFF8; } table.gsg td.gp-ct { background:#E6F4EA; } table.gsg td.gp-ops { background:#F0F0F0; color:#555; } table.gsg td.gp-oth { background:#EFE9F7; }
+  table.gsg tr.me th.nm { background:#FFF4CC; } table.gsg tr.sep td { background:#FAFAFA; color:var(--grey); font:700 11px 'Inter',sans-serif; text-transform:uppercase; text-align:left; }
+  .gsun { margin-top:10px; } .gsun div { font-size:13px; margin-top:3px; }
+  body.dt table.gsg { font-size:13px; } body.dt table.gsg th, body.dt table.gsg td { padding:7px 8px; }
+  .gst { font-size:14px; margin-top:3px; } .gst .gtm { font:600 12px 'Inter',sans-serif; color:var(--grey); display:inline-block; min-width:40px; }
+  .gst.bad b { color:var(--red); } .gst.me { background:#FFF4CC; margin-left:-4px; padding-left:4px; } .gst .sub { font-size:12px; color:var(--grey); }
+  .gwt { color:#B7791F; font-size:12px; font-weight:600; } .gst .gwt { margin-left:44px; } .gsun .red, .gst .red { color:var(--red); font-weight:600; }
+  table.gsg td small { color:#666; font-size:10px; } table.gsg td.gw { box-shadow:inset 0 -3px 0 #E0A030; } table.gsg td.td.gw { box-shadow:inset 2px 0 0 var(--red), inset -2px 0 0 var(--red), inset 0 -3px 0 #E0A030; }
 </style>
 </head>
 <body>
@@ -694,6 +719,13 @@
     <h2>&#8644; Bike moves</h2>
     <p class="note" id="bmv-upd"></p>
     <div id="bmv-body"></div>
+  </section>
+
+  <section id="view-roster" class="hidden">
+    <button class="back" onclick="go('home')">&#8249; Back</button>
+    <h2>&#128101; Who&rsquo;s working</h2>
+    <p class="note" id="gs-upd"></p>
+    <div id="gs-body"></div>
   </section>
 
   <section id="view-home" class="hidden">
@@ -796,6 +828,10 @@
         <div class="big">Bike moves</div>
         <div class="sub">Stellenbosch &#8644; Franschhoek &#8644; Warehouse &mdash; today&rsquo;s moves to tick off, shortfalls per day</div>
       </button>
+      <button class="tile" onclick="dashFleet = brandFleet_(); requireRole('workshop','dash')" id="tile-wdash">
+        <div class="big">Fleet dashboard</div>
+        <div class="sub">What&rsquo;s where by size, gaps, bikes down, due for service</div>
+      </button>
       <button class="tile" onclick="requireRole('workshop','wsplan')" id="tile-wsplan">
         <div class="big">Send to workshop next <span class="lock">&#128274;</span></div>
         <div class="sub">Which bikes to bring in first &mdash; service due, faults, stiff shocks. Plan a slow week.</div>
@@ -846,6 +882,10 @@
       <button class="tile" onclick="go('bmv')" id="tile-bmv-of">
         <div class="big">Bike moves</div>
         <div class="sub">Stellenbosch &#8644; Franschhoek &#8644; Warehouse &mdash; today&rsquo;s moves to tick off, shortfalls per day</div>
+      </button>
+      <button class="tile" onclick="go('roster')" id="of-roster">
+        <div class="big">Who&rsquo;s working</div>
+        <div class="sub">Guide schedule &mdash; who&rsquo;s where, next 7 days or the whole month</div>
       </button>
       <button class="tile" onclick="openFleet_(brandFleet_())" id="tile-dash">
         <div class="big">Fleet dashboard <span class="lock">&#128274;</span></div>
@@ -1614,7 +1654,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbw6kSB-niPHdDfj2gHIE2okmOtc0mJ_MYQG9YgL4v3StphumlRiqFkWI0hTSvEpSPhQ/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwK5rFKdNf52CtqcHtLnusZBSCeefRkH3rpiaodoZZoo2-k0x9yfwnqfDQYc3mzYkUc/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1627,7 +1667,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.42';
+var UI_VERSION = 'v2.44';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1744,7 +1784,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf','view-bmv'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf','view-bmv','view-roster'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -3383,7 +3423,7 @@ function wpUnplan_(aid) {
 /* ===================== v2.4: tile colours, icons and live badges =====================
    Edge colour = kind of tile: green = your daily jobs, amber = problems, grey = look things up. Badges show what's still to do. */
 var TILE_IC = {"bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11M6 17l4-8h7M10 9 8 5H6\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17v.5\"/>", "pin": "<path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "clip": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 13l2 2 4-4\"/>", "move": "<path d=\"M4 8h14l-3-3M20 16H6l3 3\"/>", "tools": "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.7-.4-.4-2.7z\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>", "box": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6.2\"/>", "shield": "<path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M15 8l2 2\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "doc": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>"};
-var TILE_KIND = {"tile-bmv-ws": ["daily", "move"], "tile-bmv-of": ["daily", "move"], "tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ahead": ["look", "chart"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
+var TILE_KIND = {"tile-wdash": ["look", "pin"], "of-roster": ["look", "user"], "tile-bmv-ws": ["daily", "move"], "tile-bmv-of": ["daily", "move"], "tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ahead": ["look", "chart"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
 function decorateTiles_() {
   Object.keys(TILE_KIND).forEach(function(id){
     var t = document.getElementById(id);
@@ -4842,7 +4882,7 @@ function isIntern_() {
 function paintHome_() {
   paintRoles_();
   var show_ = function(id, on){ var el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
-  show_('tile-bmv-ws', canBmv_()); show_('tile-bmv-of', canBmv_());   // v2.41
+  show_('tile-bmv-ws', canBmv_()); show_('tile-bmv-of', canBmv_()); show_('of-roster', canGs_());   // v2.41 / v2.44
   if (!brand) {
     renderGreet_();
     document.getElementById('wel-name').textContent = user ? ', ' + user : '';
@@ -5302,6 +5342,9 @@ function go(view) {
     renderInv_();
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
+  } else if (view === 'roster') {       // v2.43: Who's working
+    if (!canGs_()) { toast('Who\u2019s working is in the Office / Admin section', true); go('welcome'); return; }
+    show('view-roster'); gsPaint_(); gsLoad_(false);
   } else if (view === 'bmv') {          // v2.41: Bike moves
     if (!canBmv_()) { toast('Bike moves are for the office, management and the workshop', true); go('welcome'); return; }
     show('view-bmv'); bmvPaint_(); bmvLoad_(false);
@@ -5719,7 +5762,7 @@ function ctkGearSave_(row) {
 /* v2.34: laptop / desktop layout. Phones are untouched: everything below only acts when the window is 1000px+ wide. */
 var DT = { on: false, list: '', cur: '', cam: false, acts: [], ctkTried: false };
 var DT_WIDE = { 'view-welcome': 1, 'view-home': 1, 'view-hub-guide': 1, 'view-hub-rent': 1, 'view-hub-ws': 1, 'view-hub-office': 1,
-  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-bmv': 1, 'view-flist': 1, 'view-rentals': 1 };
+  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-bmv': 1, 'view-roster': 1, 'view-flist': 1, 'view-rentals': 1 };
 var DT_LIST = { 'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-flist': 1, 'view-rentals': 1, 'view-hpick': 1, 'view-wsplan': 1 };
 var DT_DETAIL = { 'view-job': 1, 'view-bike': 1, 'view-hist': 1, 'view-fcd': 1 };
 function dtPhoneForced_() { try { return localStorage.getItem('cab_layout') === 'phone'; } catch(e) { return false; } }
@@ -5763,6 +5806,7 @@ function dtItems_() {
   if (!konly) {
     var S = 'Bikes \u2019n Wines';
     add(S, 'Guide', function(){ dtBrand_('bnw', function(){ openArea_('guide'); }); }, ['bnw:view-hub-guide', 'bnw:view-home']);
+    if (canGs_()) add(S, 'Who\u2019s working', function(){ dtBrand_('bnw', function(){ go('roster'); }); }, ['view-roster']);
     if (!intern) {
       add(S, 'Where are the bikes?', function(){ dtBrand_('bnw', function(){ go('gd'); }); }, ['view-gd']);
       add(S, 'Bike forecast', function(){ dtBrand_('bnw', function(){ go('fc'); }); }, ['view-fc', 'view-fcd']);
@@ -5937,6 +5981,137 @@ function dtText_(d) {
   var u = d === 0 ? 1 : Math.max(0.8, Math.min(1.6, Math.round((dtZoomUser_() + d) * 100) / 100));
   try { localStorage.setItem('cab_zoom', String(u)); } catch(e) {}
   dtShown_(DT.cur); toast('Text size ' + Math.round(DT.z * 100) + '% on this computer');
+}
+
+/* v2.43: Who's working - BnW Guide Schedule, next 7 days / this month / next month, by place (phone) or grid (laptop) */
+var GS = { r: null, busy: false, err: '', span: '7', mode: '' };
+var GS_PLACES = [['st', 'Stellenbosch'], ['fh', 'Franschhoek'], ['ct', 'Cape Town & hikes'], ['ops', 'On site / ops'], ['oth', 'Other']];
+function canGs_() { return role === 'admin' || (DB.people || []).some(function(p){ return p.name === user && p.office; }); }   // v2.44: Office / Admin only
+var GS_TYPE = { FAM: 'Fam', HALF: 'Half', LUX: 'Lux', VM: 'VM', WM: 'WM', MR: 'MR', JONK: 'Jonkershoek', WALK: 'Walk', WATERFALL: 'Waterfall' };
+/** Manifest tour -> "STB Fam 3", "FHK Half E 7", "LHH RISE 9", "CT CITY 6" */
+function gsLabel_(T) {
+  var w = String(T.code || '').split(' '), site = w[0] === 'ST' ? 'STB' : w[0] === 'FH' ? 'FHK' : '';
+  var lab = site ? site + ' ' + (GS_TYPE[w[1]] || w.slice(1).join(' ')) : (T.code || T.name);
+  if (T.ebike && !/EBIKE/.test(lab)) lab += ' E';
+  return lab + ' ' + T.pax;
+}
+function gsTourPlace_(T) {
+  var n = String(T.name || '') + ' ' + String(T.place || '');
+  return /stellenbosch|skilpadvlei|ida.?s valley|jonkershoek/i.test(n) ? 'st' : /franschhoek|rickety|mont rochelle/i.test(n) ? 'fh' : 'ct';
+}
+function gsPlace_(code) {
+  var c = String(code || '').trim().toUpperCase();
+  if (/^ST\b/.test(c)) return 'st';
+  if (/^FH\b/.test(c)) return 'fh';
+  if (/^(TBM|LHH|LH|BITES|PANO|CT|TABLE|LIONS?)\b/.test(c)) return 'ct';
+  if (/^(OPS|ON SITE|STBY|STANDBY|AHS|WH|MP|OFFICE|WORKSHOP)\b/.test(c)) return 'ops';
+  return 'oth';
+}
+function gsNorm_(s) { return String(s || '').toLowerCase().replace(/[^a-z]/g, ''); }
+function gsRange_(span, today) {
+  var d = new Date(today + 'T12:00:00'), iso = function(x){ return isoDay_(x); };
+  if (span === 'month' || span === 'next') {
+    var y = d.getFullYear(), m = d.getMonth() + (span === 'next' ? 1 : 0);
+    return [iso(new Date(y, m, 1, 12)), iso(new Date(y, m + 1, 0, 12))];
+  }
+  return [today, iso(new Date(d.getTime() + 6 * 864e5))];
+}
+function gsLoad_(fresh) {
+  if (GS.busy) return;
+  var rg = gsRange_(GS.span, isoDay_(new Date()));
+  GS.busy = true; gsPaint_();
+  GS_CALL({ from: rg[0], to: rg[1], fresh: !!fresh }, function(r){
+    GS.busy = false;
+    if (r && r.error) GS.err = r.error; else { GS.r = r; GS.err = ''; }
+    gsPaint_();
+  }, function(e){ GS.busy = false; GS.err = (e && e.message) || String(e); gsPaint_(); });
+}
+/** "(G)" at the end of an intern's code = the guide they're with: first letter of a guide's name, else of their last name ("Kyle M" = M). */
+function gsWith_(code, guides) {
+  var m = String(code || '').match(/\(([A-Za-z])\)\s*$/); if (!m) return '';
+  var L = m[1].toUpperCase(), a = guides.filter(function(g){ return g.charAt(0).toUpperCase() === L; });
+  if (a.length === 1) return a[0];
+  var b = guides.filter(function(g){ var w = g.trim().split(/\s+/); return w.length > 1 && w[w.length - 1].charAt(0).toUpperCase() === L; });
+  return b.length === 1 ? b[0] : '';
+}
+function gsPaint_() {
+  var el = document.getElementById('gs-body'), up = document.getElementById('gs-upd'); if (!el) return;
+  var r = GS.r;
+  if (up) up.innerHTML = 'From the BnW Guide Schedule' + (r && r.url ? ' \u00b7 <a href="' + escH_(r.url) + '" target="_blank" rel="noopener">open it \u2197</a>' : '') +
+    (r ? ' \u00b7 read ' + escH_(r.updated || '') : '') + ' \u00b7 <a href="#" onclick="gsLoad_(true);return false">refresh</a>';
+  var mode = GS.mode || (DT.on ? 'grid' : 'place');
+  var h = '<div class="tchips">' + [['7', 'Next 7 days'], ['month', 'This month'], ['next', 'Next month']].map(function(c){
+    return '<button class="tchip' + (GS.span === c[0] ? ' on' : '') + '" onclick="GS.span=' + jsq_(c[0]) + ';gsLoad_(false)">' + c[1] + '</button>'; }).join('') +
+    '<span class="gsgap"></span>' + [['place', 'By place'], ['grid', 'Grid']].map(function(c){
+    return '<button class="tchip' + (mode === c[0] ? ' on' : '') + '" onclick="GS.mode=' + jsq_(c[0]) + ';gsPaint_()">' + c[1] + '</button>'; }).join('') + '</div>';
+  if (GS.err) h += '<p class="note" style="color:var(--red)">' + escH_(GS.err) + '</p>';
+  if (!r || GS.busy) { el.innerHTML = h + '<p class="note">Reading the guide schedule\u2026</p>'; return; }
+  var guides = r.people.filter(function(p){ return !p.intern; }).map(function(p){ return p.name; });
+  var isIntern = {}; r.people.forEach(function(p){ isIntern[p.name] = p.intern; });
+  var me = gsNorm_(user);
+  if (r.days.some(function(d){ return d.missing; })) h += '<p class="note">No tab on the guide schedule yet for part of this period.</p>';
+  if (r.manifestErr) h += '<p class="note" style="color:var(--red)">Couldn\u2019t read the manifest: ' + escH_(r.manifestErr) + ' \u2014 showing the guide schedule only.</p>';
+  var tourOf = function(d, x){ return x.t != null && d.tours ? d.tours[x.t] : null; };
+  if (mode === 'grid') {
+    var days = r.days, ppl = r.people.filter(function(p){ return days.some(function(d){ return d.items.some(function(x){ return x.who === p.name; }); }); });
+    h += '<div class="gswrap"><table class="gsg"><thead><tr><th class="nm">Who</th>' + days.map(function(d){
+      var dt = new Date(d.date + 'T12:00:00'), we = dt.getDay() === 0 || dt.getDay() === 6;
+      return '<th class="' + (d.date === r.today ? 'td ' : '') + (we ? 'we' : '') + '">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()] + '<br>' + dt.getDate() + '</th>'; }).join('') + '</tr></thead><tbody>';
+    ppl.forEach(function(p, k){
+      if (p.intern && (k === 0 || !ppl[k - 1].intern)) h += '<tr class="sep"><td colspan="' + (days.length + 1) + '">Interns</td></tr>';
+      h += '<tr class="' + (gsNorm_(p.name) === me ? 'me' : '') + '"><th class="nm">' + escH_(p.name) + '</th>' + days.map(function(d){
+        var it = d.items.filter(function(x){ return x.who === p.name; })[0], T = it && tourOf(d, it), pl = T ? gsTourPlace_(T) : it ? gsPlace_(it.code) : '';
+        var txt = T ? '<b>' + escH_(gsLabel_(T)) + '</b>' + (T.time ? '<br><small>' + escH_(T.time) + (T.pvt ? ' pvt' : '') + '</small>' : '') : it ? escH_(it.code) : '';
+        var warn = !p.intern && it && !/\([A-Za-z]\)\s*$/.test(it.code) && ((T && T.flags.some(function(f){ return /schedule says/.test(f); })) || it.notOnManifest);
+        return '<td class="' + (d.date === r.today ? 'td ' : '') + (pl ? 'gp-' + pl : '') + (warn ? ' gw' : '') + '" title="' + escH_(it ? 'Schedule: ' + it.code + (T ? ' \u00b7 ' + T.name + (T.flags.length ? ' \u00b7 ' + T.flags.join(', ') : '') : it.notOnManifest ? ' \u00b7 not on the manifest' : '') : '') + '">' + txt + '</td>'; }).join('') + '</tr>';
+    });
+    h += '</tbody></table></div>';
+    var probs = [];
+    days.forEach(function(d){
+      (d.tours || []).forEach(function(T){ if (T.flags.length) probs.push('<div><b>' + niceDay_(d.date) + '</b> ' + escH_((T.time ? T.time + ' ' : '') + gsLabel_(T)) + ' \u2014 <span class="' + (T.guides.length ? 'gwt' : 'red') + '">' + escH_(T.flags.join(' \u00b7 ')) + '</span></div>'); });
+      d.items.forEach(function(x){ if (x.notOnManifest) probs.push('<div><b>' + niceDay_(d.date) + '</b> ' + escH_(x.who + ': ' + x.code) + ' \u2014 <span class="gwt">not on the manifest</span></div>'); });
+      if (d.unalloc) probs.push('<div><b>' + niceDay_(d.date) + '</b> Unallocated: ' + escH_(d.unalloc) + '</div>');
+    });
+    if (probs.length) h += '<div class="card gsun"><div class="k-label">To check</div>' + probs.join('') + '</div>';
+  } else {
+    h += '<div class="kdays">';
+    r.days.forEach(function(d){
+      var nG = d.items.filter(function(x){ return !isIntern[x.who]; }).length, tours = d.tours || [];
+      h += '<div class="kdcol"><div class="kday">' + niceDay_(d.date) + (d.date === r.today ? ' \u00b7 today' : '') + ' <span class="sub">' +
+        (d.missing ? 'not on the schedule yet' : nG + ' working' + (tours.length ? ' \u00b7 ' + tours.length + ' tour' + (tours.length === 1 ? '' : 's') + ' \u00b7 ' + tours.reduce(function(a, T){ return a + T.pax; }, 0) + ' guests' : '')) + '</span></div>';
+      if (!d.missing && !d.items.length && !tours.length) h += '<div class="gsday"><div class="sub">Nobody scheduled, no tours</div></div>';
+      if (d.items.length || tours.length) {
+        h += '<div class="gsday">';
+        GS_PLACES.forEach(function(pl){
+          var ts = tours.filter(function(T){ return gsTourPlace_(T) === pl[0]; }).sort(function(a, b){ return (a.time || '99') < (b.time || '99') ? -1 : 1; });
+          var other = d.items.filter(function(x){ return x.t == null && gsPlace_(x.code) === pl[0]; });
+          if (!ts.length && !other.length) return;
+          h += '<div class="gsp gp-' + pl[0] + '"><div class="gspn">' + pl[1] + '</div>';
+          ts.forEach(function(T){
+            var bad = !T.guides.length, mine = T.guides.concat(T.interns).some(function(n){ return gsNorm_(n) === me; });
+            h += '<div class="gst' + (bad ? ' bad' : '') + (mine ? ' me' : '') + '"><span class="gtm">' + escH_(T.time || '--:--') + '</span> <b>' + escH_(gsLabel_(T)) + '</b>' + (T.pvt ? ' <span class="sub">pvt</span>' : '') +
+              ' \u2014 ' + (T.guides.length ? escH_(T.guides.join(' + ')) : '<span class="red">no guide</span>') +
+              (T.interns.length ? ' <span class="sub">+ ' + escH_(T.interns.join(', ')) + '</span>' : '') +
+              (T.flags.filter(function(f){ return f !== 'No guide'; }).length ? '<div class="gwt">' + escH_(T.flags.filter(function(f){ return f !== 'No guide'; }).join(' \u00b7 ')) + '</div>' : '') + '</div>';
+          });
+          other.forEach(function(x){
+            var w = isIntern[x.who] ? gsWith_(x.code, guides) : '';
+            h += '<div class="gsi' + (gsNorm_(x.who) === me ? ' me' : '') + (isIntern[x.who] ? ' intern' : '') + '"><b>' + escH_(x.who) + '</b> <span>' + escH_(x.code) + '</span>' +
+              (isIntern[x.who] ? ' <span class="sub">intern' + (w ? ' with ' + escH_(w) : '') + '</span>' : '') + (x.notOnManifest ? ' <span class="gwt">not on the manifest</span>' : '') + '</div>';
+          });
+          h += '</div>';
+        });
+        if (d.unalloc) h += '<div class="gsun1">Unallocated: ' + escH_(d.unalloc) + '</div>';
+        var off = guides.filter(function(g){ return !d.items.some(function(x){ return x.who === g; }); });
+        if (off.length && !d.missing) h += '<div class="sub gsoff">Not scheduled: ' + off.map(escH_).join(', ') + '</div>';
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div>';
+  }
+  h += '<p class="note" style="margin-top:12px">Who = the BnW Guide Schedule. Tour, time and guests = the manifest. STB Stellenbosch \u00b7 FHK Franschhoek \u00b7 Fam family \u00b7 Half half day \u00b7 Lux luxury \u00b7 VM/WM meander \u00b7 E e-bike \u00b7 pvt private \u00b7 the number = guests. Amber = the schedule disagrees with the manifest. Changes are made on the schedule itself.</p>';
+  el.innerHTML = h;
 }
 
 /* v2.41: Bike moves between sites - Tarina's sheet ("Moves" tab) + needs from the manifest (bike forecast) */
@@ -7444,6 +7619,7 @@ function loadExtras_() { apiExtras(mergeExtras_, function(){}); }
 function JOB_CALL(p, ok, err) { p.action = 'job'; p.pin = pin; apiPost(p, ok, err); }
 function RENT_CALL(o, ok, err) { apiPost({ action: 'rent', rental: o, user: user, pin: pin, ipin: ipin }, ok, err); }
 function RNUDGE_CALL(ok, err) { apiPost({ action: 'rentnudge', pin: pin, ipin: ipin }, ok, err); }
+function GS_CALL(p, ok, err) { apiPost({ action: 'guidesched', user: user, pin: pin, from: p.from, to: p.to, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function BMV_CALL(p, ok, err) { apiPost({ action: 'bikemoves', user: user, pin: pin, days: 31, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function BMVADD_CALL(p, ok, err) { apiPost({ action: 'bmadd', user: user, pin: pin, date: p.date, from: p.from, to: p.to, type: p.type, qty: p.qty, note: p.note || '' }, ok, err); }
 function BMVDONE_CALL(p, ok, err) { apiPost({ action: 'bmdone', user: user, pin: pin, row: p.row, sig: p.sig, done: p.done ? 'true' : '' }, ok, err); }
