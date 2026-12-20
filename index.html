@@ -1654,7 +1654,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwK5rFKdNf52CtqcHtLnusZBSCeefRkH3rpiaodoZZoo2-k0x9yfwnqfDQYc3mzYkUc/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyWzM_qdEFgcuKjCOrCb2DTpaA2yVCuFQxRFfDmRn22vaaG22bxfF2sbt_Po2t6lMeh/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1667,7 +1667,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.44';
+var UI_VERSION = 'v2.45';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -6041,9 +6041,9 @@ function gsPaint_() {
     (r ? ' \u00b7 read ' + escH_(r.updated || '') : '') + ' \u00b7 <a href="#" onclick="gsLoad_(true);return false">refresh</a>';
   var mode = GS.mode || (DT.on ? 'grid' : 'place');
   var h = '<div class="tchips">' + [['7', 'Next 7 days'], ['month', 'This month'], ['next', 'Next month']].map(function(c){
-    return '<button class="tchip' + (GS.span === c[0] ? ' on' : '') + '" onclick="GS.span=' + jsq_(c[0]) + ';gsLoad_(false)">' + c[1] + '</button>'; }).join('') +
+    return '<button class="tchip' + (GS.span === c[0] ? ' on' : '') + '" onclick="GS.span=\'' + jsq_(c[0]) + '\';gsLoad_(false)">' + c[1] + '</button>'; }).join('') +
     '<span class="gsgap"></span>' + [['place', 'By place'], ['grid', 'Grid']].map(function(c){
-    return '<button class="tchip' + (mode === c[0] ? ' on' : '') + '" onclick="GS.mode=' + jsq_(c[0]) + ';gsPaint_()">' + c[1] + '</button>'; }).join('') + '</div>';
+    return '<button class="tchip' + (mode === c[0] ? ' on' : '') + '" onclick="GS.mode=\'' + jsq_(c[0]) + '\';gsPaint_()">' + c[1] + '</button>'; }).join('') + '</div>';
   if (GS.err) h += '<p class="note" style="color:var(--red)">' + escH_(GS.err) + '</p>';
   if (!r || GS.busy) { el.innerHTML = h + '<p class="note">Reading the guide schedule\u2026</p>'; return; }
   var guides = r.people.filter(function(p){ return !p.intern; }).map(function(p){ return p.name; });
@@ -6171,7 +6171,7 @@ function bmvPaint_() {
   var late = r.moves.filter(function(m){ return !m.done && m.date < today; });
   h += '<div class="tchips">' + [[7, 'Next 7 days'], [14, 'Next 14 days'], [31, 'Next 31 days']].map(function(c){
     return '<button class="tchip' + (BMV.span === c[0] ? ' on' : '') + '" onclick="BMV.span=' + c[0] + ';bmvPaint_()">' + c[1] + '</button>'; }).join('') +
-    '<button class="tchip" onclick="BMV.add=' + jsq_(today) + ';bmvPaint_()">+ Add a move</button></div>';
+    '<button class="tchip" onclick="BMV.add=\'' + jsq_(today) + '\';bmvPaint_()">+ Add a move</button></div>';
   if (BMV.add && !(BMV.add >= today && BMV.add <= end && bmvDayHas_(BMV.add))) h += '<div class="card">' + bmvForm_(BMV.add, r) + '</div>';
   if (late.length) h += '<div class="card bmlate"><div class="k-label">Not ticked yet \u2014 earlier days</div>' + late.map(function(m){ return bmvMove_(m, r, true); }).join('') + '</div>';
   var days = [];
@@ -6199,7 +6199,7 @@ function bmvPaint_() {
     });
     h += '</div>';
     mv.forEach(function(m){ h += bmvMove_(m, r, false); });
-    h += BMV.add === day ? bmvForm_(day, r) : '<a href="#" class="tedit" onclick="BMV.add=' + jsq_(day) + ';bmvPaint_();return false">+ add a move this day</a>';
+    h += BMV.add === day ? bmvForm_(day, r) : '<a href="#" class="tedit" onclick="BMV.add=\'' + jsq_(day) + '\';bmvPaint_();return false">+ add a move this day</a>';
     h += '</div>';
   });
   h += '</div><p class="note" style="margin-top:14px">\u201cThere\u201d = active bikes the app has at the site now, plus moves on earlier days not ticked yet. Bikes moving in count for the day; bikes moving out count as leaving after the tours. ' +
@@ -6294,7 +6294,7 @@ function trfPaint_() {
     trfCoCard_(r) + '</div>';
   var cos = {}; rows.forEach(function(x){ if (x.company) cos[x.company] = 1; });
   var chips = [['all', 'All (' + rows.length + ')'], ['need', 'Needs sorting (' + need.length + ')']].concat(Object.keys(cos).sort().map(function(c){ return ['co:' + c, c]; }));
-  h += '<div class="tchips">' + chips.map(function(c){ return '<button class="tchip' + (TRF.f === c[0] ? ' on' : '') + '" onclick="TRF.f=' + jsq_(c[0]) + ';TRF.open=-1;trfPaint_()">' + escH_(c[1]) + '</button>'; }).join('') + '</div>';
+  h += '<div class="tchips">' + chips.map(function(c){ return '<button class="tchip' + (TRF.f === c[0] ? ' on' : '') + '" onclick="TRF.f=\'' + jsq_(c[0]) + '\';TRF.open=-1;trfPaint_()">' + escH_(c[1]) + '</button>'; }).join('') + '</div>';
   var show = rows.map(function(x, i){ return { x: x, i: i }; }).filter(function(o){
     return TRF.f === 'all' || (TRF.f === 'need' && trfNeeds_(o.x)) || (TRF.f.indexOf('co:') === 0 && o.x.company === TRF.f.slice(3)); });
   if (!show.length) h += '<p class="note">' + (rows.length ? 'Nothing in this filter.' : 'No transfers on the manifest for the next ' + r.days + ' days.') + '</p>';
