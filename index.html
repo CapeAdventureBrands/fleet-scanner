@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>CAB Fleet Scanner</title>
+<title>CAB NEO App</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
@@ -652,6 +652,10 @@
   .gswab { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; } .gswab .primary { background:#25D366; border-color:#25D366; }
   .gswaq { margin:4px 0 8px; } table.gsg th { cursor:pointer; } table.gsg th.nm { cursor:auto; } table.gsg th.gswah { background:#25D366; color:#fff; }
   table.gsg td.gtap:hover { filter:brightness(0.95); } table.gsg td.gpk { box-shadow:inset 0 0 0 2px #111; }
+  .gswabig { font:600 14px 'Inter',sans-serif; padding:7px 14px; margin:0 6px 4px 0; border:2px solid #25D366; color:#128C4B; background:#fff; border-radius:18px; cursor:pointer; }
+  .gswabig.on, .gswabig:hover { background:#25D366; color:#fff; }
+  .gswath { display:block; margin:4px auto 0; width:max-content; font-size:10px; font-weight:700; padding:1px 7px; border-radius:9px; background:#25D366; color:#fff; letter-spacing:.2px; }
+  table.gsg th.gswah .gswath { background:#fff; color:#128C4B; }
 </style>
 </head>
 <body>
@@ -659,7 +663,7 @@
 <button id="dtswap" style="display:none" onclick="dtLayout_(false)">Computer layout</button>
 <div class="wrap">
   <header>
-    <h1>CAB Fleet Scanner</h1>
+    <h1>CAB NEO App</h1>
     <span class="who" id="whoami"></span>
   </header>
   <div class="fresh" id="fresh"></div>
@@ -669,7 +673,7 @@
 
   <!-- WHO -->
   <section id="view-who">
-    <h2>Who is scanning?</h2>
+    <h2>Who are you?</h2>
     <div class="chips" id="people"></div>
   </section>
 
@@ -1663,7 +1667,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwfWEYLFbJlSzS3CTeEhcW2jzizkjrOgIltPM5UU3DnGrCY_vk4GHuvJrDGk37hGXV4/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwFumzZODYuyLPx-rbPVdfXpufy-Gq3rJwW5XwDDBCseSPBXSgYL682RjGidr3HWw5f/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1676,7 +1680,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.47';
+var UI_VERSION = 'v2.49';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -5305,7 +5309,7 @@ function go(view) {
   if (INTERN_NO[view] && isIntern_()) { toast('That\u2019s not on the intern screen \u2014 ask a guide', true); return; }
   stopScanner();
   document.getElementById('whoami').innerHTML = user
-    ? 'Scanning as <b>' + user + '</b> \u00b7 <a href="#" onclick="switchUser();return false">not you?</a>' : '';
+    ? 'Signed in as <b>' + user + '</b> \u00b7 <a href="#" onclick="switchUser();return false">not you?</a>' : '';
   if (view === 'home') {
     var tagged = DB.bikes.filter(function(b){ return b.barcode; }).length;
     var mine = (DB.onTour || []).filter(function(t){ return t.guide === user && !notDueYet_(t); });
@@ -5849,7 +5853,7 @@ function dtAct_(i) { var a = DT.acts[i]; if (a) { try { a(); } catch(e) { toast(
 function dtNav_() {
   var nav = document.getElementById('dtnav'); if (!nav) return;
   if (!DT.on || !user) { nav.innerHTML = ''; return; }
-  var items = dtItems_(), sec = null, h = '<div class="dtlogo">CAB <span>Fleet</span></div>';
+  var items = dtItems_(), sec = null, h = '<div class="dtlogo">CAB <span>NEO</span></div>';
   DT.acts = items.map(function(x){ return x.fn; });
   var shown = [DT.cur, DT.list].filter(String);
   items.forEach(function(x, i){
@@ -6105,11 +6109,13 @@ function gsWaCopy_() {
 }
 function gsWaCard_() {
   if (!GS.wa || !gsDay_(GS.wa)) return '';
-  var txt = gsWaText_(GS.wa);
+  var txt = '';
+  try { txt = gsWaText_(GS.wa); } catch (e) { return '<div class="card gswa" id="gs-wa"><p class="note" style="color:var(--red)">Couldn\u2019t build the WhatsApp message: ' + escH_(e.message || String(e)) + '. Send Tim a screenshot of this.</p></div>'; }
   return '<div class="card gswa" id="gs-wa"><div class="k-label">WhatsApp reminder \u2014 ' + escH_(niceDay_(GS.wa)) + '</div>' +
     '<p class="note" style="margin:4px 0 6px">Built from the schedule and the manifest. Add the senior on call and any extra notes, then send.</p>' +
     '<textarea id="gs-watxt" rows="14">' + escH_(txt) + '</textarea>' +
-    '<div class="gswab"><button class="primary" onclick="gsWaSend_()">Open in WhatsApp</button><button class="quiet" onclick="gsWaCopy_()">Copy</button><button class="quiet" onclick="GS.wa=\'\';gsPaint_()">Close</button></div></div>';
+    '<div class="gswab"><button class="primary" onclick="gsWaSend_()">Open in WhatsApp</button><button class="quiet" onclick="gsWaCopy_()">Copy</button><button class="quiet" onclick="GS.wa=\'\';gsPaint_()">Close</button></div>' +
+    (DT.on ? '<p class="note" style="margin:6px 0 0">On a computer this opens WhatsApp Web or the WhatsApp app \u2014 pick the guides group there. Or press Copy and paste it.</p>' : '') + '</div>';
 }
 function gsPaint_() {
   var el = document.getElementById('gs-body'), up = document.getElementById('gs-upd'); if (!el) return;
@@ -6128,19 +6134,20 @@ function gsPaint_() {
   var me = gsNorm_(user);
   if (r.days.some(function(d){ return d.missing; })) h += '<p class="note">No tab on the guide schedule yet for part of this period.</p>';
   if (r.manifestErr) h += '<p class="note" style="color:var(--red)">Couldn\u2019t read the manifest: ' + escH_(r.manifestErr) + ' \u2014 showing the guide schedule only.</p>';
-  h += gsWaCard_();
+  if (mode !== 'grid') h += gsWaCard_();
   var tourOf = function(d, x){ return x.t != null && d.tours ? d.tours[x.t] : null; };
   if (mode === 'grid') {
     var days = r.days, ppl = r.people.filter(function(p){ return days.some(function(d){ return d.items.some(function(x){ return x.who === p.name; }); }); });
     var tmr = isoDay_(new Date(new Date(r.today + 'T12:00:00').getTime() + 864e5));
-    h += '<div class="gswaq"><span class="sub">WhatsApp reminder:</span> ' + [[r.today, 'Today'], [tmr, 'Tomorrow']].filter(function(x){ return gsDay_(x[0]); }).map(function(x){
-      return '<button class="tchip' + (GS.wa === x[0] ? ' on' : '') + '" onclick="gsWaOpen_(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + ' <span class="sub">or tap a day at the top of the grid · tap a tour for its details</span></div>';
+    h += '<div class="gswaq">' + [[r.today, 'today'], [tmr, 'tomorrow']].filter(function(x){ return gsDay_(x[0]); }).map(function(x){
+      return '<button class="gswabig' + (GS.wa === x[0] ? ' on' : '') + '" onclick="gsWaOpen_(\'' + x[0] + '\')">WhatsApp message for ' + x[1] + '</button>'; }).join('') +
+      ' <span class="sub">or the green WhatsApp under any day \u00b7 click a tour for its details</span></div>' + gsWaCard_();
     if (GS.pick) { var pk = GS.pick.split('|'), pd = gsDay_(pk[0]), pT = pd && pd.tours ? pd.tours[Number(pk[1])] : null;
       if (pT) h += '<div class="card gspick" id="gs-pick"><div class="k-label">' + escH_(niceDay_(pk[0]) + (pT.time ? ' · ' + pT.time : '')) + ' — ' + escH_(pT.guides.join(' + ') || 'no guide') +
         (pT.interns.length ? ' + ' + escH_(pT.interns.join(', ')) : '') + ' <a href="#" style="float:right" onclick="GS.pick=\'\';gsPaint_();return false">close</a></div>' + gsDetail_(pT) + '</div>'; }
     h += '<div class="gswrap"><table class="gsg"><thead><tr><th class="nm">Who</th>' + days.map(function(d){
       var dt = new Date(d.date + 'T12:00:00'), we = dt.getDay() === 0 || dt.getDay() === 6;
-      return '<th class="' + (d.date === r.today ? 'td ' : '') + (we ? 'we' : '') + (GS.wa === d.date ? ' gswah' : '') + '" onclick="gsWaOpen_(\'' + d.date + '\')" title="WhatsApp reminder for this day">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()] + '<br>' + dt.getDate() + '</th>'; }).join('') + '</tr></thead><tbody>';
+      return '<th class="' + (d.date === r.today ? 'td ' : '') + (we ? 'we' : '') + (GS.wa === d.date ? ' gswah' : '') + '" onclick="gsWaOpen_(\'' + d.date + '\')" title="WhatsApp reminder for this day">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()] + '<br>' + dt.getDate() + (d.missing || !d.items.length ? '' : '<span class="gswath">WhatsApp</span>') + '</th>'; }).join('') + '</tr></thead><tbody>';
     ppl.forEach(function(p, k){
       if (p.intern && (k === 0 || !ppl[k - 1].intern)) h += '<tr class="sep"><td colspan="' + (days.length + 1) + '">Interns</td></tr>';
       h += '<tr class="' + (gsNorm_(p.name) === me ? 'me' : '') + '"><th class="nm">' + escH_(p.name) + '</th>' + days.map(function(d){
