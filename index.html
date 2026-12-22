@@ -697,6 +697,20 @@
   .salfx { padding:7px 0; border-top:1px solid #eee; font-size:14px; } .salst { font-size:11px; font-weight:700; border-radius:9px; padding:1px 8px; color:#fff; background:#999; white-space:nowrap; }
   .salst.ok { background:#1B7A2D; } .salst.bad { background:var(--red); } .salst.amb { background:#B7791F; } .salst.grey { background:#888; }
   @media (max-width:420px) { .salkpi { grid-template-columns:repeat(2, 1fr); } .salrw { width:92px; } }
+  /* v2.53 Agent radar + follow-ups */
+  #agr-list .salgrid { align-items:start; }
+  .agc { border:1.5px solid #e2e2e2; border-radius:5px; padding:8px 10px; font-size:14px; } .agc.open { border-color:#111; }
+  .agh { cursor:pointer; } .agk { font-size:11px; color:#666; border:1px solid #ccc; border-radius:9px; padding:0 6px; } .agrd { font-size:11px; font-weight:700; color:#fff; background:#B5651D; border-radius:9px; padding:1px 7px; }
+  .agl { margin-top:3px; } .agw { margin-top:3px; font-size:13px; color:#333; }
+  .agd { margin-top:8px; border-top:1px solid #eee; padding-top:6px; } table.agy { border-collapse:collapse; font-size:13px; } table.agy th, table.agy td { padding:2px 8px; text-align:right; } table.agy td:first-child { text-align:left; color:#666; }
+  .agcharts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 4px; }
+  .agbars { display:flex; gap:2px; align-items:flex-end; height:54px; } .agb { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+  .agb i { display:block; width:100%; background:#cfcfcf; min-height:1px; } .agb.hi i { background:var(--red); } .agbars.tm .agb i { background:#1D5FBF; } .agb span { font-size:9px; color:#888; }
+  .sfr { display:flex; gap:8px; align-items:baseline; padding:6px 0; border-top:1px solid #f0f0f0; font-size:14px; cursor:pointer; } .sfr input { flex:none; transform:scale(1.2); }
+  .sfd { flex:none; width:86px; font-weight:700; } .sfr.late .sfd { color:var(--red); } .sfr.done .sft { text-decoration:line-through; color:#999; }
+  .salmoh.red { color:var(--red); }
+  @media (max-width:420px) { .agcharts { grid-template-columns:1fr; } .sfd { width:76px; } }
+  .bcard .salonly { white-space:nowrap; font-size:.9em; color:#999; }
 </style>
 </head>
 <body>
@@ -746,7 +760,7 @@
       <button class="bcard bnw" onclick="openBrand_('bnw')"><div class="bn">Bikes &rsquo;n Wines</div><div class="bs">Wine-route cycle tours</div></button>
       <button class="bcard iride" id="bc-iride" onclick="openBrand_('iride')"><div class="bn">iRide</div><div class="bs">Road &amp; gravel rentals</div></button>
       <button class="bcard ctk" id="bc-ctk" onclick="go('ctk')"><div class="bn">Cape Town Kayaks</div><div class="bs">Launches &middot; weather call &middot; kayaks</div></button>
-      <button class="bcard sal" id="bc-sales" onclick="go('sales')"><div class="bn">Sales</div><div class="bs">This week &middot; Jan&ndash;May plan &middot; NL/BE/DE roadshow</div></button>
+      <button class="bcard sal" id="bc-sales" onclick="go('sales')"><div class="bn">Sales</div><div class="bs">Agents to call &middot; follow-ups &middot; roadshow &amp; sales plan &middot; <span class="salonly">&#128274; Lisa, Tim, Quintin</span></div></button>
       <button class="bcard trf" id="bc-trf" onclick="go('trf')"><div class="bn">Transfers</div><div class="bs">Pickups &middot; who&rsquo;s driving &middot; transfer companies</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Town Hiking</div><div class="bs">coming soon</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Footprints</div><div class="bs">coming soon</div></button>
@@ -1729,7 +1743,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyFRc-P7pFpPFFJbVu6d5tQc4w7WzA51pgmlhpNeCHbEsQYSOrJIYL00ddr4c1w4Rbr/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbw-vBhUPZmjyIPnfXJPjFrU7thJRTcg-0WURZFUrWERpqjTe8hITm8bDyMLW6BdZLdt/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1742,7 +1756,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.52';
+var UI_VERSION = 'v2.54';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1821,6 +1835,7 @@ function paintRoles_() {
 }
 function pickPerson_(nm, needs) {
   var done = function(){
+    if (nm !== user && !needs) { pcode = ''; try { localStorage.removeItem('cab_pcode'); } catch(e) {} }
     user = nm; localStorage.setItem('cab_user', nm);
     go('home');
     try { SHIFT.st = null; SHIFT.auto = false; shiftLoad_(); } catch(e) {}
@@ -1829,7 +1844,7 @@ function pickPerson_(nm, needs) {
   var c = window.prompt('Code for ' + nm + ':');
   if (c === null) return;
   PERSON_CALL(nm, c, function(r){
-    if (r.ok) { done(); }
+    if (r.ok) { pcode = String(c).trim(); try { localStorage.setItem('cab_pcode', pcode); } catch(e) {} done(); }
     else toast('Wrong code for ' + nm, true);
   }, function(){ toast('Could not check code \u2014 signal?', true); });
 }
@@ -5259,6 +5274,7 @@ function vehFuelSave_() {
 
 /* ---- iRide PIN (B58) ---- */
 var ipin = localStorage.getItem('cab_ipin') || '';
+var pcode = (function(){ try { return localStorage.getItem('cab_pcode') || ''; } catch(e) { return ''; } })();   // v2.54: own code, for Sales
 function irideUnlocked_() { return roleRank_(role) >= 2 || !!ipin; }
 function unlockIride_(then) {
   if (irideUnlocked_()) { then(); return; }
@@ -5421,6 +5437,14 @@ function go(view) {
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
   } else if (view === 'sales') {        // v2.52: Sales
     if (!canSales_()) { toast('Sales is for Lisa, Tim and Quintin', true); go('welcome'); return; }
+    if (role !== 'admin' && !pcode) {      // v2.54: Sales needs your own code (checked by the server every time)
+      var c = window.prompt('Sales — your code, ' + user + ':'); if (c === null) { go('welcome'); return; }
+      PERSON_CALL(user, c, function(r){
+        if (r && r.ok) { pcode = String(c).trim(); try { localStorage.setItem('cab_pcode', pcode); } catch(e) {} go('sales'); }
+        else { toast('Wrong code for ' + user, true); go('welcome'); }
+      }, function(){ toast('Could not check code \u2014 signal?', true); });
+      return;
+    }
     show('view-sales'); salPaint_(); salLoad_(false);
   } else if (view === 'wday') {         // v2.51: Workshop today
     show('view-wday'); wdLoad_(false);
@@ -6293,7 +6317,8 @@ function salLoad_(fresh) {
   if (SAL.busy) return; SAL.busy = true; salPaint_();
   SALES_CALL({ fresh: !!fresh }, function(r){
     SAL.busy = false;
-    if (r && r.ok) { SAL.r = r; SAL.err = ''; } else SAL.err = (r && r.error) || 'The server is running old code \u2014 Apps Script: Deploy \u2192 Manage deployments \u2192 New version.';
+    if (r && r.error && /Sales is for/.test(r.error) && role !== 'admin') { pcode = ''; try { localStorage.removeItem('cab_pcode'); } catch(e) {} }
+    if (r && r.ok) { SAL.r = r; SAL.err = ''; if (!AGR.r && !AGR.busy) setTimeout(function(){ agrLoad_(false); }, 50); } else SAL.err = (r && r.error) || 'The server is running old code \u2014 Apps Script: Deploy \u2192 Manage deployments \u2192 New version.';
     salPaint_();
   }, function(){ SAL.busy = false; SAL.err = 'Couldn\u2019t reach the app server \u2014 check signal and try again.'; salPaint_(); });
 }
@@ -6344,6 +6369,7 @@ function salWeek_() {
     if (cur) h += salWeekCard_(cur, 'This week', true);
     else if (nxt) h += '<p class="note">The plan starts ' + salNice_(nxt.from) + ' (' + salDays_(today, nxt.from) + ' days).</p>';
     if (nxt) h += salWeekCard_(nxt, cur ? 'Next week' : 'First week', !cur);
+    h += sfWeekCards_();   // v2.53
     var ms = W.filter(function(w){ return w.milestone && w.to >= today; });
     if (ms.length) h += '<div class="card"><div class="k-label">Coming up</div>' + ms.map(function(w){
       var d = salDays_(today, w.from);
@@ -6417,13 +6443,142 @@ function salPaint_() {
     r ? 'From Lisa\u2019s sheets \u00b7 read ' + escH_(r.read || '') + ' \u00b7 <a href="#" onclick="salLoad_(true);return false">refresh</a>' +
       (P.url ? ' \u00b7 <a href="' + escH_(P.url) + '" target="_blank" rel="noopener">sales plan \u2197</a>' : '') + (R.url ? ' \u00b7 <a href="' + escH_(R.url) + '" target="_blank" rel="noopener">roadshow \u2197</a>' : '') : '';
   if (!r) { el.innerHTML = SAL.err ? '<div class="rahatt" style="border-color:var(--red)"><b style="color:var(--red)">Didn\u2019t load</b><div class="meta">' + escH_(SAL.err) + '</div></div>' : ''; return; }
-  var open = (R.fixes || []).filter(salOpenFix_).length;
-  var h = '<div class="tchips saltabs">' + [['week', 'This week'], ['plan', 'Plan Jan\u2013May'], ['road', 'Roadshow'], ['fix', 'Open items' + (open ? ' (' + open + ')' : '')]].map(function(t){
+  var open = (R.fixes || []).filter(salOpenFix_).length, lateN = (r.follow || []).filter(function(f){ return !sfDone_(f) && f.date <= r.today; }).length;
+  var h = '<div class="tchips saltabs">' + [['week', 'This week'], ['follow', 'Follow-ups' + (lateN ? ' (' + lateN + ')' : '')], ['agents', 'Agent radar'], ['plan', 'Plan Jan\u2013May'], ['road', 'Roadshow'], ['fix', 'Open items' + (open ? ' (' + open + ')' : '')]].map(function(t){
     return '<button class="tchip' + (SAL.tab === t[0] ? ' on' : '') + '" onclick="salTab_(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
   if (SAL.err) h += '<p class="note" style="color:var(--red)">' + escH_(SAL.err) + '</p>';
-  h += SAL.tab === 'plan' ? salPlan_() : SAL.tab === 'road' ? salRoad_() : SAL.tab === 'fix' ? salFix_() : salWeek_();
+  h += SAL.tab === 'plan' ? salPlan_() : SAL.tab === 'road' ? salRoad_() : SAL.tab === 'fix' ? salFix_() : SAL.tab === 'follow' ? sfTab_() : SAL.tab === 'agents' ? agrTab_() : salWeek_();
   el.innerHTML = h;
   if (SAL.tab === 'road') salList_();
+  if (SAL.tab === 'agents') agrList_();
+}
+
+/* v2.53: Agent radar + follow-ups (Sales) */
+var AGR = { r: null, busy: false, err: '', f: 'call', q: '', open: '' };
+var AGR_F = [['call', 'Call this month'], ['grow', 'Growing'], ['drop', 'Dropping'], ['quiet', 'Gone quiet'], ['new', 'New'], ['', 'All']];
+function agrLoad_(fresh) {
+  if (AGR.busy) return; AGR.busy = true; if (SAL.tab === 'agents' || SAL.tab === 'week') salPaint_();
+  AGR_CALL({ fresh: !!fresh }, function(r){
+    AGR.busy = false;
+    if (r && r.ok && r.agents) { AGR.r = r; AGR.err = ''; } else AGR.err = (r && r.error) || 'The server is running old code \u2014 Apps Script: Deploy \u2192 Manage deployments \u2192 New version.';
+    if (SAL.tab === 'agents' || SAL.tab === 'week') salPaint_();
+  }, function(){ AGR.busy = false; AGR.err = 'Couldn\u2019t reach the app server \u2014 check signal and try again.'; if (SAL.tab === 'agents' || SAL.tab === 'week') salPaint_(); });
+}
+function agrPct_(a, b) { return b ? Math.round((a - b) / b * 100) : null; }
+function agrMon_(m) { return (AGR.r && AGR.r.months || [])[m] || ''; }
+function agrRoad_(a) {
+  var R = SAL.r && SAL.r.road; if (!R || !R.agents) return null;
+  var n = agrKey_(a.name);
+  return R.agents.filter(function(x){ var k = agrKey_(x.agent); return k && (k === n || (k.length > 5 && n.indexOf(k) === 0) || (n.length > 5 && k.indexOf(n) === 0)); })[0] || null;
+}
+function agrKey_(s) { return String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, ''); }
+function agrWhy_(a, f) {
+  var T = AGR.r.today, nice = function(d){ return d ? niceDay_(d) : '\u2014'; };
+  var days = function(d){ return Math.round((new Date(T + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5); };
+  if (f === 'call') { var cm = Number(T.slice(5, 7)) - 1, nm = (cm + 1) % 12, when = a.season.indexOf(nm) !== -1 ? 'call before ' + agrMon_(nm) : 'they\u2019re in their booking month now';
+    return 'Usually books in <b>' + a.season.map(agrMon_).join(', ') + '</b> \u2014 ' + when + (a.last ? ' \u00b7 last booking ' + nice(a.last) : ''); }
+  if (f === 'quiet') return 'No new booking since <b>' + nice(a.last) + '</b> (' + days(a.last) + ' days) \u00b7 ' + (a.l12 + a.p12) + ' pax over the last 2 years';
+  if (f === 'new') return 'First booking <b>' + nice(a.first) + '</b>' + (a.next ? ' \u00b7 first tour ' + nice(a.next) : '');
+  return a.season.length ? 'Usually books in ' + a.season.map(agrMon_).join(', ') : '';
+}
+function agrBars_(arr, cls, hi) {
+  var mx = Math.max.apply(null, arr.concat([1]));
+  return '<div class="agbars ' + cls + '">' + arr.map(function(v, i){ return '<div class="agb' + (hi && hi.indexOf(i) !== -1 ? ' hi' : '') + '" title="' + agrMon_(i) + ': ' + v + '"><i style="height:' + Math.round(v / mx * 100) + '%"></i><span>' + agrMon_(i).charAt(0) + '</span></div>'; }).join('') + '</div>';
+}
+function agrCard_(a, f) {
+  var r = AGR.r, pc = agrPct_(a.l12, a.p12), pa = agrPct_(a.ahead, a.aheadLY), rd = agrRoad_(a), k = agrKey_(a.name), op = AGR.open === k;
+  var kind = a.kind === 'orig' ? 'books via a DMC' : a.kind === 'both' ? 'books direct + via DMCs' : 'books with us';
+  var h = '<div class="agc' + (op ? ' open' : '') + '"><div class="agh" onclick="AGR.open=AGR.open===\'' + jsq_(k) + '\'?\'\':\'' + jsq_(k) + '\';salPaint_()"><b>' + escH_(a.name) + '</b> <span class="agk">' + kind + '</span>' +
+    (rd ? ' <span class="agrd">Roadshow ' + escH_(rd.pri) + (rd.pcity ? ' \u00b7 ' + escH_(rd.pcity) : '') + '</span>' : '') + ' <span class="gcar">' + (op ? '\u25be' : '\u25b8') + '</span>' +
+    '<div class="agl">Last 12 months <b>' + a.l12 + '</b> pax' + (a.p12 || a.l12 ? ' <span class="sub">(year before ' + a.p12 + ')</span>' : '') + (pc != null ? ' <span class="salvs ' + (pc >= 0 ? 'up' : 'dn') + '">' + (pc >= 0 ? '+' : '') + pc + '%</span>' : '') +
+    ' \u00b7 booked ahead <b>' + a.ahead + '</b>' + (a.aheadLY || a.ahead ? ' <span class="sub">(this time last year ' + a.aheadLY + ')</span>' : '') + '</div>' +
+    (agrWhy_(a, f) ? '<div class="agw">' + agrWhy_(a, f) + '</div>' : '') + '</div>';
+  if (op) {
+    h += '<div class="agd"><table class="agy"><tr><th></th>' + r.years.map(function(y){ return '<th>' + y + (y > Number(r.today.slice(0, 4)) ? '*' : '') + '</th>'; }).join('') + '</tr>' +
+      '<tr><td>Pax</td>' + a.yrs.map(function(v){ return '<td>' + v + '</td>'; }).join('') + '</tr><tr><td>Bookings</td>' + a.bk.map(function(v){ return '<td>' + v + '</td>'; }).join('') + '</tr>' +
+      '<tr><td>Value</td>' + a.val.map(function(v){ return '<td>' + (v ? salR_(v) : '\u2014') + '</td>'; }).join('') + '</tr></table><div class="sub">By tour date \u00b7 * booked so far</div>' +
+      '<div class="agcharts"><div><div class="k-label">When they book</div>' + agrBars_(a.txm, 'tx', a.season) + '</div><div><div class="k-label">When they travel (pax)</div>' + agrBars_(a.tm, 'tm') + '</div></div>' +
+      '<div class="sal2">' + (a.lead != null ? 'Books about <b>' + a.lead + ' days</b> ahead (median) \u00b7 ' : '') + 'last booking ' + (a.last ? niceDay_(a.last) : '\u2014') + ' \u00b7 next tour ' + (a.next ? niceDay_(a.next) : '\u2014') + '</div>' +
+      (a.tours.length ? '<div class="sal2"><span class="sub">Tours (2 yrs)</span> ' + a.tours.map(function(x){ return escH_(x[0]) + ' <b>' + x[1] + '</b>'; }).join(' \u00b7 ') + '</div>' : '') +
+      (a.rel.length ? '<div class="sal2"><span class="sub">' + (a.kind === 'orig' ? 'Books via' : 'Agents behind it') + '</span> ' + a.rel.map(function(x){ return escH_(x[0]) + ' <b>' + x[1] + '</b>'; }).join(' \u00b7 ') + '</div>' : '') +
+      (rd ? '<div class="sal2"><span class="sub">Roadshow</span> ' + escH_(rd.plan || '') + (rd.contact ? ' \u00b7 ' + escH_(rd.contact) : '') + (rd.email ? ' \u00b7 <a href="mailto:' + escH_(rd.email) + '">' + escH_(rd.email) + '</a>' : '') + '</div>' : '') + '</div>';
+  }
+  return h + '</div>';
+}
+function agrList_() {
+  var el = document.getElementById('agr-list'); if (!el || !AGR.r) return;
+  var q = AGR.q.trim().toLowerCase(), f = q ? '' : AGR.f;
+  var L = AGR.r.agents.filter(function(a){ return (!f || a.flags.indexOf(f) !== -1) && (!q || a.name.toLowerCase().indexOf(q) !== -1); });
+  if (f === 'grow') L.sort(function(x, y){ return (y.l12 - y.p12) - (x.l12 - x.p12); });
+  else if (f === 'drop') L.sort(function(x, y){ return (x.l12 - x.p12) - (y.l12 - y.p12); });
+  else if (f === 'quiet') L.sort(function(x, y){ return (y.l12 + y.p12) - (x.l12 + x.p12); });
+  else if (f === 'new') L.sort(function(x, y){ return x.first < y.first ? 1 : -1; });
+  var more = L.length > 60;
+  el.innerHTML = '<p class="note" style="margin:0 0 6px">' + L.length + ' agent' + (L.length === 1 ? '' : 's') + (q ? ' matching \u201c' + escH_(AGR.q) + '\u201d' : '') + '</p>' +
+    (L.length ? '<div class="salgrid">' + L.slice(0, 60).map(function(a){ return agrCard_(a, f || (a.flags[0] || '')); }).join('') + '</div>' : '<p class="note">Nobody here.</p>') +
+    (more ? '<p class="note">Showing the first 60 \u2014 search to find others.</p>' : '');
+}
+function agrTab_() {
+  if (!AGR.r) { if (!AGR.busy && !AGR.err) agrLoad_(false);
+    return '<p class="note">' + (AGR.busy ? '<span class="spin"></span> Reading the CAB Booking Data (all four brands)\u2026 the first time takes a little while.' : '<span style="color:var(--red)">' + escH_(AGR.err) + '</span>') + '</p>'; }
+  var r = AGR.r, cnt = function(f){ return f ? r.agents.filter(function(a){ return a.flags.indexOf(f) !== -1; }).length : r.agents.length; };
+  var h = '<p class="note" style="margin:0 0 6px">From the CAB Booking Data (' + escH_(r.tabs.join(', ')) + ') \u00b7 agent and DMC bookings, cancelled left out \u00b7 read ' + escH_(r.read) +
+    ' \u00b7 <a href="#" onclick="AGR.r=null;agrLoad_(true);return false">refresh</a></p>';
+  h += '<div class="tchips">' + AGR_F.map(function(x){ return '<button class="tchip' + (AGR.f === x[0] && !AGR.q ? ' on' : '') + '" onclick="AGR.f=\'' + x[0] + '\';AGR.q=\'\';salPaint_()">' + x[1] + ' (' + cnt(x[0]) + ')</button>'; }).join('') + '</div>';
+  h += '<input type="search" id="agr-q" placeholder="Find an agent or DMC" value="' + escH_(AGR.q) + '" oninput="AGR.q=this.value;agrList_()" style="width:100%;box-sizing:border-box;padding:8px;margin:6px 0 8px;font-size:15px">';
+  return h + '<div id="agr-list"></div><p class="note" style="margin-top:10px">Growing / dropping = last 12 months of tours against the 12 before (at least 10 pax and 20% difference). Call this month = their busiest booking months are this month or next. Gone quiet = no new booking for 4 months after booking 10+ pax in two years. Same agent under two spellings? Add it on the Sales_Aliases tab of the app sheet.</p>';
+}
+/* ---- follow-ups ---- */
+function sfDone_(f) { return !!(SAL.r && SAL.r.done && SAL.r.done[f.key]); }
+function sfTick_(i, on) {
+  var f = (SAL.r.follow || [])[i]; if (!f) return;
+  SAL.r.done = SAL.r.done || {}; if (on) SAL.r.done[f.key] = { by: user, at: 'now' }; else delete SAL.r.done[f.key]; salPaint_();
+  SDONE_CALL({ key: f.key, done: on, text: f.text, date: f.date }, function(r){
+    if (r && r.ok) { SAL.r.done = r.done; salPaint_(); toast(on ? 'Ticked off' : 'Back on the list'); }
+    else { toast((r && r.error) || 'Didn\u2019t save', true); if (on) delete SAL.r.done[f.key]; else SAL.r.done[f.key] = { by: '?' }; salPaint_(); }
+  }, function(){ toast('Didn\u2019t save \u2014 check signal', true); });
+}
+function sfRow_(f, i) {
+  var d = sfDone_(f), x = d ? SAL.r.done[f.key] : null, T = SAL.r.today, late = !d && f.date < T;
+  return '<label class="sfr' + (d ? ' done' : '') + (late ? ' late' : '') + '"><input type="checkbox" ' + (d ? 'checked ' : '') + 'onchange="sfTick_(' + i + ',this.checked)"><span class="sfd">' + niceDay_(f.date) + '</span> <span class="sft">' + escH_(f.text) + '</span>' +
+    (d && x ? ' <span class="sub">\u2713 ' + escH_(x.by || '') + (x.at ? ' \u00b7 ' + escH_(x.at) : '') + '</span>' : '') + '</label>';
+}
+function sfGroups_(limitDays) {
+  var F = SAL.r.follow || [], T = SAL.r.today, wk = isoDay_(new Date(new Date(T + 'T12:00:00').getTime() + (7 - ((new Date(T + 'T12:00:00').getDay() + 6) % 7 + 1)) * 864e5));
+  var G = { late: [], today: [], week: [], later: [], done: [] };
+  F.forEach(function(f, i){
+    if (sfDone_(f)) { G.done.push([f, i]); return; }
+    if (f.date < T) G.late.push([f, i]); else if (f.date === T) G.today.push([f, i]); else if (f.date <= wk) G.week.push([f, i]);
+    else if (!limitDays || f.date <= isoDay_(new Date(new Date(T + 'T12:00:00').getTime() + limitDays * 864e5))) G.later.push([f, i]);
+  });
+  return G;
+}
+function sfTab_() {
+  var P = SAL.r.plan || {};
+  if (P.err) return '<p class="note" style="color:var(--red)">' + escH_(P.err) + '</p>';
+  var G = sfGroups_(0), blk = function(t, L, cls){ return L.length ? '<div class="salmoh' + (cls ? ' ' + cls : '') + '">' + t + ' (' + L.length + ')</div>' + L.map(function(x){ return sfRow_(x[0], x[1]); }).join('') : ''; };
+  var h = '<p class="note" style="margin:0 0 6px">Dated items from the sales plan (\u201c04 Jan: \u2026\u201d, \u201con 01 Feb\u201d, \u201c(09/03)\u201d). Tick them off when done \u2014 Lisa, Tim and Quintin see the same ticks.</p>';
+  h += blk('Not ticked off yet', G.late, 'red') + blk('Today', G.today) + blk('Rest of this week', G.week) + blk('Coming up', G.later);
+  if (!G.late.length && !G.today.length && !G.week.length && !G.later.length) h += '<p class="note">Nothing open.</p>';
+  h += '<details style="margin-top:10px"' + (SAL.showDone ? ' open' : '') + ' ontoggle="SAL.showDone=this.open"><summary class="note">Done (' + G.done.length + ')</summary>' + G.done.map(function(x){ return sfRow_(x[0], x[1]); }).join('') + '</details>';
+  return h;
+}
+/** This-week cards: follow-ups due + agents to call. */
+function sfWeekCards_() {
+  var h = '';
+  if (SAL.r.follow && SAL.r.follow.length && SAL.r.done) {
+    var G = sfGroups_(14), L = G.late.concat(G.today, G.week, G.later);
+    h += '<div class="card"><div class="k-label">Follow-ups' + (G.late.length ? ' \u00b7 <span style="color:var(--red)">' + G.late.length + ' not ticked off</span>' : '') + '</div>' +
+      (L.length ? L.slice(0, 8).map(function(x){ return sfRow_(x[0], x[1]); }).join('') : '<p class="note" style="margin:4px 0">Nothing due in the next two weeks.</p>') +
+      '<div class="wdbtns"><button class="quiet" onclick="salTab_(\'follow\')">All follow-ups \u203a</button></div></div>';
+  }
+  if (AGR.r) {
+    var C = AGR.r.agents.filter(function(a){ return a.flags.indexOf('call') !== -1; }).slice(0, 6), D = AGR.r.agents.filter(function(a){ return a.flags.indexOf('drop') !== -1; }).sort(function(x, y){ return (x.l12 - x.p12) - (y.l12 - y.p12); }).slice(0, 3);
+    h += '<div class="card"><div class="k-label">Agents to call this month</div>' + (C.length ? C.map(function(a){ return '<div class="salmini"><b>' + escH_(a.name) + '</b> <span class="sub">usually books in ' + a.season.map(agrMon_).join(', ') + ' \u00b7 ' + a.l12 + ' pax last 12 months</span></div>'; }).join('') : '<p class="note">None this month.</p>') +
+      (D.length ? '<div class="k-label" style="margin-top:8px">Biggest drops</div>' + D.map(function(a){ return '<div class="salmini"><b>' + escH_(a.name) + '</b> <span class="sub">' + a.p12 + ' \u2192 ' + a.l12 + ' pax</span></div>'; }).join('') : '') +
+      '<div class="wdbtns"><button class="quiet" onclick="AGR.f=\'call\';salTab_(\'agents\')">Agent radar \u203a</button></div></div>';
+  } else if (!AGR.busy && !AGR.err) agrLoad_(false);
+  return h;
 }
 
 /* v2.51: Workshop today - one board for anyone at the workshop (phone, laptop or a screen on the wall).
@@ -8063,7 +8218,9 @@ function TRF_CALL(p, ok, err) { apiPost({ action: 'transfers', user: user, pin: 
 function TRFSAVE_CALL(p, ok, err) { apiPost({ action: 'trfsave', user: user, pin: pin, key: p.key, company: p.company || '', driver: p.driver || '', status: p.status || '', note: p.note || '' }, ok, err); }
 function TRFCO_CALL(p, ok, err) { apiPost({ action: 'trfco', user: user, pin: pin, row: p.row || 0, name: p.name || '', email: p.email || '', mobile: p.mobile || '', contact: p.contact || '', remind: p.remind ? 'true' : '', before: p.before || 1, notes: p.notes || '', remove: p.remove ? 'true' : '' }, ok, err); }
 function TRFPREV_CALL(p, ok, err) { apiPost({ action: 'trfprev', user: user, pin: pin, company: p.company, date: p.date }, ok, err); }
-function SALES_CALL(p, ok, err) { apiPost({ action: 'sales', user: user, pin: pin, fresh: p.fresh ? 'true' : '' }, ok, err); }
+function AGR_CALL(p, ok, err) { apiPost({ action: 'agents', user: user, pin: pin, pcode: pcode, fresh: p.fresh ? 'true' : '' }, ok, err); }
+function SDONE_CALL(p, ok, err) { apiPost({ action: 'salesdone', user: user, pin: pin, pcode: pcode, key: p.key, done: p.done ? 'true' : '', text: p.text, date: p.date }, ok, err); }
+function SALES_CALL(p, ok, err) { apiPost({ action: 'sales', user: user, pin: pin, pcode: pcode, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function KAYAK_CALL(p, ok, err) { apiPost({ action: 'kayak', user: user, pin: pin, days: CTK.span || 10, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function KCALL_CALL(p, ok, err) { apiPost({ action: 'kayakcall', user: user, pin: pin, date: p.date, time: p.time, tour: p.tour, call: p.call, newTime: p.newTime || '', note: p.note || '', guests: p.guests }, ok, err); }
 function KBOAT_CALL(p, ok, err) { apiPost({ action: 'kayakboat', user: user, pin: pin, row: p.row, name: p.name, status: p.status, problem: p.problem }, ok, err); }
