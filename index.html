@@ -656,6 +656,25 @@
   .gswabig.on, .gswabig:hover { background:#25D366; color:#fff; }
   .gswath { display:block; margin:4px auto 0; width:max-content; font-size:10px; font-weight:700; padding:1px 7px; border-radius:9px; background:#25D366; color:#fff; letter-spacing:.2px; }
   table.gsg th.gswah .gswath { background:#fff; color:#128C4B; }
+  /* v2.51 Workshop today */
+  .wdcols { display:block; } .wdc { margin-bottom:12px; } .wdsum { font-size:15px; margin:4px 0 8px; }
+  .wdday { border-top:1px solid #e5e5e5; padding:8px 0 6px; } .wdday.today .wddh { color:var(--red); }
+  .wddh { font:700 15px 'Montserrat','Inter',sans-serif; margin-bottom:4px; } .wddh .sub { font:400 13px 'Inter',sans-serif; color:#777; }
+  .wdbk { padding:6px 8px; margin:4px 0; border-left:4px solid #1B7A2D; background:#F7FBF7; border-radius:3px; }
+  .wdbk.notready { border-left-color:var(--red); background:#FDF3F3; } .wdbk.maybe { border-left-color:#ccc; background:#fafafa; color:#666; font-size:13px; }
+  .wdl1 { font-size:15px; } .wdl2 { font-size:13px; color:#444; margin-top:2px; }
+  .wdb { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:9px; margin-left:4px; vertical-align:1px; }
+  .wdb.ok { background:#1B7A2D; color:#fff; } .wdb.bad { background:var(--red); color:#fff; } .wdb.warn { background:#E0A030; color:#fff; }
+  .wdst { float:right; font-size:11px; border:2px solid #ccc; border-radius:9px; padding:0 7px; color:#333; }
+  .wdf { font-size:13px; color:#8A6510; margin-top:3px; } .wdf.stop { color:var(--red); } .wdn { font-size:13px; color:#555; margin-top:3px; }
+  .wdback { font-size:13px; color:#1D5FBF; margin:4px 0 2px; }
+  .wdgrid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:6px; }
+  .wdn1 { border:1.5px solid #e2e2e2; border-radius:6px; padding:6px 4px; text-align:center; } .wdn1 .v { font:700 22px 'Montserrat',sans-serif; } .wdn1 .t { font-size:11px; color:#666; }
+  .wdn1.amb .v { color:#B7791F; } .wdn1.red .v { color:var(--red); }
+  .wdbtns { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; } .wdmh { font-weight:700; margin:8px 0 2px; } .wdmv { font-size:14px; margin:2px 0; } .wdmv.done { color:#999; text-decoration:line-through; }
+  body.dt .wdcols { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:16px; align-items:start; }
+  body.dt .wdday { break-inside:avoid; }
+  @media (max-width:420px) { .wdgrid { grid-template-columns:repeat(2, 1fr); } }
 </style>
 </head>
 <body>
@@ -732,6 +751,14 @@
     <h2>&#8644; Bike moves</h2>
     <p class="note" id="bmv-upd"></p>
     <div id="bmv-body"></div>
+  </section>
+
+  <!-- v2.51: Workshop today -->
+  <section id="view-wday" class="hidden">
+    <button class="back" onclick="go('welcome')">&#8249; Back</button>
+    <h2>&#128295; Workshop today</h2>
+    <p class="note" id="wd-upd"></p>
+    <div id="wd-body"></div>
   </section>
 
   <section id="view-roster" class="hidden">
@@ -837,6 +864,10 @@
       <div class="sb-col"><button class="quiet sb-side" onclick="go('rp')">&#9888; Report a problem</button><button class="quiet sb-side sb-note" onclick="go('note')">&#128221; Bike note</button></div>
     </div>
     <div class="tiles" style="margin-top:10px">
+      <button class="tile" onclick="go('wday')" id="tile-wday">
+        <div class="big">Workshop today</div>
+        <div class="sub">iRide bikes going out in the next 7 days, what&rsquo;s coming back, moves, shortfalls and the bench &mdash; on one screen</div>
+      </button>
       <button class="tile" onclick="go('bmv')" id="tile-bmv-ws">
         <div class="big">Bike moves</div>
         <div class="sub">Stellenbosch &#8644; Franschhoek &#8644; Warehouse &mdash; today&rsquo;s moves to tick off, shortfalls per day</div>
@@ -1667,7 +1698,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbwFumzZODYuyLPx-rbPVdfXpufy-Gq3rJwW5XwDDBCseSPBXSgYL682RjGidr3HWw5f/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxEykGqk2Js_W6pvZ0GpeyzhydLPlc-X0tJVh9ivf01Pbcx3RS9oPFB_Ak1SHp8ZsBF/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1680,7 +1711,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.49';
+var UI_VERSION = 'v2.51';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1797,7 +1828,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf','view-bmv','view-roster'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf','view-bmv','view-roster','view-wday'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -3436,7 +3467,7 @@ function wpUnplan_(aid) {
 /* ===================== v2.4: tile colours, icons and live badges =====================
    Edge colour = kind of tile: green = your daily jobs, amber = problems, grey = look things up. Badges show what's still to do. */
 var TILE_IC = {"bike": "<circle cx=\"5.5\" cy=\"17\" r=\"3.5\"/><circle cx=\"18.5\" cy=\"17\" r=\"3.5\"/><path d=\"M15 6h2l3 11M6 17l4-8h7M10 9 8 5H6\"/>", "camera": "<path d=\"M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "alert": "<path d=\"M12 4 2.5 20h19z\"/><path d=\"M12 10v4M12 17v.5\"/>", "pin": "<path d=\"M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "clip": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 13l2 2 4-4\"/>", "move": "<path d=\"M4 8h14l-3-3M20 16H6l3 3\"/>", "tools": "<path d=\"M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.7-.4-.4-2.7z\"/>", "list": "<path d=\"M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5\"/>", "history": "<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5M12 7v5l3 2\"/>", "box": "<path d=\"M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z\"/><path d=\"M3 7.5 12 12l9-4.5M12 12v9\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.5\"/><circle cx=\"18\" cy=\"20\" r=\"1.5\"/><path d=\"M2 3h3l2.5 12h12L22 7H6.2\"/>", "shield": "<path d=\"M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-7 8-7s8 3 8 7\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.5\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M15 8l2 2\"/>", "bolt": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "doc": "<path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14 3v5h5M9 13h7M9 17h7\"/>"};
-var TILE_KIND = {"tile-wdash": ["look", "pin"], "of-roster": ["look", "user"], "tile-bmv-ws": ["daily", "move"], "tile-bmv-of": ["daily", "move"], "tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ahead": ["look", "chart"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
+var TILE_KIND = {"tile-wday": ["daily", "bike"], "tile-wdash": ["look", "pin"], "of-roster": ["look", "user"], "tile-bmv-ws": ["daily", "move"], "tile-bmv-of": ["daily", "move"], "tile-tour": ["daily", "bike"], "tile-media": ["daily", "camera"], "tile-gdash": ["look", "pin"], "tile-gflist": ["prob", "alert"], "tile-fc": ["look", "chart"], "tile-stock": ["daily", "clip"], "tile-move": ["look", "move"], "sc-rent": ["daily", "key"], "sc-return": ["daily", "bike"], "sc-rentals": ["look", "list"], "sc-ahead": ["look", "chart"], "sc-ifleet": ["look", "pin"], "tile-wq": ["daily", "tools"], "tile-wsplan": ["daily", "list"], "tile-wflist": ["prob", "alert"], "tile-workshop": ["daily", "tools"], "tile-wtasks": ["daily", "clip"], "tile-hist": ["look", "history"], "tile-inv": ["look", "box"], "tile-order": ["look", "cart"], "tile-dash": ["look", "pin"], "tile-flist": ["prob", "alert"], "of-rentals": ["look", "list"], "tile-report": ["look", "doc"], "mg-fc": ["look", "chart"], "of-hist": ["look", "history"], "of-inv": ["look", "box"], "of-order": ["look", "cart"], "of-wsplan": ["daily", "list"], "of-checks": ["prob", "shield"], "of-app": ["look", "user"], "of-setup": ["look", "gear"], "of-sched": ["daily", "user"], "tile-assign": ["look", "tag"], "tile-ecode": ["prob", "bolt"], "tile-wecode": ["prob", "bolt"]};
 function decorateTiles_() {
   Object.keys(TILE_KIND).forEach(function(id){
     var t = document.getElementById(id);
@@ -4883,7 +4914,7 @@ function paintProgress_(html) {
 var AREA_TILES = {
   guide: ['tile-tour', 'tile-media', 'tile-gdash', 'tile-gflist', 'tile-ecode', 'tile-fc', 'tile-stock', 'tile-move'],
   rent: ['sc-rent', 'sc-return', 'sc-rentals', 'sc-ahead', 'sc-ifleet'],
-  ws: ['tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
+  ws: ['tile-wday', 'tile-wdash', 'tile-wq', 'tile-wsplan', 'tile-wflist', 'tile-wecode', 'tile-workshop', 'tile-wtasks', 'tile-hist', 'tile-inv', 'tile-order'],
   office: ['tile-dash', 'tile-flist', 'of-rentals', 'tile-report', 'mg-fc', 'of-hist', 'of-inv', 'of-order', 'of-wsplan', 'of-checks', 'of-app', 'of-sched', 'of-setup', 'tile-assign']
 };
 var BNW_ONLY = { 'mg-fc': 1, 'of-sched': 1 }, IRIDE_ONLY = { 'of-rentals': 1 };
@@ -5357,6 +5388,8 @@ function go(view) {
     renderInv_();
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
+  } else if (view === 'wday') {         // v2.51: Workshop today
+    show('view-wday'); wdLoad_(false);
   } else if (view === 'roster') {       // v2.43: Who's working
     if (!canGs_()) { toast('Who\u2019s working is in the Office / Admin section', true); go('welcome'); return; }
     show('view-roster'); gsPaint_(); gsLoad_(false);
@@ -5635,7 +5668,7 @@ function manualSearch_() {
   }).join('');
 }
 /* ===================== v2.33: CAPE TOWN KAYAKS (phone) ===================== */
-var CTK = { r: null, busy: false, open: {}, form: '', fleet: false, edit: 0 };
+var CTK = { r: null, busy: false, open: {}, form: '', fleet: false, edit: 0, span: 10 };
 function isKayak_() { return (DB.people || []).some(function(p){ return p.name === user && p.kayak; }); }
 /* v2.38: Kayaks for everyone except guides, interns and the workshop: kayak team, office, iRide people and the admin PIN */
 function canKayak_() { if (role === 'admin') return true; if (isIntern_()) return false;
@@ -5721,6 +5754,7 @@ function ctkPace_(p) {
       (d != null ? ' <b style="color:' + (d >= 0 ? '#1B7A2D' : 'var(--red)') + '">(' + (d >= 0 ? '+' : '') + d + '%)</b>' : '') + ' <small>\u00b7 ended with ' + x.lyFinal + '</small></div>'; };
   return '<div class="card kfl"><b>Bookings vs last year</b>' + line(7) + line(14) + '</div>';
 }
+function ctkSpan_(n) { if (CTK.span === n) return; CTK.span = n; CTK.r = null; ctkLoad_(false); }
 function ctkPaint_() {
   var el = document.getElementById('ctk-body'), r = CTK.r; if (!el) return;
   document.getElementById('ctk-upd').innerHTML = CTK.busy ? '<span class="spin"></span> Reading the manifest and the forecast\u2026' :
@@ -5731,9 +5765,13 @@ function ctkPaint_() {
   if (CTK.err) h += '<div class="rahatt" style="border-color:var(--red)"><div class="meta">' + escH_(CTK.err) + '</div></div>';
   var probs = [e.manifest ? 'Manifest: ' + e.manifest : '', e.wind ? 'Wind forecast: ' + e.wind : '', e.swell ? 'Swell forecast: ' + e.swell : '', e.pace ? 'Booking Data: ' + e.pace : ''].filter(String);
   if (probs.length) h += '<div class="rahatt" style="border-color:#8A6510"><b style="color:#8A6510">Some data didn\u2019t load</b>' + probs.map(function(p){ return '<div class="meta">' + escH_(p) + '</div>'; }).join('') + '</div>';
+  h += '<div class="tchips kspan">' + [[10, 'Next 10 days'], [28, 'Next 4 weeks'], [42, 'Next 6 weeks']].map(function(c){
+    return '<button class="tchip' + ((CTK.span || 10) === c[0] ? ' on' : '') + '" onclick="ctkSpan_(' + c[0] + ')">' + c[1] + '</button>'; }).join('') +
+    ((CTK.span || 10) > 10 ? ' <span class="sub" style="font-size:13px;color:#666">Wind and swell forecasts only reach about 10 days out.</span>' : '') + '</div>';   // v2.50
   h += '<div class="ktop">';
   h += ctkFleet_(r) + '</div>';
   if (!r.launches.length) h += '<p class="note">No kayak launches on the manifest for the next ' + r.days + ' days.</p>';
+  else if (r.days > 10) { var lastL = r.launches[r.launches.length - 1].date; h += '<p class="note" style="margin:2px 0 8px">' + r.launches.length + ' launches \u00b7 the manifest has kayak bookings up to <b>' + niceDay_(lastL) + '</b>.</p>'; }
   var day = '';
   r.launches.forEach(function(L){
     if (L.date !== day) {
@@ -5777,7 +5815,7 @@ function ctkGearSave_(row) {
 /* v2.34: laptop / desktop layout. Phones are untouched: everything below only acts when the window is 1000px+ wide. */
 var DT = { on: false, list: '', cur: '', cam: false, acts: [], ctkTried: false };
 var DT_WIDE = { 'view-welcome': 1, 'view-home': 1, 'view-hub-guide': 1, 'view-hub-rent': 1, 'view-hub-ws': 1, 'view-hub-office': 1,
-  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-bmv': 1, 'view-roster': 1, 'view-flist': 1, 'view-rentals': 1 };
+  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-bmv': 1, 'view-roster': 1, 'view-wday': 1, 'view-flist': 1, 'view-rentals': 1 };
 var DT_LIST = { 'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-flist': 1, 'view-rentals': 1, 'view-hpick': 1, 'view-wsplan': 1 };
 var DT_DETAIL = { 'view-job': 1, 'view-bike': 1, 'view-hist': 1, 'view-fcd': 1 };
 function dtPhoneForced_() { try { return localStorage.getItem('cab_layout') === 'phone'; } catch(e) { return false; } }
@@ -5827,6 +5865,7 @@ function dtItems_() {
       add(S, 'Bike forecast', function(){ dtBrand_('bnw', function(){ go('fc'); }); }, ['view-fc', 'view-fcd']);
       if (canBmv_()) add(S, 'Bike moves', function(){ dtBrand_('bnw', function(){ go('bmv'); }); }, ['view-bmv']);
       add(S, 'Workshop', function(){ dtBrand_('bnw', function(){ openArea_('ws'); }); }, ['bnw:view-hub-ws']);
+      add(S, 'Workshop today', function(){ dtBrand_('bnw', function(){ go('wday'); }); }, ['view-wday']);
       add(S, 'Work queue (to do)', function(){ dtBrand_('bnw', function(){ requireRole('workshop', 'wq'); }); }, ['bnw:view-wq', 'bnw:view-job']);
       add(S, 'Office / Admin', function(){ dtBrand_('bnw', function(){ openArea_('office'); }); }, ['bnw:view-hub-office']);
       add(S, 'Fleet dashboard', function(){ dtBrand_('bnw', function(){ openFleet_('BnW'); }); }, ['bnw:view-dash']);
@@ -6206,6 +6245,129 @@ function gsPaint_() {
   }
   h += '<p class="note" style="margin-top:12px">Who = the BnW Guide Schedule. Tour, time and guests = the manifest. STB Stellenbosch \u00b7 FHK Franschhoek \u00b7 Fam family \u00b7 Half half day \u00b7 Lux luxury \u00b7 VM/WM meander \u00b7 E e-bike \u00b7 pvt private \u00b7 the number = guests. Amber = the schedule disagrees with the manifest. Tap a tour for the bookings, sizes, bikes and notes. Changes are made on the schedule and the manifest themselves.</p>';
   el.innerHTML = h;
+}
+
+/* v2.51: Workshop today - one board for anyone at the workshop (phone, laptop or a screen on the wall).
+   iRide bikes going out in the next 7 days (with open problems + notes per bike), what's coming back,
+   bike moves + shortfalls, the bench, and bikes still out on tour. Refreshes itself every 10 minutes. */
+var WD = { rah: null, busy: false, err: '', at: 0, tick: null, sig: '', auto: 0 };
+var WD_OUT = { agent: 1, unpaid: 1, paid: 1, basfrc: 1, web: 1, tour: 1, cpen: 1 };
+function wdOn_() { var v = document.getElementById('view-wday'); return !!(v && !v.classList.contains('hidden')); }
+function wdLoad_(fresh) {
+  if (!WD.busy) {
+    WD.busy = true; WD.err = '';
+    RAHEAD_CALL({ fresh: !!fresh, span: 14 }, function(r){
+      WD.busy = false;
+      if (r && r.ok) { WD.rah = r; WD.at = Date.now(); } else WD.err = (r && r.error) || (r && r.denied ? 'iRide bookings are locked on this device.' : 'iRide bookings didn\u2019t load.');
+      wdPaint_();
+    }, function(){ WD.busy = false; WD.err = 'Couldn\u2019t reach the app server \u2014 check signal.'; wdPaint_(); });
+  }
+  try { if (canBmv_() && !BMV.busy && (fresh || !BMV.r)) bmvLoad_(!!fresh); } catch (e) {}
+  try { if (!fcCached_() && typeof fcLoad_ === 'function') fcLoad_(false, function(){ wdPaint_(); }); } catch (e) {}
+  try { if (fresh && typeof REFRESH_DATA === 'function') REFRESH_DATA(function(){ if (wdOn_()) wdPaint_(); }); } catch (e) {}
+  if (!WD.tick) WD.tick = setInterval(function(){
+    if (!wdOn_()) { clearInterval(WD.tick); WD.tick = null; return; }
+    var s = [WD.busy, !!WD.rah, BMV.busy, !!BMV.r, !!fcCached_()].join();
+    if (s !== WD.sig) { WD.sig = s; wdPaint_(); }
+    if (Date.now() - (WD.at || 0) > 6e5 && !WD.busy) wdLoad_(true);      // every 10 minutes on a wall screen
+  }, 2000);
+  wdPaint_();
+}
+function wdDayName_(d, today) {
+  var tm = isoDay_(new Date(new Date(today + 'T12:00:00').getTime() + 864e5));
+  return d === today ? 'Today' : d === tm ? 'Tomorrow' : niceDay_(d);
+}
+function wdNights_(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5) + 1; }
+function wdBikeInfo_(aid) {
+  var F = (DB.faults || []).filter(function(f){ return f.assetId === aid; }), N = (DB.notes || []).filter(function(n){ return n.assetId === aid; });
+  return { faults: F, notes: N };
+}
+/** The iRide block: bikes going out per day for 7 days, plus returns. */
+function wdIride_() {
+  var r = WD.rah;
+  if (!r) return '<div class="card wdc wdwide"><div class="k-label">iRide \u2014 going out, next 7 days</div><p class="note">' +
+    (WD.busy ? '<span class="spin"></span> Reading the Bike Rentals sheet\u2026' : WD.err ? '<span style="color:var(--red)">' + escH_(WD.err) + '</span>' : '') + '</p></div>';
+  var days = r.days.slice(0, 7), lbl = function(st){ var k = (r.key || []).filter(function(x){ return x[0] === st; })[0]; return k ? k[1] : st; },
+      col = function(st){ var k = (r.key || []).filter(function(x){ return x[0] === st; })[0]; return k ? k[2] : '#bbb'; };
+  var out = {}, back = {}, maybe = {}, total = 0, bad = 0;
+  r.bikes.forEach(function(b){
+    (b.segs || []).forEach(function(g){
+      var startsIn = g.from >= days[0] && g.from <= days[6];
+      var stillToGo = g.from < days[0] && g.to > days[0] && b.app && !b.app.rental && WD_OUT[g.st] && !/tour|cpen/.test(g.st);   // booked already, not rented out yet
+      if (WD_OUT[g.st] && (startsIn || stillToGo)) { var d = stillToGo ? days[0] : g.from; (out[d] = out[d] || []).push({ b: b, g: g, late: stillToGo }); total++; }
+      else if (g.st === 'enquiry' && startsIn) (maybe[g.from] = maybe[g.from] || []).push({ b: b, g: g });
+      if (WD_OUT[g.st] && g.to >= days[0] && g.to <= days[6] && g.from <= g.to) (back[g.to] = back[g.to] || []).push({ b: b, g: g });
+    });
+  });
+  var rows = '';
+  days.forEach(function(d){
+    var L = out[d] || [], M = maybe[d] || [], B = back[d] || [];
+    rows += '<div class="wdday' + (d === r.today ? ' today' : '') + '"><div class="wddh">' + wdDayName_(d, r.today) + ' <span class="sub">' +
+      (L.length ? L.length + ' going out' : 'nothing going out') + (B.length ? ' \u00b7 ' + B.length + ' due back' : '') + '</span></div>';
+    L.forEach(function(x){
+      var b = x.b, g = x.g, a = b.app, aid = a ? a.aid : b.label, info = a ? wdBikeInfo_(a.aid) : { faults: [], notes: [] };
+      var ready = a && (a.status === 'Available' || a.status === 'On tour') && !a.faults, stop = info.faults.some(function(f){ return String(f.ride) === 'No'; });
+      if (!ready) bad++;
+      var badge = !a ? '<span class="wdb warn">not in the app</span>' : ready ? '<span class="wdb ok">Ready</span>' :
+        '<span class="wdb bad">' + escH_(a.status === 'Available' ? (a.faults + ' open problem' + (a.faults === 1 ? '' : 's')) : a.status === 'Workshop' ? 'On the bench' : a.status === 'Pending' ? 'Pending check' : a.status) + '</span>';
+      rows += '<div class="wdbk' + (ready ? '' : ' notready') + '"><div class="wdl1"><b>' + escH_(aid) + '</b> ' + badge + (stop ? ' <span class="wdb bad">NOT RIDEABLE</span>' : '') +
+        '<span class="wdst" style="border-color:' + col(g.st) + '">' + escH_(lbl(g.st)) + '</span></div>' +
+        '<div class="wdl2">' + escH_([b.model, b.size, b.frame].filter(String).join(' \u00b7 ')) + ' \u00b7 ' + (x.late ? '<b style="color:var(--red)">booked since ' + niceDay_(g.from) + ', not rented out yet</b> \u00b7 ' : '') +
+        'until <b>' + niceDay_(g.to) + '</b> (' + wdNights_(g.from, g.to) + ' day' + (wdNights_(g.from, g.to) === 1 ? '' : 's') + ')' +
+        (g.name ? ' \u00b7 ' + escH_(g.name) : '') + (g.guide ? ' \u00b7 guide ' + escH_(g.guide) : '') + (b.gear ? ' \u00b7 ' + escH_(b.gear) : '') + '</div>' +
+        info.faults.map(function(f){ return '<div class="wdf' + (String(f.ride) === 'No' ? ' stop' : '') + '">\u26a0 ' + escH_(f.fault) + ' <span class="sub">' + escH_(f.by || '') + '</span></div>'; }).join('') +
+        info.notes.map(function(n){ return '<div class="wdn">\u270e ' + escH_(n.note) + '</div>'; }).join('') + '</div>';
+    });
+    M.forEach(function(x){ rows += '<div class="wdbk maybe"><b>' + escH_(x.b.app ? x.b.app.aid : x.b.label) + '</b> <span class="sub">' + escH_(x.b.size || '') + ' \u00b7 unconfirmed enquiry \u2014 may not go out</span></div>'; });
+    if (B.length) rows += '<div class="wdback">\u21a9 Due back: ' + B.map(function(x){ return '<b>' + escH_(x.b.app ? x.b.app.aid : x.b.label) + '</b>'; }).join(', ') + ' <span class="sub">\u2014 check, clean and charge before the next booking</span></div>';
+    rows += '</div>';
+  });
+  var over = (r.attention || []).filter(function(a){ return a.kind === 'overdue'; });
+  return '<div class="card wdc wdwide"><div class="k-label">iRide \u2014 going out, next 7 days</div>' +
+    '<div class="wdsum"><b>' + total + '</b> bike' + (total === 1 ? '' : 's') + ' going out' + (bad ? ' \u00b7 <b style="color:var(--red)">' + bad + ' not ready</b>' : total ? ' \u00b7 <b style="color:#1B7A2D">all ready</b>' : '') +
+    (over.length ? ' \u00b7 <b style="color:var(--red)">' + over.length + ' overdue back</b>' : '') + '</div>' +
+    over.map(function(a){ return '<div class="wdf stop">\u23f0 <b>' + escH_(a.aid) + '</b> \u2014 ' + escH_(a.text) + '</div>'; }).join('') +
+    '<div class="wddays">' + rows + '</div></div>';
+}
+function wdBench_() {
+  var bk = DB.bikes || [], n = function(st){ return bk.filter(function(b){ return b.status === st; }).length; };
+  var F = DB.faults || [], stop = F.filter(function(f){ return String(f.ride) === 'No'; }).length;
+  var cell = function(v, t, tone){ return '<div class="wdn1' + (tone ? ' ' + tone : '') + '"><div class="v">' + v + '</div><div class="t">' + t + '</div></div>'; };
+  return '<div class="card wdc"><div class="k-label">The workshop now</div><div class="wdgrid">' +
+    cell(F.length, 'open problems', F.length ? 'amb' : '') + cell(stop, 'not rideable', stop ? 'red' : '') +
+    cell(n('Workshop'), 'on the bench') + cell(n('Waiting for parts'), 'waiting for parts', n('Waiting for parts') ? 'amb' : '') +
+    cell(n('Pending'), 'pending check', n('Pending') ? 'amb' : '') + cell(n('Out of Service'), 'out of service') +
+    cell((DB.partsNeeded || []).length, 'parts to order', (DB.partsNeeded || []).length ? 'amb' : '') + cell((DB.wtasks || []).length, 'workshop tasks') + '</div>' +
+    '<div class="wdbtns"><button class="quiet" onclick="requireRole(\'workshop\',\'wq\')">Work queue \u203a</button><button class="quiet" onclick="go(\'order\')">Parts \u203a</button></div></div>';
+}
+function wdMoves_() {
+  if (!canBmv_()) return '';
+  var R = BMV.r, h = '<div class="card wdc"><div class="k-label">Bike moves &amp; shortfalls</div>';
+  if (!R) return h + '<p class="note">' + (BMV.busy ? '<span class="spin"></span> Reading the bike moves\u2026' : BMV.err ? escH_(BMV.err) : '') + '</p></div>';
+  var today = R.today, tm = isoDay_(new Date(new Date(today + 'T12:00:00').getTime() + 864e5));
+  [today, tm].forEach(function(d){
+    var M = (R.moves || []).filter(function(m){ return m.date === d; });
+    h += '<div class="wdmh">' + wdDayName_(d, today) + '</div>' + (M.length ? M.map(function(m){
+      return '<div class="wdmv' + (m.done ? ' done' : '') + '">' + (m.done ? '\u2713 ' : '') + m.qty + ' \u00d7 ' + escH_(m.type) + ' \u00b7 ' + escH_(m.from) + ' \u2192 ' + escH_(m.to) + (m.notes ? ' <span class="sub">' + escH_(m.notes) + '</span>' : '') + '</div>'; }).join('') : '<div class="sub">No moves</div>');
+  });
+  var sh = [];
+  try { for (var i = 0; i < 7; i++) { var d = isoDay_(new Date(new Date(today + 'T12:00:00').getTime() + i * 864e5)); bmvShort_(d).forEach(function(s){ sh.push('<div class="wdf stop"><b>' + wdDayName_(d, today) + '</b> ' + escH_(s.site) + ' short <b>' + (s.need - s.avail) + ' \u00d7 ' + escH_(BMV_TL[s.ft]) + '</b> <span class="sub">(need ' + s.need + ', have ' + s.avail + ')</span></div>'); }); } } catch (e) {}
+  h += '<div class="wdmh">Shortfalls, next 7 days</div>' + (sh.length ? sh.join('') : fcCached_() ? '<div class="sub" style="color:#1B7A2D">Enough bikes at every site</div>' : '<div class="sub">Reading the bike forecast\u2026</div>');
+  return h + '<div class="wdbtns"><button class="quiet" onclick="go(\'bmv\')">Bike moves \u203a</button></div></div>';
+}
+function wdTours_() {
+  var T = (DB.onTour || []).filter(function(t){ return !notDueYet_(t) && String(t.when || '').slice(0, 10) < isoDay_(new Date()); });
+  if (!T.length) return '';
+  var by = {}; T.forEach(function(t){ (by[t.guide || '?'] = by[t.guide || '?'] || []).push(t.assetId); });
+  return '<div class="card wdc"><div class="k-label">Still out from earlier tours</div><p class="note" style="margin:2px 0 6px">Taken out on an earlier day and not scanned back in.</p>' +
+    Object.keys(by).map(function(g){ return '<div class="wdmv"><b>' + escH_(g) + '</b>: ' + by[g].map(escH_).join(', ') + '</div>'; }).join('') + '</div>';
+}
+function wdPaint_() {
+  var el = document.getElementById('wd-body'); if (!el) return;
+  var now = new Date();
+  document.getElementById('wd-upd').innerHTML = niceDay_(isoDay_(now)) + ' \u00b7 ' + (WD.busy ? '<span class="spin"></span> updating\u2026' : WD.at ? 'updated ' + new Date(WD.at).toTimeString().slice(0, 5) : '') +
+    ' \u00b7 <a href="#" onclick="wdLoad_(true);return false">refresh</a> <span class="sub">\u00b7 refreshes itself every 10 minutes</span>';
+  el.innerHTML = '<div class="wdcols">' + wdIride_() + '<div class="wdside">' + wdBench_() + wdMoves_() + wdTours_() + '</div></div>';
 }
 
 /* v2.41: Bike moves between sites - Tarina's sheet ("Moves" tab) + needs from the manifest (bike forecast) */
@@ -7722,7 +7884,7 @@ function TRF_CALL(p, ok, err) { apiPost({ action: 'transfers', user: user, pin: 
 function TRFSAVE_CALL(p, ok, err) { apiPost({ action: 'trfsave', user: user, pin: pin, key: p.key, company: p.company || '', driver: p.driver || '', status: p.status || '', note: p.note || '' }, ok, err); }
 function TRFCO_CALL(p, ok, err) { apiPost({ action: 'trfco', user: user, pin: pin, row: p.row || 0, name: p.name || '', email: p.email || '', mobile: p.mobile || '', contact: p.contact || '', remind: p.remind ? 'true' : '', before: p.before || 1, notes: p.notes || '', remove: p.remove ? 'true' : '' }, ok, err); }
 function TRFPREV_CALL(p, ok, err) { apiPost({ action: 'trfprev', user: user, pin: pin, company: p.company, date: p.date }, ok, err); }
-function KAYAK_CALL(p, ok, err) { apiPost({ action: 'kayak', user: user, pin: pin, days: 10, fresh: p.fresh ? 'true' : '' }, ok, err); }
+function KAYAK_CALL(p, ok, err) { apiPost({ action: 'kayak', user: user, pin: pin, days: CTK.span || 10, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function KCALL_CALL(p, ok, err) { apiPost({ action: 'kayakcall', user: user, pin: pin, date: p.date, time: p.time, tour: p.tour, call: p.call, newTime: p.newTime || '', note: p.note || '', guests: p.guests }, ok, err); }
 function KBOAT_CALL(p, ok, err) { apiPost({ action: 'kayakboat', user: user, pin: pin, row: p.row, name: p.name, status: p.status, problem: p.problem }, ok, err); }
 function KGEAR_CALL(p, ok, err) { apiPost({ action: 'kayakgear', user: user, pin: pin, row: p.row, good: p.good, poor: p.poor }, ok, err); }
