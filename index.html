@@ -675,6 +675,28 @@
   body.dt .wdcols { display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:16px; align-items:start; }
   body.dt .wdday { break-inside:avoid; }
   @media (max-width:420px) { .wdgrid { grid-template-columns:repeat(2, 1fr); } }
+  /* v2.52 Sales */
+  .bcard.sal { border-color:#B5651D; } .bcard.sal .bn { color:#B5651D; }
+  .salwk.big { border-left:5px solid var(--red); } .salms { color:var(--red); font-weight:700; margin:4px 0; } .salact { font-size:15px; margin:3px 0; }
+  .salnote { font-size:13px; color:#444; margin-top:5px; background:#FAFAFA; padding:6px 8px; border-radius:4px; }
+  .salup { margin:5px 0; font-size:14px; } .salcd { display:inline-block; min-width:62px; font:700 12px 'Inter',sans-serif; color:#fff; background:#111; border-radius:9px; padding:1px 7px; text-align:center; margin-right:4px; }
+  .salkpi { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:6px; } .salkpi div { border:1.5px solid #e2e2e2; border-radius:6px; padding:6px; text-align:center; }
+  .salkpi b { display:block; font:700 20px 'Montserrat',sans-serif; } .salkpi span { font-size:11px; color:#666; }
+  .salmini { font-size:14px; margin:3px 0; } .salmo { margin-bottom:6px; } .salmoh { font:700 14px 'Montserrat',sans-serif; margin:12px 0 4px; text-transform:uppercase; letter-spacing:.4px; color:#555; }
+  .salrow { display:flex; gap:10px; padding:8px 0; border-top:1px solid #eee; font-size:14px; } .salrow.past { opacity:.45; } .salrow.cur { background:#FFF4CC; margin:0 -8px; padding:8px; border-radius:4px; }
+  .salrow.ms .salrb { } .salrw { width:118px; flex:none; } .salrb { flex:1; min-width:0; } .salnow { font-size:11px; font-weight:700; color:var(--red); }
+  .salcities { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; } .salcity { border:1.5px solid #ccc; background:#fff; border-radius:6px; padding:5px 9px; text-align:left; cursor:pointer; font-size:13px; }
+  .salcity span { display:block; font-size:11px; color:#666; } .salcity.on { border-color:#111; background:#111; color:#fff; } .salcity.on span { color:#ddd; }
+  .salgrid { display:grid; grid-template-columns:1fr; gap:8px; } body.dt .salgrid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .salag { border:1.5px solid #e2e2e2; border-left:5px solid #999; border-radius:5px; padding:8px 10px; font-size:14px; }
+  .salag.priA { border-left-color:var(--red); } .salag.priB { border-left-color:#B5651D; } .salag.priC { border-left-color:#bbb; }
+  .salp { display:inline-block; width:20px; text-align:center; font-weight:700; color:#fff; background:#999; border-radius:4px; } .priA .salp { background:var(--red); } .priB .salp { background:#B5651D; }
+  .salah { font-size:15px; } .salnum { margin-top:4px; } .salvs { font-weight:700; font-size:12px; } .salvs.up { color:#1B7A2D; } .salvs.dn { color:var(--red); }
+  .salplan { margin-top:3px; font-weight:600; } .salrsvp { font-size:11px; font-weight:700; color:#fff; background:#1B7A2D; border-radius:9px; padding:1px 7px; }
+  .sal2 { margin-top:3px; font-size:13px; color:#333; overflow-wrap:anywhere; } .salfix { margin-top:4px; font-size:13px; color:#8A6510; }
+  .salfx { padding:7px 0; border-top:1px solid #eee; font-size:14px; } .salst { font-size:11px; font-weight:700; border-radius:9px; padding:1px 8px; color:#fff; background:#999; white-space:nowrap; }
+  .salst.ok { background:#1B7A2D; } .salst.bad { background:var(--red); } .salst.amb { background:#B7791F; } .salst.grey { background:#888; }
+  @media (max-width:420px) { .salkpi { grid-template-columns:repeat(2, 1fr); } .salrw { width:92px; } }
 </style>
 </head>
 <body>
@@ -724,6 +746,7 @@
       <button class="bcard bnw" onclick="openBrand_('bnw')"><div class="bn">Bikes &rsquo;n Wines</div><div class="bs">Wine-route cycle tours</div></button>
       <button class="bcard iride" id="bc-iride" onclick="openBrand_('iride')"><div class="bn">iRide</div><div class="bs">Road &amp; gravel rentals</div></button>
       <button class="bcard ctk" id="bc-ctk" onclick="go('ctk')"><div class="bn">Cape Town Kayaks</div><div class="bs">Launches &middot; weather call &middot; kayaks</div></button>
+      <button class="bcard sal" id="bc-sales" onclick="go('sales')"><div class="bn">Sales</div><div class="bs">This week &middot; Jan&ndash;May plan &middot; NL/BE/DE roadshow</div></button>
       <button class="bcard trf" id="bc-trf" onclick="go('trf')"><div class="bn">Transfers</div><div class="bs">Pickups &middot; who&rsquo;s driving &middot; transfer companies</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Town Hiking</div><div class="bs">coming soon</div></button>
       <button class="bcard soon" disabled><div class="bn">Cape Footprints</div><div class="bs">coming soon</div></button>
@@ -751,6 +774,14 @@
     <h2>&#8644; Bike moves</h2>
     <p class="note" id="bmv-upd"></p>
     <div id="bmv-body"></div>
+  </section>
+
+  <!-- v2.52: Sales -->
+  <section id="view-sales" class="hidden">
+    <button class="back" onclick="go('welcome')">&#8249; Back</button>
+    <h2>&#128200; Sales</h2>
+    <p class="note" id="sal-upd"></p>
+    <div id="sal-body"></div>
   </section>
 
   <!-- v2.51: Workshop today -->
@@ -1698,7 +1729,7 @@
 
 <script>
 /* ======== PASTE YOUR APPS SCRIPT /exec URL BETWEEN THE QUOTES ======== */
-var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxEykGqk2Js_W6pvZ0GpeyzhydLPlc-X0tJVh9ivf01Pbcx3RS9oPFB_Ak1SHp8ZsBF/exec';
+var EXEC_URL = 'https://script.google.com/macros/s/AKfycbyFRc-P7pFpPFFJbVu6d5tQc4w7WzA51pgmlhpNeCHbEsQYSOrJIYL00ddr4c1w4Rbr/exec';
 /* ===================================================================== */
 
 function apiGet(cb, err) {
@@ -1711,7 +1742,7 @@ function apiPost(payload, cb, err) {
 }
 
 var DB = { bikes: [], locations: [], statuses: [], people: [] };
-var UI_VERSION = 'v2.51';
+var UI_VERSION = 'v2.52';
 var user = localStorage.getItem('cab_user') || '';
 var role = localStorage.getItem('cab_role') || 'guide';
 var pin  = localStorage.getItem('cab_pin') || '';
@@ -1828,7 +1859,7 @@ function toast(msg, err) {
   setTimeout(function(){ t.className = 'toast' + (err ? ' err' : ''); }, 2200);
 }
 function show(id) {
-  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf','view-bmv','view-roster','view-wday'].forEach(function(v){
+  ['view-who','view-rentin','view-shift','view-shiftout','view-home','view-scan','view-pick','view-bike','view-dash','view-job','view-report','view-tour','view-side','view-gtask','view-order','view-check','view-tourin','view-wq','view-wtasks','view-mv','view-gd','view-hist','view-hpick','view-rp','view-stock','view-flist','view-fc','view-fcd','view-veh','view-inv','view-welcome','view-hub-guide','view-hub-rent','view-hub-ws','view-hub-office','view-rent','view-rentals','view-rahead','view-redflag','view-cntres','view-mchk','view-retq','view-adm','view-media','view-wsplan','view-ecode','view-ctk','view-trf','view-bmv','view-roster','view-wday','view-sales'].forEach(function(v){
     document.getElementById(v).classList.toggle('hidden', v !== id);
   });
   if (String(id).indexOf('view-hub') === 0 && typeof decorateTiles_ === 'function') { try { orderTiles_(); decorateTiles_(); } catch(e) {} }
@@ -4933,7 +4964,7 @@ function paintHome_() {
     renderGreet_();
     document.getElementById('wel-name').textContent = user ? ', ' + user : '';
     show_('bc-iride', canIride_() && !isKayak_());
-    show_('bc-ctk', canKayak_()); show_('bc-trf', canTrf_());
+    show_('bc-ctk', canKayak_()); show_('bc-trf', canTrf_()); show_('bc-sales', canSales_());
     var bn = document.querySelector('.bcard.bnw'); if (bn) bn.style.display = isKayak_() && roleRank_(role) < 1 ? 'none' : '';   // kayak staff: kayaks only
     show('view-welcome');
     return;
@@ -5388,6 +5419,9 @@ function go(view) {
     renderInv_();
     show('view-inv');
     REFRESH_DATA(function(){ var v = document.getElementById('view-inv'); if (v && !v.classList.contains('hidden') && !invOpen) renderInv_(); });
+  } else if (view === 'sales') {        // v2.52: Sales
+    if (!canSales_()) { toast('Sales is for Lisa, Tim and Quintin', true); go('welcome'); return; }
+    show('view-sales'); salPaint_(); salLoad_(false);
   } else if (view === 'wday') {         // v2.51: Workshop today
     show('view-wday'); wdLoad_(false);
   } else if (view === 'roster') {       // v2.43: Who's working
@@ -5815,7 +5849,7 @@ function ctkGearSave_(row) {
 /* v2.34: laptop / desktop layout. Phones are untouched: everything below only acts when the window is 1000px+ wide. */
 var DT = { on: false, list: '', cur: '', cam: false, acts: [], ctkTried: false };
 var DT_WIDE = { 'view-welcome': 1, 'view-home': 1, 'view-hub-guide': 1, 'view-hub-rent': 1, 'view-hub-ws': 1, 'view-hub-office': 1,
-  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-bmv': 1, 'view-roster': 1, 'view-wday': 1, 'view-flist': 1, 'view-rentals': 1 };
+  'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-rahead': 1, 'view-ctk': 1, 'view-trf': 1, 'view-bmv': 1, 'view-roster': 1, 'view-wday': 1, 'view-sales': 1, 'view-flist': 1, 'view-rentals': 1 };
 var DT_LIST = { 'view-wq': 1, 'view-dash': 1, 'view-gd': 1, 'view-fc': 1, 'view-flist': 1, 'view-rentals': 1, 'view-hpick': 1, 'view-wsplan': 1 };
 var DT_DETAIL = { 'view-job': 1, 'view-bike': 1, 'view-hist': 1, 'view-fcd': 1 };
 function dtPhoneForced_() { try { return localStorage.getItem('cab_layout') === 'phone'; } catch(e) { return false; } }
@@ -5880,6 +5914,7 @@ function dtItems_() {
   }
   if (canKayak_()) add('Cape Town Kayaks', 'Launches & weather call', function(){ go('ctk'); }, ['view-ctk']);
   if (canTrf_()) add('Transfers', 'Pickups & companies', function(){ go('trf'); }, ['view-trf']);
+  if (canSales_()) add('Sales', 'Plan & roadshow', function(){ go('sales'); }, ['view-sales']);   // v2.52
   if (!konly) {
     add('More', 'Find a bike', function(){ if (!brand) brand = 'bnw'; go('lookup'); }, ['view-scan']);
     add('More', 'Bike history', function(){ if (!brand) brand = 'bnw'; go('hpick'); }, ['view-hpick', 'view-hist']);
@@ -6245,6 +6280,150 @@ function gsPaint_() {
   }
   h += '<p class="note" style="margin-top:12px">Who = the BnW Guide Schedule. Tour, time and guests = the manifest. STB Stellenbosch \u00b7 FHK Franschhoek \u00b7 Fam family \u00b7 Half half day \u00b7 Lux luxury \u00b7 VM/WM meander \u00b7 E e-bike \u00b7 pvt private \u00b7 the number = guests. Amber = the schedule disagrees with the manifest. Tap a tour for the bookings, sizes, bikes and notes. Changes are made on the schedule and the manifest themselves.</p>';
   el.innerHTML = h;
+}
+
+/* v2.52: Sales - this week, the Jan-May plan, the NL/BE/DE roadshow, and open items. Read from Lisa's sheets on Drive. */
+var SAL = { r: null, busy: false, err: '', tab: 'week', pri: '', city: '', q: '', done: false };
+function canSales_() {
+  if (role === 'admin') return true;
+  var L = DB.salesAccess || ['lisa', 'tim', 'quintin'];
+  return L.indexOf(String(user || '').trim().toLowerCase()) !== -1;
+}
+function salLoad_(fresh) {
+  if (SAL.busy) return; SAL.busy = true; salPaint_();
+  SALES_CALL({ fresh: !!fresh }, function(r){
+    SAL.busy = false;
+    if (r && r.ok) { SAL.r = r; SAL.err = ''; } else SAL.err = (r && r.error) || 'The server is running old code \u2014 Apps Script: Deploy \u2192 Manage deployments \u2192 New version.';
+    salPaint_();
+  }, function(){ SAL.busy = false; SAL.err = 'Couldn\u2019t reach the app server \u2014 check signal and try again.'; salPaint_(); });
+}
+function salTab_(t) { SAL.tab = t; salPaint_(); window.scrollTo(0, 0); }
+function salR_(n) { n = Number(n) || 0; return n >= 1e6 ? 'R' + (n / 1e6).toFixed(2) + 'm' : n >= 1e3 ? 'R' + Math.round(n / 1e3) + 'k' : 'R' + n; }
+function salDays_(a, b) { return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5); }
+function salNice_(iso) { return iso ? niceDay_(iso) : ''; }
+function salWeekCard_(w, label, big) {
+  if (!w) return '';
+  return '<div class="card salwk' + (big ? ' big' : '') + '"><div class="k-label">' + escH_(label) + ' \u00b7 ' + escH_(w.week) + ' \u00b7 ' + escH_(w.dates) + '</div>' +
+    (w.milestone ? '<div class="salms">\u2605 ' + escH_(w.milestone) + '</div>' : '') +
+    (w.activity ? '<div class="salact">' + escH_(w.activity) + '</div>' : '') +
+    (w.actions ? '<div class="salnote"><b>Actions</b> ' + escH_(w.actions) + '</div>' : '') + '</div>';
+}
+function salOpenFix_(f) { var s = String(f.status || ''); return !/^(done|checked|answered|for info)/i.test(s) || /confirm|decide|check with|ask/i.test(s); }
+function salFixTone_(s) { s = String(s || ''); return /^(done|checked|answered)/i.test(s) && !/confirm|decide/i.test(s) ? 'ok' : /^open/i.test(s) ? 'bad' : /info/i.test(s) ? 'grey' : 'amb'; }
+function salAgents_() {
+  var R = SAL.r && SAL.r.road; if (!R || !R.agents) return [];
+  var q = SAL.q.trim().toLowerCase();
+  return R.agents.filter(function(a){
+    if (SAL.pri && a.pri !== SAL.pri) return false;
+    if (SAL.city && a.pcity !== SAL.city) return false;
+    if (q && (a.agent + ' ' + a.city + ' ' + a.country + ' ' + a.contact + ' ' + a.via).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  }).sort(function(x, y){ return (x.pri || 'Z') < (y.pri || 'Z') ? -1 : (x.pri || 'Z') > (y.pri || 'Z') ? 1 : y.p26 - x.p26; });
+}
+function salAgentCard_(a) {
+  var vs = typeof a.vs === 'number' ? (a.vs >= 0 ? '+' : '') + a.vs + '%' : a.vs;
+  var tone = typeof a.vs === 'number' ? (a.vs >= 0 ? 'up' : 'dn') : a.vs === 'new' ? 'up' : '';
+  return '<div class="salag pri' + escH_(a.pri || 'x') + '"><div class="salah"><span class="salp">' + escH_(a.pri || '?') + '</span> <b>' + escH_(a.agent) + '</b>' +
+    ' <span class="sub">' + escH_([a.city, a.country].filter(String).join(', ')) + '</span></div>' +
+    '<div class="salnum">Pax 2025 \u2192 2026: <b>' + a.p25 + ' \u2192 ' + a.p26 + '</b>' + (vs !== '' ? ' <span class="salvs ' + tone + '">' + escH_(String(vs)) + '</span>' : '') +
+      ' \u00b7 2027 booked <b>' + a.p27 + '</b>' + (a.value ? ' \u00b7 ' + salR_(a.value) + ' <span class="sub">(2025+26)</span>' : '') + '</div>' +
+    (a.plan ? '<div class="salplan">' + escH_(a.plan) + (a.rsvp ? ' <span class="salrsvp">RSVP \u2713 ' + escH_(a.rsvp) + '</span>' : a.pcity ? ' <span class="sub">(city provisional)</span>' : '') + '</div>' : '') +
+    (a.via ? '<div class="sal2"><span class="sub">Books via</span> ' + escH_(a.via) + '</div>' : '') +
+    ((a.contact || a.email) ? '<div class="sal2"><span class="sub">Contact</span> ' + escH_(a.contact || '') + (a.pos ? ' <span class="sub">\u00b7 ' + escH_(a.pos) + '</span>' : '') +
+      (a.email ? ' \u00b7 <a href="mailto:' + escH_(a.email) + '">' + escH_(a.email) + '</a>' : '') + '</div>' : '') +
+    (a.fix ? '<div class="salfix">\u26a0 ' + escH_(a.fix) + '</div>' : '') +
+    (a.notes ? '<div class="salnote">' + escH_(a.notes) + '</div>' : '') +
+    (a.why ? '<div class="sub" style="margin-top:3px">Priority: ' + escH_(a.why) + '</div>' : '') + '</div>';
+}
+function salWeek_() {
+  var r = SAL.r, P = r.plan || {}, R = r.road || {}, W = P.weeks || [], today = r.today, h = '';
+  if (P.err) h += '<div class="rahatt" style="border-color:#8A6510"><b style="color:#8A6510">Sales plan</b><div class="meta">' + escH_(P.err) + '</div></div>';
+  else {
+    var cur = W.filter(function(w){ return w.from && w.from <= today && w.to >= today; })[0], ix = cur ? W.indexOf(cur) : -1;
+    var nxt = ix >= 0 ? W[ix + 1] : W.filter(function(w){ return w.from > today; })[0];
+    if (cur) h += salWeekCard_(cur, 'This week', true);
+    else if (nxt) h += '<p class="note">The plan starts ' + salNice_(nxt.from) + ' (' + salDays_(today, nxt.from) + ' days).</p>';
+    if (nxt) h += salWeekCard_(nxt, cur ? 'Next week' : 'First week', !cur);
+    var ms = W.filter(function(w){ return w.milestone && w.to >= today; });
+    if (ms.length) h += '<div class="card"><div class="k-label">Coming up</div>' + ms.map(function(w){
+      var d = salDays_(today, w.from);
+      return '<div class="salup"><span class="salcd">' + (d <= 0 ? 'now' : d + ' day' + (d === 1 ? '' : 's')) + '</span> <b>' + escH_(w.milestone) + '</b> <span class="sub">' + escH_(w.dates) + '</span></div>'; }).join('') + '</div>';
+  }
+  if (R.err) h += '<div class="rahatt" style="border-color:#8A6510"><b style="color:#8A6510">Roadshow plan</b><div class="meta">' + escH_(R.err) + '</div></div>';
+  else if (R.agents) {
+    var cnt = function(p){ return R.agents.filter(function(a){ return a.pri === p; }).length; }, A = R.agents.filter(function(a){ return a.pri === 'A'; });
+    var sum = function(k){ return R.agents.reduce(function(s, a){ return s + (a[k] || 0); }, 0); }, open = (R.fixes || []).filter(salOpenFix_).length;
+    h += '<div class="card"><div class="k-label">NL / BE / DE roadshow</div><div class="salkpi">' +
+      '<div><b>' + cnt('A') + '</b><span>A \u2014 dedicated meetings</span></div><div><b>' + cnt('B') + '</b><span>B \u2014 workshop tables</span></div><div><b>' + cnt('C') + '</b><span>C \u2014 mailer only</span></div>' +
+      '<div><b>' + sum('p26') + '</b><span>pax 2026</span></div><div><b>' + sum('p27') + '</b><span>pax 2027 booked</span></div><div><b>' + salR_(sum('value')) + '</b><span>value 2025+26</span></div></div>' +
+      '<div class="k-label" style="margin-top:10px">A list</div>' + A.map(function(a){ return '<div class="salmini"><b>' + escH_(a.agent) + '</b> <span class="sub">' + escH_(a.pcity || a.city) + ' \u00b7 ' + a.p26 + ' pax 2026 \u00b7 ' + a.p27 + ' booked 2027</span></div>'; }).join('') +
+      '<div class="wdbtns"><button class="quiet" onclick="salTab_(\'road\')">All agents \u203a</button>' + (open ? '<button class="quiet" onclick="salTab_(\'fix\')">' + open + ' open item' + (open === 1 ? '' : 's') + ' \u203a</button>' : '') + '</div></div>';
+  }
+  return h;
+}
+function salPlan_() {
+  var r = SAL.r, P = r.plan || {}, today = r.today;
+  if (P.err) return '<p class="note" style="color:var(--red)">' + escH_(P.err) + '</p>';
+  var h = '', mo = '';
+  (P.weeks || []).forEach(function(w){
+    var m = w.month || '';
+    if (m !== mo) { h += (mo ? '</div>' : '') + '<div class="salmo"><div class="salmoh">' + escH_(m) + '</div>'; mo = m; }
+    var cur = w.from && w.from <= today && w.to >= today, past = w.to && w.to < today;
+    h += '<div class="salrow' + (cur ? ' cur' : '') + (past ? ' past' : '') + (w.milestone ? ' ms' : '') + '"><div class="salrw"><b>' + escH_(w.week) + '</b><br><span class="sub">' + escH_(w.dates) + '</span>' + (cur ? '<br><span class="salnow">this week</span>' : '') + '</div><div class="salrb">' +
+      (w.milestone ? '<div class="salms">\u2605 ' + escH_(w.milestone) + '</div>' : '') + '<div>' + escH_(w.activity) + '</div>' + (w.actions ? '<div class="sub" style="margin-top:2px">' + escH_(w.actions) + '</div>' : '') + '</div></div>';
+  });
+  return h + (mo ? '</div>' : '');
+}
+function salRoad_() {
+  var R = SAL.r.road || {};
+  if (R.err) return '<p class="note" style="color:var(--red)">' + escH_(R.err) + '</p>';
+  var all = R.agents || [], cities = {}; all.forEach(function(a){ if (a.pcity) cities[a.pcity] = (cities[a.pcity] || 0) + 1; });
+  var cnt = function(p){ return all.filter(function(a){ return !p || a.pri === p; }).length; };
+  var h = '<div class="tchips">' + [['', 'All'], ['A', 'A'], ['B', 'B'], ['C', 'C']].map(function(c){
+    return '<button class="tchip' + (SAL.pri === c[0] ? ' on' : '') + '" onclick="SAL.pri=\'' + c[0] + '\';salPaint_()">' + c[1] + ' (' + cnt(c[0]) + ')</button>'; }).join('') + '</div>';
+  if ((R.cities || []).length) {
+    h += '<div class="salcities">' + R.cities.filter(function(c){ return !c.total; }).map(function(c){
+      return '<button class="salcity' + (SAL.city === c.city ? ' on' : '') + '" onclick="SAL.city=SAL.city===\'' + jsq_(c.city) + '\'?\'\':\'' + jsq_(c.city) + '\';salPaint_()"><b>' + escH_(c.city) + '</b><span>' +
+        c.a + ' A \u00b7 ' + c.b + ' B \u00b7 ' + c.pax26 + ' pax' + (c.rsvp ? ' \u00b7 ' + c.rsvp + ' RSVP' : '') + '</span></button>'; }).join('') + '</div>';
+  } else {
+    h += '<div class="tchips">' + Object.keys(cities).sort().map(function(c){ return '<button class="tchip' + (SAL.city === c ? ' on' : '') + '" onclick="SAL.city=SAL.city===\'' + jsq_(c) + '\'?\'\':\'' + jsq_(c) + '\';salPaint_()">' + escH_(c) + ' (' + cities[c] + ')</button>'; }).join('') + '</div>';
+  }
+  h += '<input type="search" id="sal-q" placeholder="Find an agent, city, contact or DMC" value="' + escH_(SAL.q) + '" oninput="SAL.q=this.value;salList_()" style="width:100%;box-sizing:border-box;padding:8px;margin:6px 0 8px;font-size:15px">';
+  return h + '<div id="sal-list"></div>';
+}
+function salList_() {
+  var el = document.getElementById('sal-list'); if (!el) return;
+  var L = salAgents_();
+  el.innerHTML = '<p class="note" style="margin:0 0 6px">' + L.length + ' agent' + (L.length === 1 ? '' : 's') + (SAL.city ? ' \u00b7 ' + escH_(SAL.city) : '') + ' \u00b7 busiest first</p>' +
+    (L.length ? '<div class="salgrid">' + L.map(salAgentCard_).join('') + '</div>' : '<p class="note">Nothing matches.</p>');
+}
+function salFix_() {
+  var R = SAL.r.road || {};
+  if (R.err) return '<p class="note" style="color:var(--red)">' + escH_(R.err) + '</p>';
+  var F = (R.fixes || []).filter(function(f){ return SAL.done || salOpenFix_(f); }), sec = null, h = '';
+  h += '<label class="note" style="display:block;margin-bottom:6px"><input type="checkbox" ' + (SAL.done ? 'checked ' : '') + 'onchange="SAL.done=this.checked;salPaint_()"> Show done and for-info items too</label>';
+  if (!F.length) h += '<p class="note">Nothing open on the Fixes &amp; Questions tab.</p>';
+  F.forEach(function(f){
+    if (f.section !== sec) { sec = f.section; h += '<div class="salmoh">' + escH_(sec || 'Items') + '</div>'; }
+    h += '<div class="salfx"><div><b>' + escH_(f.item) + '</b> <span class="salst ' + salFixTone_(f.status) + '">' + escH_(f.status || '\u2014') + '</span></div><div class="sal2">' + escH_(f.detail) + '</div></div>';
+  });
+  if ((R.notes || []).length) h += '<div class="salmoh">How the figures work</div>' + R.notes.map(function(n){ return '<div class="sal2"><b>' + escH_(n[0]) + '</b> \u2014 ' + escH_(n[1]) + '</div>'; }).join('');
+  return h;
+}
+function salPaint_() {
+  var el = document.getElementById('sal-body'); if (!el) return;
+  var r = SAL.r, P = r && r.plan || {}, R = r && r.road || {};
+  document.getElementById('sal-upd').innerHTML = SAL.busy ? '<span class="spin"></span> Reading Lisa\u2019s sheets\u2026' :
+    r ? 'From Lisa\u2019s sheets \u00b7 read ' + escH_(r.read || '') + ' \u00b7 <a href="#" onclick="salLoad_(true);return false">refresh</a>' +
+      (P.url ? ' \u00b7 <a href="' + escH_(P.url) + '" target="_blank" rel="noopener">sales plan \u2197</a>' : '') + (R.url ? ' \u00b7 <a href="' + escH_(R.url) + '" target="_blank" rel="noopener">roadshow \u2197</a>' : '') : '';
+  if (!r) { el.innerHTML = SAL.err ? '<div class="rahatt" style="border-color:var(--red)"><b style="color:var(--red)">Didn\u2019t load</b><div class="meta">' + escH_(SAL.err) + '</div></div>' : ''; return; }
+  var open = (R.fixes || []).filter(salOpenFix_).length;
+  var h = '<div class="tchips saltabs">' + [['week', 'This week'], ['plan', 'Plan Jan\u2013May'], ['road', 'Roadshow'], ['fix', 'Open items' + (open ? ' (' + open + ')' : '')]].map(function(t){
+    return '<button class="tchip' + (SAL.tab === t[0] ? ' on' : '') + '" onclick="salTab_(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') + '</div>';
+  if (SAL.err) h += '<p class="note" style="color:var(--red)">' + escH_(SAL.err) + '</p>';
+  h += SAL.tab === 'plan' ? salPlan_() : SAL.tab === 'road' ? salRoad_() : SAL.tab === 'fix' ? salFix_() : salWeek_();
+  el.innerHTML = h;
+  if (SAL.tab === 'road') salList_();
 }
 
 /* v2.51: Workshop today - one board for anyone at the workshop (phone, laptop or a screen on the wall).
@@ -7884,6 +8063,7 @@ function TRF_CALL(p, ok, err) { apiPost({ action: 'transfers', user: user, pin: 
 function TRFSAVE_CALL(p, ok, err) { apiPost({ action: 'trfsave', user: user, pin: pin, key: p.key, company: p.company || '', driver: p.driver || '', status: p.status || '', note: p.note || '' }, ok, err); }
 function TRFCO_CALL(p, ok, err) { apiPost({ action: 'trfco', user: user, pin: pin, row: p.row || 0, name: p.name || '', email: p.email || '', mobile: p.mobile || '', contact: p.contact || '', remind: p.remind ? 'true' : '', before: p.before || 1, notes: p.notes || '', remove: p.remove ? 'true' : '' }, ok, err); }
 function TRFPREV_CALL(p, ok, err) { apiPost({ action: 'trfprev', user: user, pin: pin, company: p.company, date: p.date }, ok, err); }
+function SALES_CALL(p, ok, err) { apiPost({ action: 'sales', user: user, pin: pin, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function KAYAK_CALL(p, ok, err) { apiPost({ action: 'kayak', user: user, pin: pin, days: CTK.span || 10, fresh: p.fresh ? 'true' : '' }, ok, err); }
 function KCALL_CALL(p, ok, err) { apiPost({ action: 'kayakcall', user: user, pin: pin, date: p.date, time: p.time, tour: p.tour, call: p.call, newTime: p.newTime || '', note: p.note || '', guests: p.guests }, ok, err); }
 function KBOAT_CALL(p, ok, err) { apiPost({ action: 'kayakboat', user: user, pin: pin, row: p.row, name: p.name, status: p.status, problem: p.problem }, ok, err); }
